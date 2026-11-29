@@ -54,12 +54,27 @@ async function deviceOk(req, env){
 }
 
 /* ---------- WHOOP tokens ---------- */
+const clientId = env => String(env.WHOOP_CLIENT_ID || "").trim();
+const clientSecret = env => String(env.WHOOP_CLIENT_SECRET || "").trim();
+/* a secret copied off the dashboard's hidden display is just its row of stars */
+const looksMasked = s => /^[*•●·]+$/.test(s);
+/* The app's keys go in the form, as WHOOP's docs show; an OAuth server can instead want them in a Basic
+   header, so if WHOOP says invalid_client the request is tried once that way. (A refused client is
+   turned away before the code is looked at, so the code is still good for the second try.)
+   invalidClient on the error = WHOOP didn't accept the keys: a setup problem, not a dead sign-in. */
 async function tokenRequest(env, fields){
-  const r = await fetch(TOKEN, {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"},
-    body: new URLSearchParams({client_id: env.WHOOP_CLIENT_ID, client_secret: env.WHOOP_CLIENT_SECRET, ...fields})});
-  if (!r.ok) throw Object.assign(new Error(`WHOOP token ${r.status}: ${(await r.text()).slice(0, 200)}`), {status: r.status});
-  const t = await r.json();
-  return {access: t.access_token, refresh: t.refresh_token, exp: Date.now() + (t.expires_in || 3600) * 1000};
+  const id = clientId(env), secret = clientSecret(env);
+  const ways = [{headers: {}, body: {client_id: id, client_secret: secret, ...fields}},
+    {headers: {Authorization: "Basic " + btoa(`${encodeURIComponent(id)}:${encodeURIComponent(secret)}`)}, body: fields}];
+  let err;
+  for (const w of ways){
+    const r = await fetch(TOKEN, {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded", ...w.headers}, body: new URLSearchParams(w.body)});
+    if (r.ok){ const t = await r.json(); return {access: t.access_token, refresh: t.refresh_token, exp: Date.now() + (t.expires_in || 3600) * 1000}; }
+    const text = (await r.text()).slice(0, 200);
+    err = Object.assign(new Error(`WHOOP token ${r.status}: ${text}`), {status: r.status, invalidClient: /invalid_client/.test(text)});
+    if (!err.invalidClient) break;
+  }
+  throw err;
 }
 /* Each refresh replaces both tokens, so two at once would lose one: within this Worker, share one. */
 let refreshing = null;
@@ -73,8 +88,8 @@ async function accessToken(env, force = false){
       await putJSON(env, "tokens", n);
       return n.access;
     } catch (e) {
-      /* a refresh token WHOOP no longer accepts: sign in again */
-      if (e.status === 400 || e.status === 401) { await env.STORE.delete("tokens"); return null; }
+      /* a refresh token WHOOP no longer accepts: sign in again. (Not when it's the app's keys WHOOP refused.) */
+      if ((e.status === 400 || e.status === 401) && !e.invalidClient) { await env.STORE.delete("tokens"); return null; }
       throw e;
     } finally { refreshing = null; }
   })();
@@ -103,12 +118,13 @@ function slim(w){
 
 /* ---------- routes ---------- */
 async function connect(url, env){
-  if (!env.WHOOP_CLIENT_ID || !env.WHOOP_CLIENT_SECRET) return page("Not set up yet", "This server doesn't have WHOOP's app keys yet (WHOOP_CLIENT_ID, WHOOP_CLIENT_SECRET in Cloudflare). Try again once they're in.", env, 503);
+  if (!clientId(env) || !clientSecret(env)) return page("Not set up yet", "This server doesn't have WHOOP's app keys yet (WHOOP_CLIENT_ID, WHOOP_CLIENT_SECRET in Cloudflare). Try again once they're in.", env, 503);
+  if (looksMasked(clientSecret(env))) return page("Not set up yet", "The WHOOP_CLIENT_SECRET saved in Cloudflare is the row of stars WHOOP shows, not the secret. In WHOOP's developer dashboard, reveal or copy the Client Secret and paste that into Cloudflare instead.", env, 503);
   const key = url.searchParams.get("key");
   if (!validKey(key)) return page("Can't connect", "Open WHOOP from The Series, under WHOOP on the home screen.", env, 400);
   const state = randomId(8);   /* WHOOP asks for eight characters */
   await putJSON(env, "state:" + state, {key}, {expirationTtl: 900});
-  const q = new URLSearchParams({response_type: "code", client_id: env.WHOOP_CLIENT_ID, redirect_uri: url.origin + "/callback", scope: SCOPES, state});
+  const q = new URLSearchParams({response_type: "code", client_id: clientId(env), redirect_uri: url.origin + "/callback", scope: SCOPES, state});
   return Response.redirect(`${AUTH}?${q}`, 302);
 }
 async function callback(url, env){
@@ -117,7 +133,13 @@ async function callback(url, env){
   const pending = await getJSON(env, "state:" + state);
   if (!code || !pending) return page("That sign-in expired", "Start again from The Series.", env, 400);
   await env.STORE.delete("state:" + state);
-  const t = await tokenRequest(env, {grant_type: "authorization_code", code, redirect_uri: url.origin + "/callback"});
+  let t;
+  try { t = await tokenRequest(env, {grant_type: "authorization_code", code, redirect_uri: url.origin + "/callback"}); }
+  catch (e) {
+    return e.invalidClient
+      ? page("WHOOP didn't accept this server's keys", "WHOOP turned down the app's Client Secret. Copy it again from WHOOP's developer dashboard (the secret itself, not the stars) into WHOOP_CLIENT_SECRET in Cloudflare, then connect again from The Series.", env, 502)
+      : page("WHOOP didn't connect", `WHOOP's sign-in failed (${e.status || "no answer"}). Try again from The Series.`, env, 502);
+  }
   const who = await fetch(API + "/v2/user/profile/basic", {headers: {Authorization: `Bearer ${t.access}`}});
   if (!who.ok) return page("WHOOP didn't connect", `Couldn't read your WHOOP profile (${who.status}). Try again.`, env, 502);
   const me = String((await who.json()).user_id);
