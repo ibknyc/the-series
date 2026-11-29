@@ -17,7 +17,8 @@
    A device key goes in the Authorization header: "Bearer K".
 
    Settings (wrangler.toml and the Cloudflare dashboard)
-     WHOOP_CLIENT_ID, WHOOP_CLIENT_SECRET   secrets, from WHOOP's developer dashboard
+     WHOOP_CLIENT_ID                        WHOOP's id for this app (not secret)
+     WHOOP_CLIENT_SECRET                    a secret, from WHOOP's developer dashboard
      APP_ORIGIN                             where the app runs, for CORS: https://ibknyc.github.io
      APP_URL                                the app itself, linked from the "connected" page
      STORE                                  a KV namespace: the tokens, the owner, the device keys */

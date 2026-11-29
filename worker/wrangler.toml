@@ -6,12 +6,16 @@ compatibility_date = "2026-06-01"
 [vars]
 APP_ORIGIN = "https://ibknyc.github.io"
 APP_URL = "https://ibknyc.github.io/the-series/"
+WHOOP_CLIENT_ID = "34f9b5ba-4469-45ff-8a21-bd7f94b458b5"   # not secret: it's in every sign-in link
 
-# The tokens, the owner and the device keys. Create it in the Cloudflare dashboard (Storage & Databases,
-# KV) and put its id here.
+# The tokens, the owner and the device keys (KV namespace "series-whoop-store")
 [[kv_namespaces]]
 binding = "STORE"
-id = "REPLACE_WITH_KV_ID"
+id = "00ce036a3cbd46da9c656068f34434c5"
 
-# Secrets, set in the dashboard (Settings, Variables and Secrets) or with `wrangler secret put`:
-#   WHOOP_CLIENT_ID, WHOOP_CLIENT_SECRET
+# The one secret, set in the dashboard (series-whoop, Settings, Variables and secrets) or with
+# `wrangler secret put WHOOP_CLIENT_SECRET`. Deploying keeps it.
+#
+# Live at https://series-whoop.ibknyc.workers.dev (Cloudflare account of ianbkuhnert, workers.dev
+# subdomain "ibknyc"). WHOOP app "The Series" in the WHOOP developer dashboard: redirect URL
+# https://series-whoop.ibknyc.workers.dev/callback, scopes read:workout and read:profile.
