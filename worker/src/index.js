@@ -103,6 +103,7 @@ function slim(w){
 
 /* ---------- routes ---------- */
 async function connect(url, env){
+  if (!env.WHOOP_CLIENT_ID || !env.WHOOP_CLIENT_SECRET) return page("Not set up yet", "This server doesn't have WHOOP's app keys yet (WHOOP_CLIENT_ID, WHOOP_CLIENT_SECRET in Cloudflare). Try again once they're in.", env, 503);
   const key = url.searchParams.get("key");
   if (!validKey(key)) return page("Can't connect", "Open WHOOP from The Series, under WHOOP on the home screen.", env, 400);
   const state = randomId(8);   /* WHOOP asks for eight characters */
