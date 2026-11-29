@@ -4,7 +4,7 @@
 import { $ } from "../util/dom.js";
 import { today, daysSince } from "../util/time.js";
 import { st, save, commit } from "../store.js";
-import { CARDIO, PCLASS, PCLASS_MINS, PICK_ORDER, MNAME } from "../data/cardio.js";
+import { CARDIO, PCLASS, PCLASS_MINS, PICK_ORDER, MNAME, HILL, PARK, X4 } from "../data/cardio.js";
 import { legsLoaded } from "../progress/recovery.js";
 import { sessionFor, cardioAvailable } from "../progress/today.js";
 import { hardShort, hardMinutes, HARD_GOAL } from "../progress/effort.js";
@@ -32,6 +32,9 @@ function renderClassPicker(){
     chip(mr, `${m} min`, st.pel.mins===m, ()=>{ st.pel.mins=m; st.pelDay=today(); commit(); }));
   $("ftpIn").value=st.ftp||""; $("ftpDate").textContent = st.ftpDate ? `${st.ftpDate} (${daysSince(st.ftpDate)} days ago)` : "Never";
 }
+/* the stair 4×4, in a line: what a round is and how many today */
+export const x4Note = () => st.rec==="red" ? "Red day: an easy run on the flat instead, no stairs."
+  : `Warm-up tour, then ${HILL.rounds[st.rec==="green"?"green":"yellow"]} rounds: ${HILL.hard/60} minutes hard from the bottom of the back stairs (up the stairs, then the ${HILL.route.name.toLowerCase()}), ${HILL.rec/60} minutes walking back down. Tap at the bottom to start each round, and at the top of the back stairs to log the climb.`;
 const zoneNote = lead => hardShort() ? ` ${lead}${hardMinutes()} of ${HARD_GOAL} minutes in zone 4–5 this week.` : "";
 
 /* gym days that end in cardio: hard on the machine whose turn it is, easy on one you pick, or a Peloton class */
@@ -63,10 +66,12 @@ export function renderCardioPick(){
   box.hidden=!show; if (!show) return;
   const av=PICK_ORDER.filter(k=>st.eq[k]);
   const row=$("cModeRow"); row.innerHTML="";
-  [["","Rotate"],...av.map(k=>[k,CARDIO[k].name])].forEach(([k,n])=>
-    chip(row, k==="peloton"?"Peloton class":n, (st.cMode||"")===k, ()=>{ st.cMode=k||null; commit(); }));
+  /* the park stairs come two ways: the loop, or the stair 4×4 on the hill */
+  const modes=[["","Rotate"], ...av.flatMap(k=>k==="stairs" ? [[k,CARDIO[k].name],[X4,"Stair 4×4"]] : [[k, k==="peloton"?"Peloton class":CARDIO[k].name]])];
+  modes.forEach(([k,n])=>chip(row, n, (st.cMode||"")===k, ()=>{ st.cMode=k||null; if (PARK.includes(k)) st.parkMode=k; commit(); }));
   $("pelBox").hidden = st.cMode!=="peloton";
   if (st.cMode==="peloton") renderClassPicker();
+  if (st.cMode===X4) note(x4Note());
 }
 export function initCardioPick(){
   $("ftpIn").onchange=e=>{ const v=parseInt(e.target.value); if (v>50){ st.ftp=v; st.ftpDate=today(); } else { delete st.ftp; } commit(); };

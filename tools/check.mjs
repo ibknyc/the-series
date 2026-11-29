@@ -53,7 +53,7 @@ function* matrix(){
     yield base;
     if (loc==="gym" && type!=="yoga" && type!=="mix"){ yield {...base, easy:"elliptical"}; yield {...base, cMode:"peloton", pel:{kind:"pz",mins:20}, ftp:200}; }
     if (type==="cardio" && loc==="home"){
-      for (const cMode of ["stairs","run","rope"]) yield {...base, cMode, repeats:true, longDay:!!ab, bikeTo:!!ab, lapT:{"Back stairs":75}};
+      for (const cMode of ["stairs","stair4x4","run","rope"]) yield {...base, cMode, longDay:!!ab, bikeTo:!!ab, bikeHome:!ab, lapT:{"Back stairs":75}};
       for (const kind of ["pz","pzend","pzmax","ftp","low"]) yield {...base, cMode:"peloton", pel:{kind,mins:30}, ftp:200};
     }
   }

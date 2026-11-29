@@ -8,6 +8,7 @@ import { curW, isEst } from "../progress/weights.js";
 import { stageOf, setStage, factFor } from "../progress/stages.js";
 import { P } from "./state.js";
 import { say } from "./audio.js";
+import { isRunStep, showRun } from "./runView.js";
 
 const SOUND_LABELS=["Voice on","Beeps only","Silent"];
 export function renderSound(){ $("pSound").textContent=SOUND_LABELS[st.sound]; }
@@ -22,10 +23,13 @@ export function lights(n){ /* n = 0..5 lit, -1 = GO (all out), null = hide */
 export function announce(){
   const s=P.steps[P.i], extra=s.chips.filter(c=>/side|reps|Round|rounds/.test(c)).join(", ");
   const w=curW(s);
-  say(`${s.name}${extra?". "+extra:""}${w?`. ${w} pounds`:""}`);
+  say(s.say || `${s.name}${extra?". "+extra:""}${w?`. ${w} pounds`:""}`);
 }
 export function showStep(){
   const s=P.steps[P.i], b=BLOCKS[s.block];
+  /* cardio steps get the run view; everything else the figure */
+  const r=s.climb && (st.stairs||{})[s.name], record = r ? `Last ${fmtSecs(r.last)} · Best ${fmtSecs(r.best)}` : "";
+  const run=isRunStep(s); $("player").classList.toggle("run", run); if (run) showRun(s, record);
   $("pBlock").innerHTML=`<i style="background:${b.color}"></i>${b.name}`;
   $("pName").textContent=s.name; $("pCue").textContent=s.cue; renderGuide(s);
   const ch=$("pChips"); ch.innerHTML="";
@@ -35,9 +39,9 @@ export function showStep(){
   $("pTrackU").textContent = s.db==="AB" ? "lb each" : "lb";
   if (w){ const e=document.createElement("span"); e.className="chip w"; e.textContent = (s.track && st.aim[s.track] ? "Aim " : isEst(s) ? "Start ~" : "") + w + (s.db==="AB" ? " lb each" : " lb"); ch.appendChild(e); }
   $("pSwap").hidden = !(s.unit || s.mach);
-  $("pSkip").textContent = s.lap ? s.doneLabel : s.tapEnd ? "I'm done" : s.unit ? "Done" : s.mach ? "Next" : "Skip";
+  $("pSkip").textContent = s.split && s.splitAt==null ? s.split : s.lap ? s.doneLabel : s.endLabel ? s.endLabel : s.tapEnd ? "I'm done" : s.unit ? "Done" : s.mach ? "Next" : "Skip";
   $("pPlus").hidden = !s.ivl || !s.work;
-  if (s.climb){ const r=(st.stairs||{})[s.name]; if (r){ const e=document.createElement("span"); e.className="chip w"; e.textContent=`Last ${fmtSecs(r.last)} · Best ${fmtSecs(r.best)}`; ch.appendChild(e); } }
+  if (record){ const e=document.createElement("span"); e.className="chip w"; e.textContent=record; ch.appendChild(e); }
   const tr=$("pTrack"); tr.hidden=!s.track;
   if (s.track){ $("pTrackIn").value = curW(s) || ""; $("pTrackIn").placeholder="—"; }
   const n=P.steps[P.i+1];

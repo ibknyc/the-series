@@ -1,8 +1,8 @@
 /* When the work is done: offer the cool-down, or finish without it. The session is logged as complete
    before this shows (player/session.js), so closing the app here loses nothing. */
-import { on } from "../util/bus.js";
 import { total } from "../engine/steps.js";
 import { P } from "./state.js";
+import { decision } from "./decisions.js";
 import { say } from "./audio.js";
 import { finish } from "./session.js";
 import { sheetShow, sheetDismiss, sheetParts, sheetHead, clearNext, nextBtn, continueTo } from "./sheet.js";
@@ -18,5 +18,6 @@ function offerCooldown(){
   say("The work is done. The cool-down is optional.");
 }
 export function initCooldownSheet(){
-  on("player:cooldown-offered", offerCooldown);
+  /* the first optional step: offer the cool-down. Away, it just runs. */
+  decision("cooldown", {when:"start", order:0, applies:s=>!!s.optional && !P.cooled, ask:()=>{ P.cooled=true; offerCooldown(); }, away:()=>{ P.cooled=true; }});
 }

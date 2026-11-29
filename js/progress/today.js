@@ -6,7 +6,6 @@ import { build } from "../engine/build.js";
 import { ROTATION } from "../data/cardio.js";
 import { hangTarget } from "./holds.js";
 import { homeInv } from "./weights.js";
-import { legsLoaded } from "./recovery.js";
 import { todaysClass } from "./peloton.js";
 import { gymMode, riding } from "./cardioChoice.js";
 import { missingPatterns, balanceOn } from "./balance.js";
@@ -43,9 +42,8 @@ export function optionsFor(rec){
     /* cardio */
     cMode: riding() ? "peloton" : (st.type==="cardio" && st.loc==="home" ? st.cMode : null),
     pel: todaysClass(), ftp: st.ftp,
-    /* the stair route */
+    /* the park stairs. Ride or jog is asked when the leg comes up; these are last time's picks. */
     bikeTo:!!st.bikeTo, bikeHome:!!st.bikeHome, lapT:st.lapLast||{}, stations:st.stations!==false, longDay:!!st.longDay,
-    repeats: !!st.repeats && st.phase>=3 && !legsLoaded(),
     stairN: realLog().filter(l=>l.p===st.phase && (st.cardio||[]).some(c=>c.session_id===l.id && c.modality==="stairs")).length
   };
 }

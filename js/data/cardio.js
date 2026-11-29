@@ -26,6 +26,8 @@ export const ROTATION = {
 export const HARD_GYM = ["arc","climber"];
 /* the order the "Today's cardio" chips show in at home */
 export const PICK_ORDER = ["stairs","peloton","run","outbike","rope"];
+/* the park stairs come two ways: the stair loop ("stairs") and the stair 4×4 on the hill */
+export const X4 = "stair4x4", PARK = ["stairs", X4];
 /* what Swap offers mid-session. The stair route can't be swapped into from the living room. */
 export const SWAP_POOL = {
   gym:  ["rower","arc","elliptical","gymbike","climber","tread"],
@@ -76,6 +78,34 @@ export const STAIRS = {
   front: {name:"Front stairs",  t:55,  cue:"Find a rhythm, don't sprint it.", down:150, over:145},
   back:  {name:"Back stairs",   t:85,  cue:"The long one. Steady rhythm, short steps, eyes a few steps ahead. Drive through the whole foot.", down:160, over:190},
   hidden:{name:"Hidden stairs", t:45,  cue:"Quick feet all the way up.", down:45, over:340}
+};
+/* The loop, first climb to last, should take 35-45 minutes. The back stairs go once a loop; "Again?" at the
+   top is offered only while the loop will still end inside this. (Nov 28 started with three extra back-stair
+   climbs and ran too long.) */
+export const STAIR_LOOP = {min:35*60, max:45*60};
+/* repeats on one visit to the back stairs: at most this many extra climbs, and none once the walk back
+   down takes over 2 minutes (you're no longer recovering between them) */
+export const AGAIN = {max:2, walk:70, walkMax:120};
+/* between climbs, without live heart rate */
+export const RECOVER_CUE = "Walk until you can say a full sentence, then jog.";
+
+/* The stair 4×4 on Lookout Hill. Each round starts with a tap at the bottom of the back stairs and runs on
+   the clock: 4 minutes hard (back stairs up at a hard, steady effort, then the hill circuit), then 3 minutes
+   walking back to the bottom. On Nov 28 the running between stairs let the heart rate fall to 112 early on
+   and held it at 150-160 later, with only 8:20 in zones 4-5. Here every minute is work or recovery.
+   Lengths from the AllTrails scale bar, about ±15%: back stairs ~105 m, flight to the summit ~30 m,
+   link stairs ~50 m, summit loop ~140 m, meadow loop ~205 m. */
+export const HILL = {
+  hard:240, rec:180, rounds:{green:4, yellow:3},
+  /* the back stairs took 65-76 s at this effort on Nov 28; slower than this and the round isn't doing its job */
+  stopSplit:85,
+  tour:{t:420, cue:"Easy. Jog to the front stairs and go up, jog the meadow loop, walk up the link stairs to the summit, walk down the back stairs. Under 141, or able to talk. Tap at the bottom of the back stairs."},
+  route:{name:"Hill circuit", cue:"Back stairs hard and steady, not a sprint: aim for 158–168. Tap at the top. Then the flight to the summit, the link stairs down to the meadow (controlled), the meadow loop, the link stairs up, and the summit loop. Link stairs unsafe on tired legs, wet, or getting dark: summit loops instead until 4:00."},
+  tips:[{at:5, text:"Hard and steady up the stairs, not a sprint."}, {at:90, text:"Zone 4 is breathing hard, three or four words at a time."}, {at:120, text:"Halfway."}],
+  recCue:"Walk down the flight and the back stairs, then keep walking at the bottom until the time's up.",
+  atRest:"Bottom of the stairs, tap to go.",
+  /* what the WHOOP graph should show in zones 4-5, per round: 12-14 minutes over 4 rounds */
+  z45:[3, 3.5]
 };
 
 /* what the machine's screen reports, and what its level control is called */

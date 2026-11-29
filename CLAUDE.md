@@ -21,7 +21,7 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | `js/progress/` | Rules that read history to decide what's next: today's options, weights and estimates, set advice, stages, hold targets, recovery, Peloton class, end-of-session review. |
 | `js/log/` | Session entries and the set/cardio rows that get exported. |
 | `js/export/` | CSV, zip, the export tables, backup. |
-| `js/player/` | The running session: the clock and step-to-step flow (`session.js`), figure, sound, what the step shows (`view.js`), the sheets, the buttons. |
+| `js/player/` | The running session: the clock and step-to-step flow (`session.js`), figure, sound, what the step shows (`view.js`, and `runView.js` for cardio steps), the sheets, the buttons. |
 | `js/ui/` | The home screen, one file per section, and the done screen. `home.js` redraws all of it on `state:changed`. |
 | `css/` | `tokens`, `controls`, then one file per screen, then one file per look (`layout-*`, `skin-*`, `type-*`). Link order in `index.html` matters: looks come last. |
 
@@ -33,6 +33,8 @@ Where things go:
 - A new look: an entry in `data/looks.js` and a stylesheet in `css/` linked from `index.html`.
 - A movement pattern the week should include: `data/patterns.js`; the exercises that cover it in `engine/balance.js`.
 - A new sheet in the player: markup inside `#sheet` in `index.html`, a part in `sheetParts()` (`player/sheet.js`), and its own file in `js/player/`.
+- A place where the running session stops to ask (before a step starts, or as one ends): `decision()` in that sheet's file (`player/decisions.js`). Whether to ask, if it reads history: `js/progress/`.
+- A change to a running session that has to survive the phone killing the app: an op in `applyEdit()` (`engine/plan-edit.js`), made with `edit()` (`player/session.js`), which keeps it with the live record and replays it on resume.
 
 ## Shipping
 

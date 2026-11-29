@@ -5,9 +5,9 @@ import { arrive, wrists, catcow, downdog, child, sunA, sunB, standing, core, clo
 import { ginga, cocorinha, esquiva, esquivaBaixa, negativa, role, auPrep, au, queda, legSwings, meiaLua, queixada, armada } from "./capoeira.js";
 import { wallBlock } from "./isometrics.js";
 import { machineEasy, steady, ivFor, pelotonClass } from "./cardio.js";
-import { stairPark } from "./stairs.js";
+import { stairPark, stair4x4 } from "./stairs.js";
 import { cooldown } from "./cooldown.js";
-import { MNAME } from "../data/cardio.js";
+import { MNAME, X4 } from "../data/cardio.js";
 import { fmtSecs } from "../util/format.js";
 
 /* the cardio block on a gym lifting day: intervals on the machine whose turn it is, steady on the one
@@ -102,13 +102,15 @@ export function cardioSession(d){
     return out;
   }
 
-  /* the stair loop is its own shape */
-  if (m1==="stairs" || (m2==="stairs" && !R)){
+  /* the park stairs are their own shape: the stair loop, or the stair 4×4. Red days run easy on the flat. */
+  const x4 = !gym && o.cMode===X4 && eq.stairs;
+  if (x4 || m1==="stairs" || (m2==="stairs" && !R)){
     if (R){
       add(machineEasy("run", 360, "Easy jog", "Out to the park. Conversational the whole way."));
       add(steady("run", 8*60, "Easy miles", "Red day. Flat ground only, skip the stairs, keep it easy."));
       add(machineEasy("run", 300, "Jog home", "Easy. Let the heart rate fall before you stop."));
-    } else add(stairPark({phase, G, bikeTo:o.bikeTo, bikeHome:o.bikeHome, lapT:o.lapT, stairN:o.stairN, stations:o.stations, longDay:o.longDay, repeats:o.repeats}));
+    } else if (x4) add(stair4x4({G, bikeTo:o.bikeTo, bikeHome:o.bikeHome, lapT:o.lapT}));
+    else add(stairPark({phase, G, bikeTo:o.bikeTo, bikeHome:o.bikeHome, lapT:o.lapT, stairN:o.stairN, stations:o.stations, longDay:o.longDay}));
     add(finisher()); add(cooldown(out, d));
     return out;
   }

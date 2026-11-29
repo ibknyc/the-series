@@ -54,3 +54,33 @@ export function collector(){
   return {out, add};
 }
 export const total = steps => steps.reduce((a,s)=>a+s.dur,0);
+
+/* ---------- reading a step: its sections, and how hard each one is ---------- */
+/* how hard a stretch of work is, from its label or the step's target zone: hard | steady | easy | rest */
+export function paceOf(label, zone){
+  const L=(label||"").toLowerCase();
+  if (/hard|all-out|climb|max|sprint/.test(L)) return "hard";
+  if (/recover|walk|down from|cool-down|cool down|flush|warm-up|warm up/.test(L)) return "rest";
+  if (/easy|zone 1|zone 2/.test(L)) return "easy";
+  if (/z4|z3-4|z5/i.test(zone||"")) return "hard";
+  if (/z1|z2/i.test(zone||"")) return "easy";
+  return "steady";
+}
+/* A step's sections: its sequence grouped into runs with the same label ("Round 2 of 6: hard"),
+   each {label, t, pace}. A tapped leg is one section, as long as its target. */
+export function sectionsOf(s){
+  if (s.lap) return [{label:s.seq[0].label, t:s.target, pace: s.climb ? "hard" : paceOf(s.name+" "+s.seq[0].label, s.zone)}];
+  const out=[];
+  for (const q of s.seq){ const last=out[out.length-1]; if (last && last.label===q.label) last.t+=q.t; else out.push({label:q.label, t:q.t}); }
+  return out.map(x=>({...x, pace:paceOf(x.label, s.zone)}));
+}
+/* how far through the session, for the bar at the top. A session with a stair loop counts the loop
+   on its own: the ride or jog there and back stays out of it. */
+export function progressOf(steps, i, t){
+  const loop=steps.some(s=>s.part==="loop");
+  if (!loop){ let done=t; for (let k=0;k<i;k++) done+=steps[k].dur; return {done, all:total(steps), loop:false}; }
+  const first=steps.findIndex(s=>s.part==="loop"), last=steps.length-1-[...steps].reverse().findIndex(s=>s.part==="loop");
+  let all=0, done=0;
+  steps.forEach((s,k)=>{ if (s.part!=="loop") return; all+=s.dur; if (k<i) done+=s.dur; else if (k===i) done+=Math.min(t, s.dur); });
+  return {done: i<first ? 0 : i>last ? all : done, all, loop:true, where: i<first ? "before" : i>last ? "after" : "in"};
+}

@@ -9,6 +9,7 @@ import { initSetSheet } from "./player/setSheet.js";
 import { initCardioSheet } from "./player/cardioSheet.js";
 import { initCooldownSheet } from "./player/cooldownSheet.js";
 import { initBestSheet } from "./player/bestSheet.js";
+import { initStairSheet } from "./player/stairSheet.js";
 import { applyLook } from "./ui/look.js";
 import { initHome, renderHome } from "./ui/home.js";
 import { initToday } from "./ui/today.js";
@@ -25,7 +26,7 @@ import { initSettings } from "./ui/settings.js";
 
 load();
 applyLook();
-[initSession, initControls, initSheet, initSetSheet, initCardioSheet, initCooldownSheet, initBestSheet,
+[initSession, initControls, initSheet, initSetSheet, initCardioSheet, initCooldownSheet, initBestSheet, initStairSheet,
  initHome, initToday, initCardioPick, initStairs, initLegsOff, initWeights, initPlan, initBalance, initWeek, initResume, initDone, initSettings].forEach(init=>init());
 initSteppers();
 renderHome();

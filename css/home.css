@@ -115,6 +115,14 @@ section{margin-bottom:34px}
 .pills label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 .pills label .tick{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink-2);display:inline-block}
 .pills label:has(input:checked) .tick{background:var(--ink);border-color:var(--ink)}
+/* one tap to the park stairs */
+.parkgo{background:var(--card);border-radius:14px;padding:16px}
+.parkgo h2{margin-top:0}
+.parkgo .wnote{margin:10px 0 0}
+.pgrec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.pgrec button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 12px;border:0;border-left:6px solid var(--c);border-radius:12px;
+  background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:800;font-size:18px;text-align:left}
+.pgrec small{font-family:var(--body);font-weight:500;font-size:13px;color:var(--ink-2)}
 .secondbox{margin-top:12px;background:var(--card);border-radius:14px;padding:14px 16px}
 .secondbox .switchrow label{font-size:16px}
 .plannote{background:var(--card);border-left:4px solid var(--red);border-radius:6px;padding:10px 14px;margin:0 0 14px;font-size:15px}

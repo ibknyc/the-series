@@ -1,11 +1,11 @@
 /* After a machine block: what the screen said, so next time has a number to beat. */
 import { $ } from "../util/dom.js";
-import { on } from "../util/bus.js";
 import { st, save } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS } from "../data/catalog.js";
 import { MNAME, UNITS, DEF_UNIT, LEVEL_LAB } from "../data/cardio.js";
 import { P } from "./state.js";
+import { decision } from "./decisions.js";
 import { CUE, say } from "./audio.js";
 import { logLeaving } from "./session.js";
 import { sheetShow, nextBtn, continueTo, sheetParts } from "./sheet.js";
@@ -35,5 +35,6 @@ function openCardioSheet(){
 }
 
 export function initCardioSheet(){
-  on("player:machine-done", openCardioSheet);
+  /* a machine block ended by tapping Next: what its screen said */
+  decision("machine", {when:"end", order:1, applies:s=>!!s.mach, ask:openCardioSheet});
 }

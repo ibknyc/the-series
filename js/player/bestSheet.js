@@ -1,13 +1,13 @@
 /* Steps that ask for a number instead of logging the time spent on them.
    Crow: the step is time to keep trying; what's logged is your best hold, in seconds, as "Crow". */
 import { $ } from "../util/dom.js";
-import { on } from "../util/bus.js";
 import { st, save } from "../store.js";
 import { GATES } from "../data/catalog.js";
 import { holdBest } from "../progress/holds.js";
 import { touch } from "../log/entries.js";
 import { setRow } from "../log/rows.js";
 import { P } from "./state.js";
+import { decision } from "./decisions.js";
 import { CUE, say } from "./audio.js";
 import { sheetShow, sheetParts, sheetHead, clearNext, nextBtn, continueTo } from "./sheet.js";
 
@@ -33,5 +33,6 @@ function openBest(){
   sheetShow(true); CUE.setEnd(); say("What was your best hold?");
 }
 export function initBestSheet(){
-  on("player:ask-best", openBest);
+  /* a step that asks for a number instead of logging its time: crow, your best hold */
+  decision("best", {when:"end", order:2, applies:s=>s.ask==="best" && !s.logged, ask:openBest});
 }

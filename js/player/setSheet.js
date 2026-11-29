@@ -1,16 +1,16 @@
 /* After a lifted set: how many reps were left, what you used, and what's next. */
 import { $ } from "../util/dom.js";
-import { on } from "../util/bus.js";
 import { st, save } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS } from "../data/catalog.js";
 import { restStep } from "../engine/steps.js";
-import { remainingUnitsInSet, moveUnitNext, withoutLifting, dropLater, roundsLeft } from "../engine/plan-edit.js";
+import { remainingUnitsInSet, moveUnitNext, withoutLifting, dropLater, roundsLeft, unitEnds } from "../engine/plan-edit.js";
 import { curW, defW, logW } from "../progress/weights.js";
 import { adviceFor, feelFor } from "../progress/advice.js";
 import { touch } from "../log/entries.js";
 import { setRow } from "../log/rows.js";
 import { P } from "./state.js";
+import { decision } from "./decisions.js";
 import { CUE, say } from "./audio.js";
 import { retotal } from "./session.js";
 import { sheetShow, sheetParts, nextBtn, confirmBtn, continueTo } from "./sheet.js";
@@ -129,5 +129,6 @@ function openSetSheet(){
 }
 
 export function initSetSheet(){
-  on("player:set-done", openSetSheet);
+  /* a set's last step: reps, reps in reserve, what's next. Asked even after time away, since it needs you. */
+  decision("set", {when:"end", order:0, applies:(s,i)=>unitEnds(P.steps, i), ask:openSetSheet, away:"ask"});
 }

@@ -5,9 +5,9 @@ import { emit } from "../util/bus.js";
 import { show, showing } from "../util/screens.js";
 import { today, hhmm } from "../util/time.js";
 import { st, save, live } from "../store.js";
-import { total } from "../engine/steps.js";
-import { unitEnds } from "../engine/plan-edit.js";
+import { total, progressOf } from "../engine/steps.js";
 import { whoopFor } from "../engine/whoop.js";
+import { applyEdit } from "../engine/plan-edit.js";
 import { sessionFor } from "../progress/today.js";
 import { learnLap } from "../progress/laps.js";
 import { newEntry, closeEntry, entryById, sortLog, touch, discard } from "../log/entries.js";
@@ -16,9 +16,14 @@ import { P } from "./state.js";
 import { CUE, say, hush } from "./audio.js";
 import { setPose, snapPose, drawFigure } from "./figure.js";
 import { lights, showStep, announce, renderSound } from "./view.js";
+import { due } from "./decisions.js";
+import { isRunStep, paintRun, REPAINT_MS } from "./runView.js";
 
 function subAt(step,t){ let c=0; for(let j=0;j<step.seq.length;j++){ c+=step.seq[j].t; if (t<c) return j; } return step.seq.length-1; }
 export const retotal = () => { P.total = total(P.steps); P.lastSec=-1; };
+/* a change to the session as it runs (ride or jog, another climb, end the loop): made, and kept with the
+   live record so it's made again if the phone kills the app (resume) */
+export function edit(e){ P.steps=applyEdit(P.steps, e); P.edits.push(e); retotal(); P.savedAt=0; }
 
 /* ---------- logging ---------- */
 /* steps that aren't lifted sets get logged when you move past them */
@@ -26,7 +31,7 @@ export function logLeaving(target){
   const s=P.steps[P.i];
   if (!P.sid || !s || s.logged || s.isRest || s.unit || s.ask || target<=P.i) return;
   const actual = (s.lap || s.mach) ? P.t : Math.min(P.t, s.dur); if (actual<3) return;
-  s.logged=true;
+  s.logged=true; s.actual=actual;
   if (s.mach || s.mod){
     P.lastCardio = cardioRow(P, s, actual);
     st.cardio.push(P.lastCardio);
@@ -48,23 +53,28 @@ function needsGap(i){
   if (prev && prev.name===s.name && s.block==="flow") return false;
   return true;
 }
-export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; } P.i=Math.max(0,i); P.t=0; P.lastCue=null; lights(null); showStep();
-  /* the first cool-down step: the work is done. Log the session as complete now, so closing the app
-     here can't lose it, then ask before carrying on. If you're away, the cool-down just runs. */
-  if (P.steps[P.i].optional && !P.cooled){ P.cooled=true; closeWork(); if (!P.catching){ emit("player:cooldown-offered"); return; } }
+export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; } P.i=Math.max(0,i); P.t=0; P.lastCue=null; P.tip=null; lights(null);
+  /* the optional part (the cool-down) starts here: the work is done. Log the session as complete now,
+     so closing the app from here on can't lose it. */
+  if (P.steps[P.i].optional && !P.workDone) closeWork();
+  showStep();
+  /* a decision before this step starts (the cool-down offer, ride or jog) */
+  const d=due("start", P.steps, P.i);
+  if (d){
+    if (!P.catching || d.away==="ask"){ d.ask(P.i); return; }
+    if (typeof d.away==="function" && d.away(P.i)===true) return go(P.i);   /* the step list changed: start again here */
+  }
   P.gap = needsGap(P.i) ? GAP : 0;
   if (!P.steps[P.i].startedAt) P.steps[P.i].startedAt = Date.now();
+  /* when a loop (the park stairs) started: "Again?" goes by how long it has run */
+  if (P.steps[P.i].part==="loop" && !P.loopAt) P.loopAt = P.steps[P.i].startedAt;
   if (P.catching) return;
   $("pAway").hidden=true;
   if (!P.gap && !(P.steps[P.i].block==="strength"&&!P.steps[P.i].isRest)) CUE.step(); announce(); }
-/* the step's time is up, or you tapped Done / Next. A finished set, a machine block, or a step that
-   asks for a number (crow: your best hold) needs you first. */
+/* the step's time is up, or you tapped Done / Next. A decision due as it ends (player/decisions.js) comes first. */
 export function advance(){
-  const s=P.steps[P.i];
-  if (unitEnds(P.steps, P.i)) emit("player:set-done");
-  else if (s.mach && !P.catching) emit("player:machine-done");
-  else if (s.ask && !s.logged && !P.catching) emit("player:ask-best");
-  else go(P.i+1);
+  const d=due("end", P.steps, P.i);
+  if (d && !P.catching) d.ask(P.i); else go(P.i+1);
 }
 /* the work is done and the rest is optional: close the log entry as complete and stop keeping the live copy */
 function closeWork(){
@@ -73,7 +83,23 @@ function closeWork(){
   closeEntry(P.sid, P.steps, P.startedAt, false);
   P.workDone=true; live.clear();
 }
-export function back(){ if (P.t>3) go(P.i); else go(P.i-1); }
+/* The big button. On a step with a split (stair 4×4: the top of the back stairs) the first tap records
+   the time and the clock keeps going; any other tap moves on. */
+/* The run view repaints four times a second, not every frame, so a tap can land before the clock has
+   counted time away. Bring it up to now first. False if that left nothing to tap: a sheet opened, or
+   the session ended. */
+export function upToDate(){
+  if (!P.lastWall || !P.run || P.sheet || Date.now()-P.lastWall<=1500) return true;
+  cancelFrame(); frame(performance.now());
+  return showing("player") && !P.sheet;
+}
+export function tap(){
+  if (!upToDate()) return;
+  const s=P.steps[P.i];
+  if (s.split && s.splitAt==null && !P.gap && P.run){ s.splitAt=Math.round(P.t*10)/10; CUE.step(); showStep(); P.lastSec=-1; return; }
+  advance();
+}
+export function back(){ if (!upToDate()) return; if (P.t>3) go(P.i); else go(P.i-1); }
 
 /* ---------- time away ---------- */
 /* Time passed while the phone had the app frozen (another app, or the lock screen).
@@ -92,7 +118,9 @@ function catchUp(sec){
     const left=cs.dur-P.t;
     if (sec<left){ P.t+=sec; sec=0; break; }
     sec-=left; P.t=cs.dur;
-    if (unitEnds(P.steps, P.i)){ P.catching=false; emit("player:set-done"); break; }
+    const d=due("end", P.steps, P.i);
+    if (d && d.away==="ask"){ P.catching=false; d.ask(P.i); break; }
+    if (d && typeof d.away==="function") d.away(P.i);
     if (P.i+1>=P.steps.length){ P.catching=false; finish(); return; }
     go(P.i+1); moved++;
   }
@@ -108,7 +136,7 @@ function persist(){
   P.savedAt=Date.now();
   const cs=P.steps[P.i], now=Date.now();
   live.write({sid:P.sid, i:P.i, t:P.t, gap:P.gap||0, name:cs.name, run:P.run && !P.sheet,
-    at:now, type:P.type, loc:P.loc, rec:P.rec||st.rec, startedAt:P.startedAt,
+    at:now, type:P.type, loc:P.loc, rec:P.rec||st.rec, startedAt:P.startedAt, edits:P.edits, loopAt:P.loopAt||0,
     /* where the step in progress would end: how long the session ran, if it's never reopened */
     ends: now + Math.max(0, cs.dur-P.t)*1000});
 }
@@ -123,6 +151,10 @@ function frame(now){
     else if (P.gap>0){ P.gap-=dt; if (P.gap<=0){ P.gap=0; P.lastCue=null; CUE.go(); lights(-1); setTimeout(()=>lights(null), 650); } }
     else { const c0=P.steps[P.i]; P.t+=dt;
       if (c0.mach && !c0.lap){ if (P.t>=c0.dur && !c0.chimed){ c0.chimed=true; CUE.finish(); say("Time. Keep going, or tap Next."); $("pSkip").textContent="Next"; } }
+      /* a tapped leg with something to say when its target comes round (stair 4×4: recovery's over) */
+      else if (c0.lap && c0.atTarget && !c0.targetSaid && P.t>=c0.target){ c0.targetSaid=true; CUE.finish(); say(c0.atTarget); }
+      /* a tip that pops up at its time in the step (the stair 4×4); one that's long past stays quiet */
+      if (c0.tips) c0.tips.forEach(tp=>{ if (!tp.done && P.t>=tp.at){ tp.done=true; if (P.t-tp.at<3){ CUE.step(); say(tp.text); P.tip={text:tp.text, until:P.t+6}; } } });
       else if (!c0.lap && P.t>=c0.dur){ advance(); if (!showing("player")) return; } }
   }
   const cs=P.steps[P.i], over=cs.mach && P.t>=cs.dur, j=subAt(cs, (cs.lap||over) ? P.t % cs.dur : P.t);
@@ -144,8 +176,8 @@ function frame(now){
       CUE.go(); lights(-1); P.lastCue=null; setTimeout(()=>lights(null), 650);
     }
   }
-  const q=cs.seq[P.sub];
-  drawFigure(now, q.flip, cs.db, cs.plate, slow);
+  const q=cs.seq[P.sub], runMode=isRunStep(cs);
+  if (!runMode) drawFigure(now, q.flip, cs.db, cs.plate, slow);
   /* --- race start: count down the last 3s of the lead-in, GO on the first rep --- */
   const racing = P.gap>0 || (cs.block==="strength" && !cs.isRest && P.sub===0 && cs.seq[0].label==="Get set");
   const cdRem = P.gap>0 ? P.gap : racing ? cs.seq[0].t - P.t : 0;
@@ -160,24 +192,30 @@ function frame(now){
     P.lastSec=rem; P.lastRacing=racing;
     $("pTime").classList.toggle("cd", racing);
     $("pTime").textContent = rem>=60 ? Math.floor(rem/60)+":"+String(rem%60).padStart(2,"0") : String(rem);
-    if (P.run && rem<=3 && rem>0 && !racing && !cs.lap && !cs.isRest && cs.block!=="strength") CUE.hold();
+    if (P.run && rem<=(cs.beepFrom||3) && rem>0 && !racing && !cs.lap && !cs.isRest && cs.block!=="strength") CUE.hold();
     if (cs.lap && !racing) $("pTime").classList.toggle("over", P.t>cs.target);
     $("pTime").classList.toggle("ot", !!over);
     if (over) $("pTime").textContent = "+" + (rem>=60 ? Math.floor(rem/60)+":"+String(rem%60).padStart(2,"0") : String(rem));
-    let el=0; for(let k=0;k<P.i;k++) el+=P.steps[k].dur; el+=P.t;
-    $("pBar").style.width=(100*el/P.total).toFixed(2)+"%";
-    $("pLeft").textContent=Math.max(0,Math.round((P.total-el)/60))+" min";
+    /* the bar at the top: the whole session, or the stair loop on its own */
+    const pr=progressOf(P.steps, P.i, P.t);
+    $("pBar").style.width=(100*Math.min(pr.done,pr.all)/pr.all).toFixed(2)+"%";
+    $("pLeft").textContent = pr.loop && pr.where==="after" ? "Loop done" : Math.max(0,Math.round((pr.all-pr.done)/60))+" min"+(pr.loop?" loop":"");
   }
-  P.raf=requestAnimationFrame(frame);
+  if (runMode){ const pr=progressOf(P.steps, P.i, P.t); paintRun(cs, P.t, {racing, countdown:Math.max(1,Math.ceil(cdRem)), left:pr.all-pr.done}); }
+  nextFrame(runMode);
 }
+/* the figure animates every frame; the run view only needs a few repaints a second. Hidden, it waits
+   on the next animation frame like the figure does, so time away is still caught up in one go. */
+function nextFrame(slow){ slow = slow && !document.hidden; P.raf = slow ? setTimeout(()=>frame(performance.now()), REPAINT_MS) : requestAnimationFrame(frame); P.slowFrame=slow; }
+function cancelFrame(){ if (P.slowFrame) clearTimeout(P.raf); else cancelAnimationFrame(P.raf); }
 
 /* ---------- start, stop, finish ---------- */
 export function setRun(r){ P.run=r; $("pPlay").textContent=r?"Pause":"Resume"; if (!r){ lights(null); hush(); } }
 export async function wake(on){ try{ if (on && "wakeLock" in navigator) P.lock=await navigator.wakeLock.request("screen"); else if (!on && P.lock){ await P.lock.release(); P.lock=null; } }catch(e){} }
-function run(){ cancelAnimationFrame(P.raf); P.raf=requestAnimationFrame(frame); }
+function run(){ cancelFrame(); nextFrame(false); }
 
 export function start(){
-  P.steps=sessionFor(st.rec); P.whoop=whoopFor(st.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.type=st.type; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; $("pAway").hidden=true;
+  P.steps=sessionFor(st.rec); P.whoop=whoopFor(st.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.type=st.type; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; P.edits=[]; P.tip=null; P.loopAt=0; $("pAway").hidden=true;
   P.sid = newEntry({d:today(), start:hhmm(new Date()), end:"", m:0, done:"partial", live:true}).id;
   show("player");
   renderSound(); snapPose(P.steps[0].seq[0].pose);
@@ -191,6 +229,8 @@ export function resume(r){
   const keep={type:st.type, loc:st.loc}; st.type=r.type; st.loc=r.loc;
   P.steps=sessionFor(r.rec);
   st.type=keep.type; st.loc=keep.loc; st.log.push(e); sortLog();
+  /* the changes made while it ran, made again */
+  P.edits=(r.edits||[]).slice(); P.edits.forEach(x=>{ P.steps=applyEdit(P.steps, x); }); P.tip=null; P.loopAt=r.loopAt||0;
   P.whoop=whoopFor(r.type, r.loc, P.steps);
   let i = P.steps[r.i] && P.steps[r.i].name===r.name ? r.i : P.steps.findIndex((x,k)=>k>=Math.max(0,r.i-6) && x.name===r.name);
   if (i<0) i=Math.min(r.i, P.steps.length-1);
@@ -208,7 +248,7 @@ export function resume(r){
   if (!r.run) setRun(false);
   run();
 }
-function stop(){ live.clear(); cancelAnimationFrame(P.raf); P.run=false; P.sheet=false; P.lastCue=null; lights(null); wake(false); hush(); emit("player:stopped"); }
+function stop(){ live.clear(); cancelFrame(); P.run=false; P.sheet=false; P.lastCue=null; lights(null); wake(false); hush(); emit("player:stopped"); }
 export function finish(partial){
   if (P.workDone) partial=false;   /* only the optional cool-down was left */
   logLeaving(Infinity); stop();
@@ -236,5 +276,5 @@ export const minutesIn = () => Math.max(0, Math.round((Date.now()-P.startedAt)/6
 export function initSession(){
   document.addEventListener("visibilitychange",()=>{ if (document.hidden) persist(); });
   window.addEventListener("pagehide", persist);
-  document.addEventListener("visibilitychange",()=>{ if (!document.hidden && showing("player") && P.run) wake(true); });
+  document.addEventListener("visibilitychange",()=>{ if (!document.hidden && showing("player") && P.run){ wake(true); upToDate(); } });
 }

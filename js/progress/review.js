@@ -4,6 +4,7 @@ import { today } from "../util/time.js";
 import { fmtSecs } from "../util/format.js";
 import { stageOf } from "./stages.js";
 import { GATES } from "../data/catalog.js";
+import { HILL } from "../data/cardio.js";
 
 export function reviewSession(id){
   /* wall squats: every hold at the full 2 minutes moves you a stage deeper next time */
@@ -26,5 +27,9 @@ export function reviewSession(id){
     const need = gi>=0 ? +GATES[st.phase][gi].match(/(\d+) seconds/)[1] : 0, ticked = gi>=0 && (st.gates[st.phase]||[])[gi];
     isoNote += ` Crow best today: ${b} s.` + (need && b>=need && !ticked ? ` That passes the Phase ${st.phase} test: tick it under the gate.` : "");
   }
+  /* the stair 4×4: rounds done, and the back stairs each round (the tap at the top) */
+  const hill = (st.cardio||[]).filter(r=>r.session_id===id && r.round && r.segment===HILL.route.name);
+  if (hill.length) isoNote += ` ${HILL.route.name}: ${hill.length} round${hill.length>1?"s":""}. Back stairs ${hill.map(r=>r.split_s!=="" && r.split_s!=null ? fmtSecs(+r.split_s) : "not tapped").join(", ")}.`
+    + ` Expect about ${Math.floor(HILL.z45[0]*hill.length)}–${Math.ceil(HILL.z45[1]*hill.length)} minutes in zones 4–5 on the WHOOP graph: type what it shows below.`;
   return isoNote;
 }

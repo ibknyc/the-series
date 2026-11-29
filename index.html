@@ -18,6 +18,7 @@
 <link href="css/controls.css" rel="stylesheet">
 <link href="css/home.css" rel="stylesheet">
 <link href="css/player.css" rel="stylesheet">
+<link href="css/run.css" rel="stylesheet">
 <link href="css/sheet.css" rel="stylesheet">
 <link href="css/done.css" rel="stylesheet">
 <link href="css/layout-bleed.css" rel="stylesheet">
@@ -72,6 +73,13 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <p class="lede">One practice, done most days. It grows when you pass the gates, not when the calendar says so.</p>
   </header>
 
+  <section class="parkgo" id="parkGo" hidden aria-labelledby="pgH">
+    <h2 id="pgH">Park stairs</h2>
+    <div class="chiprow" id="pgMode"></div>
+    <p class="wnote" id="pgNote"></p>
+    <div class="pgrec" id="pgRec"></div>
+  </section>
+
   <section aria-labelledby="phH">
     <h2 id="phH">Phase</h2>
     <div class="phases" id="phases"></div>
@@ -98,11 +106,7 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       </div>
     </div>
     <div class="secondbox" id="stairBox" hidden>
-      <div class="switchrow"><label for="bikeTo">Citi Bike to the park</label><input type="checkbox" class="switch" id="bikeTo" role="switch"></div>
-      <div class="switchrow" style="margin-top:12px"><label for="bikeHome">Citi Bike home</label><input type="checkbox" class="switch" id="bikeHome" role="switch"></div>
-      <div class="switchrow" style="margin-top:12px"><label for="ldOn">Long day: one more loop</label><input type="checkbox" class="switch" id="ldOn" role="switch"></div>
-      <div class="switchrow" id="rpRow" style="margin-top:12px"><label for="rpOn">Back-stairs repeats: walk down, climb again</label><input type="checkbox" class="switch" id="rpOn" role="switch"></div>
-      <p class="wnote" id="rpNote" hidden style="margin:4px 0 0"></p>
+      <div class="switchrow"><label for="ldOn">Long day: one more loop</label><input type="checkbox" class="switch" id="ldOn" role="switch"></div>
       <div class="switchrow" style="margin-top:12px"><label for="stOn">Moves at the top of each stair</label><input type="checkbox" class="switch" id="stOn" role="switch"></div>
       <p class="wnote" id="stairNote"></p>
       <details class="parkprog" id="parkProg"><summary>Park progress</summary><div id="parkBody"></div></details>
@@ -223,6 +227,24 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       <div class="clock" id="pTime" aria-live="off"></div>
       <p class="pcue" id="pCue"></p>
     </div>
+  </div>
+  <div class="runview" id="runView">
+    <div class="rv-head"><span class="rv-step" id="rvStep"></span><span class="rv-chips" id="rvChips"></span></div>
+    <div class="rv-bar" id="rvBar" aria-hidden="true"></div>
+    <p class="rv-barnote" id="rvBarNote"></p>
+    <div class="rv-now" id="rvNow">
+      <i class="rv-fill" id="rvFill"></i>
+      <p class="rv-tip" id="rvTip" hidden></p>
+      <div class="rv-word"><span id="rvWord"></span><span class="rv-round" id="rvRound"></span></div>
+      <div class="rv-time" id="rvTime" aria-live="off"></div>
+      <div class="rv-sub" id="rvSub"></div>
+    </div>
+    <div class="rv-strip">
+      <div class="rv-row" id="rvNext"><span class="k">Next</span><span class="n"></span><span class="l"></span></div>
+      <div class="rv-row" id="rvThen"><span class="k">Then</span><span class="n"></span><span class="l"></span></div>
+    </div>
+    <p class="rv-cue" id="rvCue"></p>
+    <div class="rv-acts"><button class="swapbtn" id="rvSwap" hidden>Swap machine</button> <button class="swapbtn" id="rvPlus" hidden>+1 round</button> <button class="swapbtn" id="rvAdd">+ Exercise</button></div>
   </div>
   <p class="paway" id="pAway" hidden></p>
   <div class="pnext" id="pNextWrap">Next: <b id="pNext"></b></div>

@@ -2,6 +2,7 @@
 import { on } from "../util/bus.js";
 import { show } from "../util/screens.js";
 import { renderResume } from "./resume.js";
+import { renderParkGo } from "./parkGo.js";
 import { renderToday } from "./today.js";
 import { renderCardioPick } from "./cardioPick.js";
 import { renderStairs } from "./stairsBox.js";
@@ -15,6 +16,7 @@ import { renderLook } from "./look.js";
 
 export function renderHome(){
   renderResume();
+  renderParkGo();
   renderToday();
   try{ renderCardioPick(); }catch(e){ console.error(e); }
   renderStairs();

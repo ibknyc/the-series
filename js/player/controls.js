@@ -7,7 +7,7 @@ import { logW } from "../progress/weights.js";
 import { P } from "./state.js";
 import { hush } from "./audio.js";
 import { showStep, renderSound } from "./view.js";
-import { setRun, wake, advance, back, retotal } from "./session.js";
+import { setRun, wake, tap, back, retotal, upToDate } from "./session.js";
 import { openSwap } from "./swapSheet.js";
 import { openExit } from "./exitSheet.js";
 import { openExtra } from "./extraSheet.js";
@@ -17,16 +17,18 @@ function plusRound(){
   const s=P.steps[P.i]; if (!s.ivl || !s.work) return;
   if (P.t>=s.dur) P.t=s.dur; /* in overtime: the extra round starts now */
   const r=addRound(s);
-  retotal(); const t=P.t; showStep(); P.t=t; $("pPlus").textContent=`+1 round (${r})`;
+  retotal(); const t=P.t; showStep(); P.t=t; $("pPlus").textContent=$("rvPlus").textContent=`+1 round (${r})`;
 }
 export function initControls(){
-  $("pPlay").onclick=()=>{ setRun(!P.run); if (P.run) wake(true); };
-  $("pSkip").onclick=()=>advance();
+  $("pPlay").onclick=()=>{ if (!upToDate()) return; setRun(!P.run); if (P.run) wake(true); };
+  $("pSkip").onclick=()=>tap();
   $("pPrev").onclick=()=>back();
   $("pPlus").onclick=plusRound;
   $("pSwap").onclick=()=>openSwap();
   $("pExit").onclick=()=>openExit();
-  $("pAdd").onclick=()=>openExtra(P.sid, true);
+  $("pAdd").onclick=$("rvAdd").onclick=()=>openExtra(P.sid, true);
+  $("rvSwap").onclick=()=>openSwap();
+  $("rvPlus").onclick=plusRound;
   $("pSound").onclick=()=>{ st.sound=(st.sound+1)%3; save(); renderSound(); if (st.sound===2) hush(); };
   /* the weight field under the exercise name: whatever's in it is what you used */
   $("pTrackIn").oninput=$("pTrackIn").onchange=e=>{ const s=P.steps[P.i]; if (s && s.track) logW(s.track, e.target.value); };

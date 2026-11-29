@@ -7,7 +7,7 @@ import { TEMPLATE } from "../data/catalog.js";
 export const COLS = {
   sessions:["session_id","date","start_time","end_time","tz","location","phase","template","whoop_activity","session_rpe","completed","notes","duration_min","recovery_color","entry","whoop_strain","avg_hr","max_hr","zone45_min"],
   sets:["session_id","start_time","block","exercise","set_no","side","reps_or_seconds","measure","load","load_type","RIR","planned_load","planned_reps","swapped_from","stage","added"],
-  cardio:["session_id","start_time","modality","segment","seconds","duration_min","metric","metric_unit","level","effort","intervals","target_zone","target_seconds","swapped_from"],
+  cardio:["session_id","start_time","modality","segment","seconds","duration_min","metric","metric_unit","level","effort","intervals","target_zone","target_seconds","swapped_from","part","round","split_s"],
   gates:["date","gate","result","pass"]
 };
 export function tables(){
@@ -42,6 +42,9 @@ cardio.csv    one row per cardio block or leg, with start_time (HH:MM:SS) so it 
               segment names it ("Back stairs", "Jog to the park").
               seconds is the actual time. On tapped legs (the stair route) it's exactly when you tapped;
               target_seconds is the usual time. target_zone Z1 easy, Z2 steady, Z4 climbs, Z4-5 intervals.
+              part = warmup | loop | cooldown on the park stairs (the ride or jog there, the stairs, the way home), blank elsewhere.
+              round = the stair 4×4 round a hard block ("Hill circuit") or its recovery belongs to.
+              split_s = seconds from the start of a 4×4 hard block to the tap at the top of the back stairs.
 gates.csv     one row per gate test. pass = y | n.
 `;
 export function sessionSummary(T){

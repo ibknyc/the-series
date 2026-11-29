@@ -17,5 +17,6 @@ export function setRow(ses, s, o){
 }
 export function cardioRow(ses, s, actual){
   return { session_id:ses.sid, start_time:s.startedAt?hhmmss(new Date(s.startedAt)):"", modality:s.mach||s.mod, segment:s.name, seconds:Math.round(actual), duration_min:+(actual/60).toFixed(1), intervals:s.ivl||"",
-    target_zone:s.zone||"", target_seconds:s.lap?s.target:(s.mach?Math.round(s.dur):""), metric:"", metric_unit:"", level:"", effort:"", swapped_from:s.machFrom||"" };
+    target_zone:s.zone||"", target_seconds:s.lap?s.target:(s.mach?Math.round(s.dur):""), metric:"", metric_unit:"", level:"", effort:"", swapped_from:s.machFrom||"",
+    part:s.part||"", round:s.round||"", split_s:s.splitAt!=null ? Math.round(s.splitAt) : "" };
 }

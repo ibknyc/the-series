@@ -73,3 +73,23 @@ export function swapMachine(steps, i, from, to, A, B){
     s.cue=s.cue.split(A.name).join(B.name).split(A.name.toLowerCase()).join(B.name.toLowerCase());
     if (!s.machFrom) s.machFrom=from; if (s.machFrom===to) delete s.machFrom; s.mach=to; }
 }
+
+/* ---------- the park stairs: decided as you go (player/stairSheet.js) ---------- */
+/* ride or jog: swap the group of steps at i (the steps with its group) for the ones picked */
+export function replaceGroup(steps, i, nu){
+  let k=i; while (k<steps.length && steps[k].group===steps[i].group) k++;
+  return [...steps.slice(0,i), ...nu, ...steps.slice(k)];
+}
+/* "Again?": the walk down and the next climb go in right after the climb at i */
+export const insertAfter = (steps, i, nu) => [...steps.slice(0,i+1), ...nu, ...steps.slice(i+1)];
+/* end the loop at i: the rest of it goes, getting home stays */
+export const endLoop = (steps, i) => steps.filter((s,k)=>!(k>i && s.part==="loop"));
+/* One change made while the session runs, as a record that can be replayed onto the same session rebuilt
+   (after the phone killed the app). e = {op:"choose", at, v} | {op:"again", at} | {op:"endLoop", at} */
+export function applyEdit(steps, e){
+  const s=steps[e.at];
+  if (e.op==="choose" && s && s.pick){ const nu=s.pick(e.v); nu[0].asked=true; return replaceGroup(steps, e.at, nu); }
+  if (e.op==="again" && s && s.again) return insertAfter(steps, e.at, s.again());
+  if (e.op==="endLoop") return endLoop(steps, e.at);
+  return steps;
+}

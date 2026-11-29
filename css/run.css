@@ -1,0 +1,71 @@
+/* The run view (player/runView.js): cardio steps. Dark whatever the look, big type, colored by how hard
+   the section is: hard orange-red, steady amber, easy green, recovery blue. The bar shows the whole
+   step; the card below it is the section you're in, filling with its color as it runs out.
+   Black saves battery on OLED screens. */
+#player.run{--bg:#000;--ink:#f3f5f4;--ink-2:#8f9893;--card:#121615;--line:#262d2a;--accent:#ffb020;--accent-ink:#000;
+  --hard:#ff5b3a;--steady:#ffb020;--easy:#2fd47e;--rest:#4c9dff;--move:#59605c;--go:#ffb020;background:var(--bg);color:var(--ink)}
+#player.run .pbody,#player.run .pnext{display:none}
+#player:not(.run) .runview{display:none}
+.runview{flex:1;display:flex;flex-direction:column;gap:12px;padding:2px 16px 0;max-width:640px;width:100%;margin:0 auto;min-height:0}
+.rv-head{display:flex;flex-direction:column;gap:2px;padding:0 4px}
+.rv-step{font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.01em;line-height:1.15}
+.rv-chips{font-size:13px;color:var(--ink-2)}
+
+/* the whole step, one block per section */
+.rv-bar{display:flex;gap:4px;height:14px;align-items:stretch}
+.rv-bar .rs{position:relative;border-radius:5px;overflow:hidden;min-width:4px;--c:var(--steady)}
+.rv-bar .rs::before{content:"";position:absolute;inset:0;background:var(--c);opacity:.25}
+.rv-bar .rs b{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--c)}
+.rv-bar .rs.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
+.rv-bar.over .rs b{background:var(--ink-2)}
+.rv-bar.thin{gap:2px}
+.rv-bar.thin .rs{border-radius:3px;min-width:2px}
+.rv-barnote{margin:-6px 0 0;padding:0 4px;font-size:13px;color:var(--ink-2);text-align:right;min-height:1.2em;font-variant-numeric:tabular-nums}
+.rv-barnote:empty{display:none}
+
+/* the section you're in */
+.rv-now{--c:var(--steady);position:relative;flex:1;min-height:190px;display:flex;flex-direction:column;justify-content:center;
+  gap:4px;padding:16px 20px;border-radius:24px;background:var(--card);overflow:hidden;isolation:isolate}
+.rv-fill{position:absolute;left:0;right:0;bottom:0;height:0;z-index:-1;background:color-mix(in srgb,var(--c) 30%,transparent);
+  transition:height .25s linear}
+.rv-fill::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.rv-now.over .rv-fill{background:color-mix(in srgb,var(--c) 16%,transparent)}
+.rv-word{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--c);font-size:19px}
+.rv-round{color:var(--ink);opacity:.7;font-size:14px;letter-spacing:.05em}
+.rv-time{font-family:var(--display);font-weight:800;font-size:clamp(92px,31vw,180px);line-height:.92;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rv-sub{font-size:16px;color:var(--ink);opacity:.75;min-height:1.3em}
+/* a tip that pops up for a few seconds (the stair 4×4): over the top of the card, big */
+.rv-tip{position:absolute;left:12px;right:12px;top:12px;margin:0;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--bg);
+  font-weight:800;font-size:19px;line-height:1.25;z-index:1;animation:rvtip .25s ease-out}
+@keyframes rvtip{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rv-tip{animation:none}}
+
+/* colors by pace: on the card, the blocks, and the next-up rows */
+.runview .hard{--c:var(--hard)} .runview .easy{--c:var(--easy)} .runview .rest{--c:var(--rest)}
+.runview .steady{--c:var(--steady)} .runview .go{--c:var(--go)} .runview .move{--c:var(--move)}
+
+.rv-strip{display:flex;flex-direction:column;gap:6px}
+.rv-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;
+  background:var(--card);border-left:4px solid var(--c);--c:var(--move)}
+.rv-row .k{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.rv-row .n{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-row .l{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:14px}
+.rv-cue{margin:0;padding:0 4px;color:var(--ink-2);font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rv-acts{display:flex;gap:16px;flex-wrap:wrap;padding:0 4px}
+#player.run .swapbtn{color:var(--ink)}
+
+/* the controls: on the stairs or a bike, the button you need is the one that ends the leg, so it's the big one */
+#player.run .controls{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;padding:12px 16px 16px;max-width:640px;width:100%;margin:0 auto}
+#player.run .controls button{background:var(--card);color:var(--ink);border:0;border-radius:16px;padding:16px 14px;min-width:0;
+  font:700 15px/1.15 var(--body,inherit);letter-spacing:0;text-transform:none;text-decoration:none}
+#player.run .controls #pSkip{background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-size:19px;font-weight:800;padding:18px 12px}
+#player.run .controls .snd{font-size:13px;color:var(--ink-2)}
+
+@media (max-height:720px){
+  .rv-time{font-size:clamp(76px,25vw,140px)}
+  .runview{gap:8px}
+  .rv-now{min-height:150px}
+  .rv-cue{-webkit-line-clamp:2}
+}
+@media (max-height:620px){ .rv-cue,#rvThen{display:none} }
+.rv-row[hidden]{display:none}
