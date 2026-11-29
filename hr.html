@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heart rate test · The Series</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon-192.png">
+<link href="local-fonts.css" rel="stylesheet">
+<link href="css/hr.css" rel="stylesheet">
+</head>
+<body>
+<!-- A test, before live heart rate goes into the run view: does WHOOP's Heart Rate Broadcast reach this
+     page in Bluefy, how steadily, and does it keep coming with the screen locked or another app open? -->
+<main class="hr">
+  <header class="hr-top"><a href="./" class="hr-back">The Series</a><h1>Heart rate test</h1></header>
+
+  <section class="hr-nobt" id="hrNoBt" hidden>
+    <p><b>This browser can't reach Bluetooth.</b> On an iPhone that's every browser except Bluefy (free in the App Store). Open this page there:</p>
+    <p class="hr-url" id="hrUrl"></p>
+    <button id="hrCopyUrl">Copy the link</button>
+  </section>
+
+  <section class="hr-live" id="hrLive">
+    <p class="hr-state" id="hrState">Not connected</p>
+    <div class="hr-bpm" id="hrBpm" aria-live="off">--</div>
+    <p class="hr-band" id="hrBand">&nbsp;</p>
+    <svg class="hr-trace" id="hrTrace" viewBox="0 0 300 90" preserveAspectRatio="none" aria-label="The last 5 minutes"></svg>
+    <div class="hr-acts">
+      <button class="hr-go" id="hrGo">Connect</button>
+      <button id="hrAgain" hidden></button>
+      <button id="hrStop" hidden>Disconnect</button>
+    </div>
+    <label class="hr-sw"><input type="checkbox" id="hrAwake"> Keep the screen on</label>
+  </section>
+
+  <section class="hr-res" id="hrRes">
+    <h2>What the test found</h2>
+    <dl id="hrStats"></dl>
+    <button id="hrShare">Share the results</button>
+    <p class="hr-note" id="hrShareNote"></p>
+  </section>
+
+  <details class="hr-how" open>
+    <summary>How to test</summary>
+    <ol>
+      <li>WHOOP app: turn on <b>Heart Rate Broadcast</b> (in your strap's settings). The strap only shows up while it's on.</li>
+      <li>Tap <b>Connect</b> and pick your WHOOP.</li>
+      <li>Leave it 2 minutes on screen. Check it against the WHOOP app.</li>
+      <li>Lock the phone for 1 minute, then unlock. Then open another app for 1 minute and come back. The results show whether readings kept coming each time.</li>
+      <li>Do 20 squats or a flight of stairs. Watch it climb, then come back down.</li>
+      <li>Leave it running a while longer if you can: drops and reconnects show up over time.</li>
+      <li><b>Share the results</b> and send them over.</li>
+    </ol>
+  </details>
+</main>
+<script type="module" src="js/hrtest.js"></script>
+</body>
+</html>

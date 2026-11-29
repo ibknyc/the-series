@@ -115,3 +115,15 @@ export const LEVEL_LAB = {rower:"Damper", tread:"Incline %", run:"", rope:"", ou
 
 /* the WHOOP activity each machine maps to */
 export const WHOOP_NAME = {rower:"Rowing", elliptical:"Elliptical", arc:"Elliptical", gymbike:"Spin", peloton:"Spin", outbike:"Cycling", tread:"Running", run:"Running", rope:"Jumping Rope", climber:"Stairmaster"};
+
+/* Live heart rate (util/heartRate.js), in the bands the stair cues use (from the Nov 28 WHOOP data):
+   under 130 recovered for the next round, under 141 easy enough to talk, 156-170 the hard target, over
+   170 ease off. "to" is the top of each band. */
+export const HR_BANDS = [
+  {to:130, pace:"rest",   label:"Under 130: recovered"},
+  {to:141, pace:"easy",   label:"Under 141: easy, able to talk"},
+  {to:156, pace:"steady", label:"141–155: steady"},
+  {to:171, pace:"hard",   label:"156–170: hard, the 4×4 target"},
+  {to:999, pace:"hard",   label:"Over 170: ease off"}
+];
+export const hrBand = bpm => HR_BANDS.find(b=>bpm<b.to);

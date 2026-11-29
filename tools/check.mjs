@@ -19,11 +19,12 @@ const check = (ok, msg) => { if (!ok) fails.push(msg); };
 /* 1. the service worker's file list */
 const sw = read("sw.js");
 const assets = JSON.parse("[" + sw.match(/const ASSETS = \[([\s\S]*?)\];/)[1] + "]").map(a => a.replace(/^\.\//, ""));
-const shipped = [...walk("js"), ...walk("css"), ...fs.readdirSync(root).filter(f => /\.(woff2|png|webmanifest)$/.test(f) || f==="index.html" || f==="local-fonts.css")];
+const pages = fs.readdirSync(root).filter(f => /\.html$/.test(f));
+const shipped = [...walk("js"), ...walk("css"), ...pages, ...fs.readdirSync(root).filter(f => /\.(woff2|png|webmanifest)$/.test(f) || f==="local-fonts.css")];
 shipped.forEach(f => check(assets.includes(f), `sw.js ASSETS is missing ${f}`));
 assets.filter(a => a!=="").forEach(a => check(fs.existsSync(path.join(root, a)), `sw.js ASSETS lists ${a}, which doesn't exist`));
-const html = read("index.html");
-[...html.matchAll(/(?:href|src)="([^"#:]+)"/g)].map(m => m[1]).forEach(f => check(assets.includes(f), `index.html loads ${f}, which sw.js doesn't cache`));
+for (const pg of pages) [...read(pg).matchAll(/(?:href|src)="([^"#:]+)"/g)].map(m => m[1]).filter(f => f!=="./")
+  .forEach(f => check(assets.includes(f), `${pg} loads ${f}, which sw.js doesn't cache`));
 
 /* 2. versions */
 const ver = read("js/version.js").match(/APP_VER = "(v\d+)"/)[1], cache = sw.match(/const CACHE = "series-(v\d+)"/)[1];
@@ -34,7 +35,8 @@ for (const f of walk("js")) for (const m of read(f).matchAll(/from "(\.[^"]+)"/g
   check(fs.existsSync(path.join(root, path.dirname(f), m[1])), `${f} imports ${m[1]}, which doesn't exist`);
 
 /* 3b. layers: a file may import from its own folder or from a layer below it, never above */
-const LAYER = {util:0, data:1, engine:2, "store.js":2, "version.js":0, progress:3, log:4, export:4, player:5, ui:6, "main.js":7};
+/* main.js and hrtest.js are pages' entries (index.html, hr.html): the top */
+const LAYER = {util:0, data:1, engine:2, "store.js":2, "version.js":0, progress:3, log:4, export:4, player:5, ui:6, "main.js":7, "hrtest.js":7};
 const layerOf = f => LAYER[f.split("/")[1]];
 for (const f of walk("js")) for (const m of read(f).matchAll(/from "(\.[^"]+)"/g)){
   const to = path.posix.join(path.posix.dirname(f), m[1]);
