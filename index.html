@@ -193,6 +193,10 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       <p class="wnote">A rising tone on each inhale, a falling one on each exhale, a soft tap on every other pose change. Lets you follow a sun salutation with your eyes closed.</p>
     </div>
     <p class="lognote" id="sndNote" style="font-size:14px">Tap Test sound once after each update. You should hear three ticks and a GO.</p>
+    <div class="secondbox" id="whoopBox" hidden style="margin-top:16px">
+      <div class="switchrow"><label for="whoopGo">WHOOP</label><button id="whoopGo" type="button">Connect WHOOP</button></div>
+      <p class="wnote" id="whoopNote"></p>
+    </div>
     <div class="manual" style="margin-top:16px">
       <button id="csvBtn">Export for analysis</button>
       <button id="lastBtn">Export last session</button>
@@ -332,6 +336,7 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <label class="track"><span>Max HR</span><input id="doneHrMax" type="number" inputmode="numeric" min="30" max="230" aria-label="Max heart rate"></label>
     <label class="track"><span>Zone 4–5 min</span><input id="doneZ45" type="number" inputmode="decimal" min="0" max="180" step="0.5" aria-label="Minutes in heart rate zones 4 and 5"></label>
   </div>
+  <p class="rpekey" id="doneWhoopSync" hidden style="margin-top:10px"><span id="doneWhoopMsg"></span> <button class="linkbtn" id="doneWhoopAgain" type="button" hidden>Check again</button></p>
   <p class="rpekey" id="doneCompare" hidden style="margin-top:10px"></p>
   <textarea id="doneNotes" rows="3" placeholder="Notes, optional. What felt off, what you swapped, how you slept."></textarea>
   <button id="doneExp" type="button" class="ghost">Export this session</button>

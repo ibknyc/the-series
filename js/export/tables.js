@@ -5,7 +5,7 @@ import { fmtSecs } from "../util/format.js";
 import { TEMPLATE } from "../data/catalog.js";
 
 export const COLS = {
-  sessions:["session_id","date","start_time","end_time","tz","location","phase","template","whoop_activity","session_rpe","completed","notes","duration_min","recovery_color","entry","whoop_strain","avg_hr","max_hr","zone45_min"],
+  sessions:["session_id","date","start_time","end_time","tz","location","phase","template","whoop_activity","session_rpe","completed","notes","duration_min","recovery_color","entry","whoop_strain","avg_hr","max_hr","zone45_min","whoop_sport","zone0_min","zone1_min","zone2_min","zone3_min","zone4_min","zone5_min"],
   sets:["session_id","start_time","block","exercise","set_no","side","reps_or_seconds","measure","load","load_type","RIR","planned_load","planned_reps","swapped_from","stage","added"],
   cardio:["session_id","start_time","modality","segment","seconds","duration_min","metric","metric_unit","level","effort","intervals","target_zone","target_seconds","swapped_from","part","round","split_s"],
   gates:["date","gate","result","pass"]
@@ -15,6 +15,7 @@ export function tables(){
     session_id:l.id, date:l.d, start_time:l.start||"", end_time:l.end||"", tz:l.tz||(l.start?TZ:""), location:l.l, phase:l.p, template:TEMPLATE[l.t]||l.t,
     session_rpe:l.rpe||"", completed:l.done, notes:l.notes||"", duration_min:l.m, recovery_color:l.r,
     whoop_activity: l.whoop||"", whoop_strain: l.strain||"", avg_hr: l.hrAvg||"", max_hr: l.hrMax||"", zone45_min: l.z45 ?? "",
+    whoop_sport: l.wSport||"", ...Object.fromEntries([0,1,2,3,4,5].map(k=>[`zone${k}_min`, l.zones ? l.zones[k] : ""])),
     entry: l.manual ? "manual" : l.id.includes("legacy") ? "legacy" : l.done==="skipped" ? "skipped" : "timer" }));
   const sets = st.sets.map(({_u,...r})=>r);
   return {sessions, sets, cardio:st.cardio, gates:st.gateLog};
@@ -26,7 +27,9 @@ export const README = `The Series export. One CSV per table, full history every 
 sessions.csv  one row per session. whoop_activity = the one WHOOP activity to log it as (Weightlifting, Elliptical, Stadium Steps...).
                start_time/end_time are local 24h HH:MM in tz. completed = full | partial | skipped.
               entry = timer | manual | legacy | skipped. Legacy rows predate timestamps, so their times are blank.
-              whoop_strain, avg_hr, max_hr, zone45_min (minutes in heart rate zones 4-5) = what WHOOP showed for the activity, typed in after the session (blank if skipped).
+              whoop_strain, avg_hr, max_hr, zone45_min (minutes in heart rate zones 4-5) = what WHOOP showed for the activity: typed in after the session,
+              or filled in from WHOOP's API when WHOOP is connected (blank if skipped). Typed numbers are never overwritten.
+              whoop_sport, zone0_min..zone5_min = WHOOP's activity type and minutes in each heart rate zone, from WHOOP's API (blank before it was connected).
               session_rpe 1-10. recovery_color is the green/yellow/red picked in the app. duration_min is time on the timer.
 sets.csv      one row per set, per side for single-arm or single-leg moves (side = R | L | blank).
               reps_or_seconds is read with measure = reps | seconds. load is in lb.

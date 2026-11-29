@@ -9,6 +9,7 @@ import { reviewSession } from "../progress/review.js";
 import { setEffort, lastComparable, effortLine } from "../progress/effort.js";
 import { exportZip } from "../export/index.js";
 import { openExtra } from "../player/extraSheet.js";
+import { whoopOn, whoopState, syncWhoop } from "../sync/whoop.js";
 
 let doneId = null;
 
@@ -40,7 +41,7 @@ function renderRpe(){
 const EFFORT_FIELDS = {doneStrain:"strain", doneHrAvg:"hrAvg", doneHrMax:"hrMax", doneZ45:"z45"};
 /* how the last session of this kind compared, so today's numbers mean something */
 function renderEffort(entry){
-  Object.keys(EFFORT_FIELDS).forEach(id=>{ $(id).value=""; });
+  Object.entries(EFFORT_FIELDS).forEach(([id,k])=>{ $(id).value = entry && entry[k]!==undefined ? entry[k] : ""; });
   const prev = entry && lastComparable(entry), box=$("doneCompare");
   box.hidden=!prev;
   if (prev) box.textContent = `Last ${TYPE_NAME[prev.t]} ${prev.l==="gym"?"at the gym":"at home"} (${prev.d.slice(5)}): ${effortLine(prev)}.`;
@@ -55,6 +56,26 @@ function summary({partial, mins, type}){
     : type==="strength" ? `${mins} minutes of strength. Logged, along with any weights you entered. Beat one of them next time.`
     : `${mins} minutes of Phase ${st.phase}. Logged. If a gate felt close today, test it next time you're green.`;
 }
+/* WHOOP's numbers for this session, if WHOOP is connected. Right after a session WHOOP often hasn't
+   scored it yet; then it fills in the next time the app opens, or on Check again. */
+const WHOOP_SAYS = {
+  filled: e => `Filled in from WHOOP${e.wSport ? ` (${e.wSport})` : ""}. Change anything that's off.`,
+  pending: () => "WHOOP hasn't scored this one yet. It fills in the next time you open the app, or check again in a few minutes.",
+  missing: () => "No WHOOP activity matches this session yet. If one is still running in WHOOP, end it, then check again.",
+  error: () => "Couldn't reach WHOOP just now. It'll try again the next time you open the app.",
+  reconnect: () => "WHOOP needs you to connect again, under WHOOP on the home screen."
+};
+async function lookUpWhoop(id){
+  const box=$("doneWhoopSync"); box.hidden = !whoopOn() || !whoopState().connected || !id;
+  if (box.hidden) return;
+  $("doneWhoopMsg").textContent="Looking for this session in WHOOP…"; $("doneWhoopAgain").hidden=true;
+  const r=await syncWhoop({ids:[id], force:true}), e=entryById(id);
+  if (id!==doneId) return;
+  const k = r.filled ? "filled" : r.reconnect ? "reconnect" : r.error ? "error" : r.pending ? "pending" : e && e.wId ? "filled" : "missing";
+  $("doneWhoopMsg").textContent=WHOOP_SAYS[k](e||{});
+  $("doneWhoopAgain").hidden = k==="filled" || k==="reconnect";
+  if (k==="filled") renderEffort(e);
+}
 function renderDone(ses){
   const {entry, partial, whoop} = ses;
   doneId = entry && entry.id;
@@ -67,12 +88,14 @@ function renderDone(ses){
   show("done");
   document.querySelector("#done h1").textContent = partial ? "Logged." : "Practice done.";
   $("doneNote").textContent = summary(ses) + earned;
+  lookUpWhoop(doneId);
 }
 export function initDone(){
   on("session:finished", renderDone);
   $("doneNotes").oninput=e=>{ const en=entryById(doneId); if (en){ en.notes=e.target.value; save(); } };
   Object.entries(EFFORT_FIELDS).forEach(([id,key])=>{ $(id).oninput=e=>{ const en=entryById(doneId); if (en){ setEffort(en, key, e.target.value); save(); } }; });
   $("doneExp").onclick=()=>{ if (doneId) exportZip(doneId); };
+  $("doneWhoopAgain").onclick=()=>lookUpWhoop(doneId);
   $("doneAdd").onclick=()=>openExtra(doneId, false, ()=>renderDoneSets(doneId));
   $("doneBtn").onclick=()=>{ show("home"); changed(); window.scrollTo(0,0); };
 }
