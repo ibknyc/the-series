@@ -27,7 +27,8 @@ export const overFor = o => ({type:o.type,
   cMode: st.loc==="gym" ? (o.gym==="peloton" ? "peloton" : null) : (o.type==="cardio" ? o.cMode : null),
   easy: o.gym==="easy" ? (st.easyM||"elliptical") : null});
 
-/* The options ranked for today, best first, each {opt, why}. wet = it's raining or about to (null if
+/* The options ranked for today, best first, each {opt, why, held}. held = why it's been pushed down today
+   (red day, rain, tired legs), shown on its tile so nothing just goes missing. wet = it's raining or about to (null if
    unknown). Every why is a few words: it sits on a small card. */
 export function suggestions({wet=null}={}){
   const need=Math.max(0, Math.round(HARD_GOAL-hardMinutes())), legs=legsLoaded(), lifted=liftedRecently();
@@ -36,7 +37,8 @@ export function suggestions({wet=null}={}){
   const hardRecent = recent && ((recent.z45||0)>=5 || (recent.strain||0)>=14);
   const gaps = st.loc==="home" ? missingPatterns().length : 0;
   const rank = o => {
-    if (st.rec==="red") return o.easy ? {s:10, why:"Red day: keep it easy"} : {s:0, why:"Red: runs as easy work"};
+    if (st.rec==="red") return o.easy ? {s:10, why:"Red day: keep it easy"} : {s:0, why:"Red: runs as easy work", held:"Red day"};
+    let held=null;
     let s=0, why = o.lift ? "Strength day" : o.easy ? "Easy day" : "Cardio day";
     if (o.lift){
       if (sinceLift===null || sinceLift>=2){ s+=3+Math.min(3, (sinceLift||2)-2); if (sinceLift) why=`No lifting in ${sinceLift} days`; }
@@ -45,15 +47,17 @@ export function suggestions({wet=null}={}){
     }
     if (o.hard && need>0 && !o.lift){ s+=4+(need>=5?2:0)+(st.rec==="green"?1:0); why=`${need} hard min to go`; }
     if (o.hard && o.lift && need>0){ s+=2; if (why==="Strength day") why=`Intervals: ${need} hard min to go`; }
-    if (o.outdoor && wet===true) s-=7;
+    if (o.outdoor && wet===true){ s-=7; held="Rain"; }
     if (o.outdoor && wet===false && o.hard && need>0){ s+=1; why=`Dry out · ${need} hard min to go`; }
     if (!o.outdoor && wet===true && o.hard && !o.lift && st.loc==="home" && need>0){ s+=1; why=`Wet out · ${need} hard min to go`; }
-    if (o.legs && legs) s-=6;
+    if (o.legs && legs){ s-=6; held=held||"Legs tired"; }
+    if (o.lift && lifted){ held=held||"Just lifted"; }
+    if (o.id==="stairs" && legs && !held && o.hard && need>0) why="Steady climbs, legs tired";
     if (o.easy){ if (hardRecent){ s+=6; why="Hard day yesterday"; } else if (legs){ s+=2; why="Legs worked yesterday"; } }
     if (recent && recent.t===o.type) s-=2;
-    return {s, why};
+    return {s, why, held};
   };
-  return available().map((o,i)=>({opt:o, i, ...rank(o)})).sort((a,b)=>b.s-a.s || a.i-b.i).map(({opt,why})=>({opt, why}));
+  return available().map((o,i)=>({opt:o, i, ...rank(o)})).sort((a,b)=>b.s-a.s || a.i-b.i).map(({opt,why,held})=>({opt, why, held}));
 }
 /* the two to show: the best, and the best of a different kind (lifting, cardio, easy), so it's a real choice */
 const family = o => o.lift ? "lift" : o.easy ? "easy" : "cardio";

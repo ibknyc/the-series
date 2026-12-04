@@ -1,11 +1,12 @@
 /* What you can pick for today, by place: the tiles on Today and All options. An option is a session
    type plus, for cardio, which kind. needs = the equipment tick it depends on.
    hard = can earn zone 4-5 minutes; lift = loaded strength work; easy = a recovery day's choice;
-   outdoor = weather matters; legs = hard on the legs. */
+   outdoor = weather matters; legs = too hard for legs that lifted yesterday (the 4×4; the loop is steady,
+   like the Peloton). */
 export const OPTIONS = {
   home: [
     {id:"x4",       name:"Stair 4×4",   icon:"hill",   type:"cardio", cMode:"stair4x4", needs:"stairs",  hard:true, outdoor:true, legs:true},
-    {id:"stairs",   name:"Stair loop",  icon:"stairs", type:"cardio", cMode:"stairs",   needs:"stairs",  hard:true, outdoor:true, legs:true},
+    {id:"stairs",   name:"Stair loop",  icon:"stairs", type:"cardio", cMode:"stairs",   needs:"stairs",  hard:true, outdoor:true},
     {id:"peloton",  name:"Peloton",     icon:"bike",   type:"cardio", cMode:"peloton",  needs:"peloton", hard:true},
     {id:"full",     name:"Full series", icon:"full",   type:"full",     lift:true},
     {id:"strength", name:"Strength",    icon:"lift",   type:"strength", lift:true},

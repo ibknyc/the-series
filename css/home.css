@@ -197,3 +197,4 @@ details.plan[open] summary{margin-bottom:8px}
 #tabProgress .gates,#tabProgress .log{margin-top:16px}
 .checkin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .checkin .ciday input{font-size:15px}
+.opttile .held{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--bg);border-radius:999px;padding:2px 8px}

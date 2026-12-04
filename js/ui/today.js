@@ -41,12 +41,13 @@ function renderSuggestions(sug, cur){
   const show = two.some(x=>x.opt.id===cur.id) ? two : [sug.find(x=>x.opt.id===cur.id), two[0]];
   show.forEach(x=>row.appendChild(card(x.opt, x.why, x.opt.id===cur.id)));
 }
-function renderOptions(cur){
-  const g=$("optGrid"); g.innerHTML="";
+function renderOptions(cur, sug){
+  const g=$("optGrid"), held=new Map(sug.map(x=>[x.opt.id, x.held])); g.innerHTML="";
   available().forEach(o=>{
     const b=document.createElement("button"); b.type="button"; b.className="opttile"; b.setAttribute("aria-pressed", String(o.id===cur.id));
     const m=mins(o);
-    b.innerHTML=`${icon(ICONS[o.icon], 30)}<span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span>`;
+    const h=held.get(o.id);
+    b.innerHTML=`${icon(ICONS[o.icon], 30)}<span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span>${h ? `<span class="held">${h}</span>` : ""}`;
     b.onclick=pick(o); g.appendChild(b);
   });
   const w = st.loc==="home" ? weather() : null, wx=$("wxLine");
@@ -87,7 +88,7 @@ export function renderToday(){
   if (st.loc==="home") refreshWeather();
   const w = st.loc==="home" ? weather() : null;
   const sug=suggestions({wet: w ? w.wet : null}), cur=settle(sug);
-  renderHead(); renderSuggestions(sug, cur); renderOptions(cur); renderSecond(); renderRotation();
+  renderHead(); renderSuggestions(sug, cur); renderOptions(cur, sug); renderSecond(); renderRotation();
   $("todayMain").hidden=open; $("optPane").hidden=!open;
 }
 /* leaving the Today tab closes All options */
