@@ -40,10 +40,12 @@ export function stairSeries(name, from){
 }
 /* the body check-in: waist (in) and weight (lb), about once a week */
 export const bodySeries = (key, from) => series((st.body||[]).map(b=>({d:b.d, v:+b[key]})), from, (a,b)=>b);
-export function checkIn({waist, weight}){
-  const e={d:today(), ...(waist>0 ? {waist} : {}), ...(weight>0 ? {weight} : {})};
+/* d = the day it was measured, today unless you're entering an earlier one. A second entry for a day adds to the first. */
+export function checkIn({waist, weight, d}){
+  const day = d && d<=today() ? d : today();
+  const e={d:day, ...(waist>0 ? {waist} : {}), ...(weight>0 ? {weight} : {})};
   if (!("waist" in e) && !("weight" in e)) return false;
-  st.body=(st.body||[]).filter(b=>b.d!==e.d).concat([{...(st.body||[]).find(b=>b.d===e.d), ...e}]);
+  st.body=(st.body||[]).filter(b=>b.d!==day).concat([{...(st.body||[]).find(b=>b.d===day), ...e}]).sort((a,b)=>a.d<b.d ? -1 : 1);
   return true;
 }
 export const lastCheckIn = () => (st.body||[]).at(-1) || null;

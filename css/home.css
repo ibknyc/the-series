@@ -193,3 +193,5 @@ details.plan[open] summary{margin-bottom:8px}
 #tabProgress .pcard{margin:0}
 #tabProgress{gap:12px}
 #tabProgress .gates,#tabProgress .log{margin-top:16px}
+.checkin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.checkin .ciday input{font-size:15px}

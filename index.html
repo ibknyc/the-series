@@ -142,6 +142,7 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       <div class="checkin">
         <label>Waist<span class="inwrap"><input id="ciWaist" type="number" inputmode="decimal" step="0.1" min="0" max="80" placeholder="—"><span>in</span></span></label>
         <label>Weight<span class="inwrap"><input id="ciWeight" type="number" inputmode="decimal" step="0.1" min="0" max="500" placeholder="—"><span>lb</span></span></label>
+        <label class="ciday">Measured on<span class="inwrap"><input id="ciDate" type="date"></span></label>
         <button type="button" id="ciSave">Save</button>
       </div>
       <p class="wnote" id="ciNote"></p>

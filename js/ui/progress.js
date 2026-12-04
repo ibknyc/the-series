@@ -1,7 +1,7 @@
 /* Progress: hard minutes by week, the body check-in, your lifts, stair and hold times, each as a small
    chart (progress/trends.js). 8 weeks or everything. */
 import { $, seg } from "../util/dom.js";
-import { daysAgo, daysSince } from "../util/time.js";
+import { today, daysAgo } from "../util/time.js";
 import { fmtSecs } from "../util/format.js";
 import { st, commit } from "../store.js";
 import { GATES } from "../data/catalog.js";
@@ -36,9 +36,10 @@ function renderHard(){
 }
 function renderBody(){
   $("prBody").innerHTML=row("Waist", bodySeries("waist", from()), inch, "down")+row("Weight", bodySeries("weight", from()), lb, "down");
-  const last=lastCheckIn();
+  /* whole days between the check-in's date and today's, by the calendar */
+  const last=lastCheckIn(), ago = last ? Math.round((new Date(today())-new Date(last.d))/864e5) : 0;
   $("ciNote").textContent = !last ? "Once a week, same time of day: waist at the belly button, and weight."
-    : daysSince(last.d)>=7 ? `Last check-in ${daysSince(last.d)} days ago. Time for another.` : `Last check-in ${daysSince(last.d) ? daysSince(last.d)+" days ago" : "today"}.`;
+    : ago>=7 ? `Last check-in ${ago} days ago. Time for another.` : `Last check-in ${ago===0 ? "today" : ago===1 ? "yesterday" : ago+" days ago"}.`;
 }
 /* which lifts to chart: the ones you pinned, else the three you've logged most */
 function shownLifts(ranked){ const pins=(st.chartLifts||[]).filter(n=>ranked.includes(n)); return pins.length ? pins : ranked.slice(0,3); }
@@ -63,8 +64,9 @@ export function renderProgress(){
   renderHard(); renderBody(); renderLifts(); renderOther(); renderGateBar();
 }
 export function initProgress(){
+  $("ciDate").value=today(); $("ciDate").max=today();
   $("ciSave").onclick=()=>{
-    if (!checkIn({waist:parseFloat($("ciWaist").value), weight:parseFloat($("ciWeight").value)})){ $("ciWaist").focus(); return; }
-    $("ciWaist").value=""; $("ciWeight").value=""; commit();
+    if (!checkIn({waist:parseFloat($("ciWaist").value), weight:parseFloat($("ciWeight").value), d:$("ciDate").value})){ $("ciWaist").focus(); return; }
+    $("ciWaist").value=""; $("ciWeight").value=""; $("ciDate").value=today(); commit();
   };
 }
