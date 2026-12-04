@@ -3,7 +3,7 @@
    key of its own, kept apart from your saved data so it never ends up in a backup or an export.
    Fills what you haven't typed yourself; what you typed stays. */
 import { st, save, changed } from "../store.js";
-import { daysAgo, dkey } from "../util/time.js";
+import { daysAgo, dkey, today } from "../util/time.js";
 import { WHOOP_SYNC, WHOOP_MATCH, WHOOP_DAYS } from "../data/whoop.js";
 import { setEffort } from "../progress/effort.js";
 import { whoopToday } from "../progress/recovery.js";
@@ -82,13 +82,15 @@ export function applyWorkout(e, w){
 export async function syncRecovery({force=false}={}){
   if (!whoopOn()) return {};
   const d=device(); if (!d.connected || d.recovery===undefined || d.recovery===false) return {rescope: d.recovery===false};
-  if (whoopToday() || (!force && Date.now()-(d.recAt||0)<THROTTLE)) return {};
+  /* the first look goes back to your first logged session, so the ones you'd already done get theirs too */
+  const back = !d.recBack && st.log.length ? st.log.reduce((m,l)=>l.d<m ? l.d : m, today()) : null;
+  if ((whoopToday() && !back) || (!force && Date.now()-(d.recAt||0)<THROTTLE)) return {};
   let r;
-  try{ r=await call("/recovery"); }catch(e){ return {error:true}; }
+  try{ r=await call(back ? `/recovery?start=${new Date(`${back}T00:00:00`).toISOString()}` : "/recovery"); }catch(e){ return {error:true}; }
   note({recAt:Date.now()});
   if (r.status===409){ if (r.body.rescope){ note({recovery:false}); changed(); return {rescope:true}; } note({connected:false, msg:"WHOOP needs you to connect again."}); return {error:true}; }
   if (r.status!==200) return {error:true};
-  note({recovery:true});
+  note({recovery:true, ...(back ? {recBack:true} : {})});
   const by=new Map((st.recovery||[]).map(x=>[x.d, x]));
   (r.body.recoveries||[]).filter(x=>x.state==="SCORED" && x.score!=null).reverse()
     .forEach(x=>by.set(dkey(new Date(x.created)), {d:dkey(new Date(x.created)), score:x.score, rhr:x.rhr, hrv:x.hrv}));

@@ -13,7 +13,7 @@
      GET /callback               WHOOP sends you back here: saves the tokens, registers K, says done
      GET /status                 (device key) is WHOOP connected
      GET /workouts?start=&end=   (device key) your WHOOP workouts in that window, ISO dates
-     GET /recovery               (device key) your last few WHOOP recoveries, newest first
+     GET /recovery[?start=]      (device key) your last few WHOOP recoveries, newest first; every one since start
      GET /privacy                what this stores
    A device key goes in the Authorization header: "Bearer K".
 
@@ -154,21 +154,31 @@ async function callback(url, env){
   if (!devices.includes(h)) await putJSON(env, "devices", [...devices, h].slice(-MAX_DEVICES));
   return page("WHOOP connected", "Go back to The Series. Your WHOOP numbers will fill in after each session.", env);
 }
-/* The last few recoveries, newest first: WHOOP scores one each morning from the night's sleep.
+/* Recoveries, newest first: WHOOP scores one each morning from the night's sleep. The last few, or with
+   ?start= every one since then (the app's first look, to fill in the sessions you've already logged).
    A sign-in from before recovery was asked for can't read them: 409 with rescope, and the app asks you to
    connect again. */
-async function recoveries(env){
+async function recoveries(url, env){
   const tok = await accessToken(env);
   if (!tok) return json({reconnect: true}, 409);
-  const r = await fetch(API + "/v2/recovery?limit=5", {headers: {Authorization: `Bearer ${tok}`}});
-  if (r.status === 401 || r.status === 403) return json({rescope: true}, 409);
-  if (!r.ok) throw new Error(`WHOOP /v2/recovery ${r.status}`);
-  const recs = ((await r.json()).records || []).map(x => {
-    const s = x.score || {};
-    return {cycle: x.cycle_id, created: x.created_at, updated: x.updated_at, state: x.score_state,
-      score: s.recovery_score ?? null, rhr: s.resting_heart_rate ?? null, hrv: s.hrv_rmssd_milli != null ? Math.round(s.hrv_rmssd_milli) : null,
-      calibrating: !!s.user_calibrating};
-  });
+  const start = url.searchParams.get("start");
+  if (start && isNaN(Date.parse(start))) return json({error: "start must be a date"}, 400);
+  const recs = []; let next = "";
+  for (let p = 0; p < (start ? MAX_PAGES : 1); p++){
+    const q = new URLSearchParams({limit: start ? "25" : "5", ...(start ? {start} : {}), ...(next ? {nextToken: next} : {})});
+    const r = await fetch(API + `/v2/recovery?${q}`, {headers: {Authorization: `Bearer ${tok}`}});
+    if (r.status === 401 || r.status === 403) return json({rescope: true}, 409);
+    if (!r.ok) throw new Error(`WHOOP /v2/recovery ${r.status}`);
+    const body = await r.json();
+    recs.push(...(body.records || []).map(x => {
+      const s = x.score || {};
+      return {cycle: x.cycle_id, created: x.created_at, updated: x.updated_at, state: x.score_state,
+        score: s.recovery_score ?? null, rhr: s.resting_heart_rate ?? null, hrv: s.hrv_rmssd_milli != null ? Math.round(s.hrv_rmssd_milli) : null,
+        calibrating: !!s.user_calibrating};
+    }));
+    next = body.next_token || "";
+    if (!next) break;
+  }
   return json({recoveries: recs});
 }
 async function workouts(url, env){
@@ -205,7 +215,7 @@ export default {
         }
         case "/recovery": {
           if (!(await deviceOk(req, env))) return json({error: "This device isn't connected to WHOOP."}, 401, h);
-          const r = await recoveries(env);
+          const r = await recoveries(url, env);
           Object.entries(h).forEach(([k, v]) => r.headers.set(k, v));
           return r;
         }
