@@ -1,27 +1,61 @@
-/* The pickers at the top of the home screen: phase, session type, second session, where you are
-   and what's there, recovery, and which session of the A/B pair is next. */
-import { $, seg } from "../util/dom.js";
+/* Today: where you are, your recovery, two suggested sessions with a reason each, and "All options":
+   every session you could do here, as tiles, with the day's switches under them. */
+import { $, seg, icon } from "../util/dom.js";
 import { today } from "../util/time.js";
-import { st, commit } from "../store.js";
-import { PHASES, GATES, RECS, TYPES, TYPE_NAME, LOCATIONS, EQ_GYM, EQ_HOME } from "../data/catalog.js";
+import { st, save, commit } from "../store.js";
+import { RECS, TYPE_NAME } from "../data/catalog.js";
 import { CARDIO } from "../data/cardio.js";
+import { ICONS } from "../data/options.js";
 import { total } from "../engine/steps.js";
 import { sessionFor, loggedToday, isSecond, abNext, cardioAvailable } from "../progress/today.js";
+import { syncLoc, setLocToday } from "../progress/schedule.js";
+import { available, currentOption, applyOption, picked, overFor, suggestions, topTwo } from "../progress/suggest.js";
+import { weather, refreshWeather } from "../sync/weather.js";
 
-function renderPhases(){
-  const ph=$("phases"); ph.innerHTML="";
-  PHASES.forEach(p=>{
-    const b=document.createElement("button"); b.className="phase"; b.type="button";
-    if ((st.gates[p.n]||[]).filter(Boolean).length===GATES[p.n].length) b.classList.add("cleared");
-    b.setAttribute("aria-pressed", String(st.phase===p.n));
-    b.innerHTML=`<span class="num">${p.n}</span><span class="phlab">${p.name}</span>`;
-    b.onclick=()=>{ st.phase=p.n; commit(); };
-    ph.appendChild(b);
-  });
+const PLACES=[{id:"home",name:"Home"},{id:"gym",name:"Gym"}];
+let open=false;   /* is All options showing */
+
+const mins = o => { try{ return Math.round(total(sessionFor(st.rec, overFor(o)))/60); }catch(e){ return 0; } };
+const pick = o => () => { applyOption(o); commit(); };
+
+/* Today's session: yours if you picked one today, else the top suggestion, which follows the day
+   (recovery, place, weather) until you pick. A choice made elsewhere on the screen counts as yours. */
+function settle(sug){
+  const cur=currentOption(), p=st.pick, mine = p && p.d===today() && p.loc===st.loc;
+  if (mine && cur && cur.id!==p.id){ st.pick={...p, id:cur.id, auto:false}; save(); return cur; }
+  if (picked() && cur) return cur;
+  const top=sug[0].opt;
+  if (!cur || cur.id!==top.id || !mine){ applyOption(top, true); save(); }
+  return top;
 }
-function renderType(){
-  seg($("typeSeg"), TYPES, st.type, id=>{ st.type=id; commit(); });
-  $("typeNote").textContent = TYPES.find(t=>t.id===st.type).note;
+function card(o, why, on){
+  const b=document.createElement("button"); b.type="button"; b.className="sugcard"; b.setAttribute("aria-pressed", String(on));
+  const m=mins(o);
+  b.innerHTML=`<span class="ic">${icon(ICONS[o.icon])}</span><span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span><span class="why">${why}</span>`;
+  b.onclick=pick(o); return b;
+}
+function renderSuggestions(sug, cur){
+  const two=topTwo(sug), row=$("sugRow"); row.innerHTML="";
+  const show = two.some(x=>x.opt.id===cur.id) ? two : [sug.find(x=>x.opt.id===cur.id), two[0]];
+  show.forEach(x=>row.appendChild(card(x.opt, x.why, x.opt.id===cur.id)));
+}
+function renderOptions(cur){
+  const g=$("optGrid"); g.innerHTML="";
+  available().forEach(o=>{
+    const b=document.createElement("button"); b.type="button"; b.className="opttile"; b.setAttribute("aria-pressed", String(o.id===cur.id));
+    const m=mins(o);
+    b.innerHTML=`${icon(ICONS[o.icon], 30)}<span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span>`;
+    b.onclick=pick(o); g.appendChild(b);
+  });
+  const w = st.loc==="home" ? weather() : null, wx=$("wxLine");
+  wx.hidden=!w; if (w) wx.textContent=`${w.temp}° at the park, ${w.wet ? `wet (${w.chance}% rain)` : "dry"}`;
+}
+function renderHead(){
+  $("todayDate").textContent=`${new Date().toLocaleDateString(undefined,{weekday:"long"})} · Phase ${st.phase}`;
+  const go = id => { setLocToday(id); commit(); };
+  seg($("locSeg"), PLACES, st.loc, go); seg($("optLoc"), PLACES, st.loc, go);
+  $("recPct").style.background=`var(--${st.rec})`;
+  seg($("rec"), RECS, st.rec, id=>{ st.rec=id; commit(); });
 }
 function renderSecond(){
   const sec = isSecond(), lt = loggedToday();
@@ -30,47 +64,31 @@ function renderSecond(){
     ? (lt.length ? `You already did ${TYPE_NAME[lt[lt.length-1].t]||"a session"} today, so the warm-up is shorter.` : "Shorter warm-up, and yoga leans restorative.")
     : "First thing today. Full warm-up.";
 }
-function renderWhere(){
-  seg($("locSeg"), LOCATIONS, st.loc, id=>{ st.loc=id; commit(); });
-  const pills=$("eqPills"); pills.innerHTML="";
-  (st.loc==="gym" ? EQ_GYM : EQ_HOME).forEach(e=>{
-    const l=document.createElement("label");
-    l.innerHTML=`<input type="checkbox" ${st.eq[e.id]?"checked":""}><span class="tick"></span>${e.name}`;
-    l.querySelector("input").onchange=ev=>{ st.eq[e.id]=ev.target.checked; commit(); };
-    pills.appendChild(l);
-  });
-  const av=cardioAvailable();
-  $("eqNote").textContent = st.type==="cardio"
-    ? (av.length>1 ? `Cardio rotates through these, a different one each session. Right now: ${av.map(k=>CARDIO[k].name.toLowerCase()).join(", ")}.`
-       : av.length ? `Only ${CARDIO[av[0]].name.toLowerCase()} is ticked, so every block runs on it. Tick more to mix.`
-       : "Nothing ticked, so cardio falls back to capoeira and bodyweight conditioning.")
-    : st.loc==="gym" ? "Tick what you can actually get to. Anything busy, hit Swap mid-session and it reshuffles."
-    : "Mat, your dumbbells, a wall, and whatever you've ticked above.";
-}
 /* which of the pair is next: Session A or B for lifting, the machine order for cardio */
 function renderRotation(){
   const ab=abNext(), abr=$("abRow"), av=cardioAvailable();
   abr.hidden = !((st.loc==="gym" || st.type==="cardio") && st.type!=="yoga");
   if (st.type==="cardio"){
-    abr.hidden = av.length<2;
+    abr.hidden = av.length<2 || st.loc!=="gym";
     if (!abr.hidden){ const sp=av.slice((ab*2)%av.length).concat(av.slice(0,(ab*2)%av.length));
       $("abText").innerHTML = `Next: <b>${sp.slice(0,3).map(k=>CARDIO[k].name).join(" → ")}</b>`; }
   } else if (!abr.hidden) $("abText").innerHTML = ab ? "Next: <b>Session B</b> — hinge and pull lead" : "Next: <b>Session A</b> — squat and press lead";
 }
-function renderRecovery(){
-  const rc=$("rec"); rc.innerHTML="";
-  RECS.forEach(r=>{
-    const mins=Math.round(total(sessionFor(r.id))/60);
-    const b=document.createElement("button"); b.className="recbtn"; b.type="button";
-    b.setAttribute("aria-pressed", String(st.rec===r.id));
-    b.innerHTML=`<span class="dot" style="background:var(--${r.id})"></span><span class="rt">${r.name} <span style="font-weight:500;font-size:14px;color:var(--ink-2);font-family:var(--body)">${r.range}</span></span><span class="rs">${r.desc}</span><span class="rm">${mins}<small>min</small></span>`;
-    b.onclick=()=>{ st.rec=r.id; commit(); };
-    rc.appendChild(b);
-  });
+export function renderToday(){
+  if (syncLoc()) save();
+  if (st.loc==="home") refreshWeather();
+  const w = st.loc==="home" ? weather() : null;
+  const sug=suggestions({wet: w ? w.wet : null}), cur=settle(sug);
+  renderHead(); renderSuggestions(sug, cur); renderOptions(cur); renderSecond(); renderRotation();
+  $("todayMain").hidden=open; $("optPane").hidden=!open;
 }
-export function renderToday(){ renderPhases(); renderType(); renderSecond(); renderWhere(); renderRotation(); renderRecovery(); }
-
+/* leaving the Today tab closes All options */
+export function closeOptions(){ open=false; }
 export function initToday(){
   $("secOn").onchange=e=>{ st.secOv={d:today(), v:e.target.checked}; commit(); };
   $("abBtn").onclick=()=>{ st.abOv = abNext() ? 0 : 1; commit(); };
+  const show = v => () => { open=v; $("todayMain").hidden=v; $("optPane").hidden=!v; scrollTo(0,0); };
+  $("optOpen").onclick=show(true); $("optClose").onclick=show(false);
+  /* a new day while the app sat open: today's place and suggestions */
+  document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && (!st.pick || st.pick.d!==today())) commit(); });
 }

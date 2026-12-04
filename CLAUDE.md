@@ -21,7 +21,7 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | `js/progress/` | Rules that read history to decide what's next: today's options, weights and estimates, set advice, stages, hold targets, recovery, Peloton class, end-of-session review. |
 | `js/log/` | Session entries and the set/cardio rows that get exported. |
 | `js/export/` | CSV, zip, the export tables, backup. |
-| `js/sync/` | Data from outside services onto your sessions: WHOOP's numbers, through the sync server in `worker/`. |
+| `js/sync/` | Data from outside services: WHOOP's numbers onto your sessions, through the sync server in `worker/`; the weather at the park. |
 | `js/player/` | The running session: the clock and step-to-step flow (`session.js`), figure, sound, what the step shows (`view.js`, and `runView.js` for cardio steps), the sheets, the buttons. |
 | `js/ui/` | The home screen, one file per section, and the done screen. `home.js` redraws all of it on `state:changed`. |
 | `css/` | `tokens`, `controls`, then one file per screen, then one file per look (`layout-*`, `skin-*`, `type-*`). Link order in `index.html` matters: looks come last. |
@@ -30,7 +30,8 @@ Where things go:
 - A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages or facts for it: `data/guide.js`. Its weight ratio: `progress/weights.js`.
 - A new session type: a function in `engine/sessions.js`, registered in `engine/build.js`, listed in `data/catalog.js`.
 - A new rule about what to do next: `js/progress/`. It reads `st`; the engine gets the result as an option.
-- A new home section: markup in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`.
+- The home screen has three tabs (`ui/tabs.js`): Today, Progress, Settings. A new section: markup inside the tab it belongs to in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`. Today stays one screen: a setting goes in Settings, history in Progress.
+- Something you can pick for today (a tile): an entry in `data/options.js`. How it ranks as a suggestion, and its reason: `progress/suggest.js`.
 - A new look: an entry in `data/looks.js` and a stylesheet in `css/` linked from `index.html`.
 - A movement pattern the week should include: `data/patterns.js`; the exercises that cover it in `engine/balance.js`.
 - A new sheet in the player: markup inside `#sheet` in `index.html`, a part in `sheetParts()` (`player/sheet.js`), and its own file in `js/player/`.

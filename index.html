@@ -64,31 +64,40 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
 })();
 </script>
 <main id="home">
+  <!-- Today: where you are, how recovered, two suggested sessions, and the week. Everything else is a tab away. -->
+  <div class="tab" id="tabToday">
   <div class="resume" id="resumeBox" hidden>
     <p id="resumeText"></p>
     <div class="manual" style="margin-top:8px"><button id="resumeBtn">Resume</button><button id="resumeEnd">Log it as partial</button></div>
   </div>
-  <header class="top">
-    <h1>The Series</h1>
-    <p class="lede">One practice, done most days. It grows when you pass the gates, not when the calendar says so.</p>
-  </header>
-
-  <section class="parkgo" id="parkGo" hidden aria-labelledby="pgH">
-    <h2 id="pgH">Park stairs</h2>
-    <div class="chiprow" id="pgMode"></div>
-    <p class="wnote" id="pgNote"></p>
-    <div class="pgrec" id="pgRec"></div>
-  </section>
-
-  <section aria-labelledby="phH">
-    <h2 id="phH">Phase</h2>
-    <div class="phases" id="phases"></div>
-  </section>
-
-  <section aria-labelledby="tyH">
-    <h2 id="tyH">Session</h2>
-    <div class="seg" id="typeSeg"></div>
-    <p class="segnote" id="typeNote"></p>
+  <div id="todayMain">
+    <header class="tday">
+      <div><p class="tdate" id="todayDate"></p><h1>Today</h1></div>
+      <div class="seg" id="locSeg" style="--n:2" role="group" aria-label="Where you're training today"></div>
+    </header>
+    <div class="recrow"><span class="recpct" id="recPct"></span><div class="seg" id="rec" style="--n:3" role="group" aria-label="Recovery today"></div></div>
+    <div class="sug" id="sugRow"></div>
+    <button type="button" class="linkbtn allopt" id="optOpen">All options</button>
+    <p class="plannote" id="planNote" hidden></p>
+    <p class="plannote" id="balNote" hidden style="border-left-color:var(--yellow)"></p>
+    <section class="log wk" aria-labelledby="wkH">
+      <h2 id="wkH">This week</h2>
+      <div class="week" id="week"></div>
+      <div class="hard" id="hardRow"><div class="hardblocks" id="hardBlocks" role="img"></div><p class="hardnum" id="hardNum"></p></div>
+      <p class="lognote" id="logNote"></p>
+    </section>
+    <details class="plan" id="planBox">
+      <summary id="planSum">Today's sequence</summary>
+      <ol id="planList"></ol>
+    </details>
+    <p class="lognote" id="whoopHint" style="font-size:14px"></p>
+  </div>
+  <!-- every session you could do here today, and the day's switches -->
+  <div id="optPane" hidden>
+    <header class="tday"><h1 class="h1s">All options</h1><button type="button" class="linkbtn" id="optClose">Done</button></header>
+    <div class="seg" id="optLoc" style="--n:2" role="group" aria-label="Where you're training today"></div>
+    <p class="wx" id="wxLine" hidden></p>
+    <div class="optgrid" id="optGrid"></div>
     <div class="secondbox" id="cardBox" hidden>
       <p class="wlab">Today's cardio</p>
       <div class="chiprow" id="cModeRow"></div>
@@ -122,21 +131,41 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       </div>
       <p class="wnote" id="secNote"></p>
     </div>
-  </section>
-
-  <section aria-labelledby="whH">
-    <h2 id="whH">Where</h2>
-    <div class="seg" id="locSeg" style="--n:2"></div>
-    <div class="pills" id="eqPills"></div>
-    <p class="segnote" id="eqNote"></p>
     <div class="abrow" id="abRow" hidden><span id="abText"></span><button id="abBtn" class="swapbtn" style="margin:0">Switch</button></div>
-  </section>
+  </div>
+  </div>
 
-  <section aria-labelledby="recH">
-    <h2 id="recH">What's your recovery today?</h2>
-    <div class="rec" id="rec"></div>
+  <div class="tab" id="tabProgress" hidden>
+    <header class="tday"><h1>Progress</h1></header>
+  <section class="gates">
+    <h2 id="gateTitle"></h2>
+    <ul id="gateList"></ul>
+    <p class="gatenote" id="gateNote"></p>
+    <button class="gatebtn" id="gateBtn" hidden></button>
   </section>
+    <section class="log" aria-labelledby="manH">
+      <h2 id="manH">Log a session by hand</h2>
+      <div class="manual"><span>Did it without the timer?</span><select id="manDay" aria-label="Day"></select><input id="manTime" type="time" aria-label="Start time" style="width:auto"><input id="manMins" type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Minutes"><button id="manBtn">Log it</button><button id="skipBtn">Log a skipped day</button></div>
+    <p class="lognote" id="manNote" style="font-size:14px"></p>
+    </section>
+  </div>
 
+  <div class="tab" id="tabSettings" hidden>
+    <header class="tday"><h1>Settings</h1></header>
+  <section aria-labelledby="phH">
+    <h2 id="phH">Phase</h2>
+    <div class="phases" id="phases"></div>
+  </section>
+    <section aria-labelledby="whH">
+      <h2 id="whH">Where you train</h2>
+      <p class="wlab">Home days</p>
+      <div class="chiprow" id="homeDays"></div>
+      <p class="segnote">The other days start at the work gym. Either way, the switch on Today changes it for the day.</p>
+      <p class="wlab" style="margin-top:18px">What's there</p>
+      <div class="seg" id="eqSeg" style="--n:2"></div>
+      <div class="pills" id="eqPills"></div>
+      <p class="segnote" id="eqNote"></p>
+    </section>
   <section class="weights" id="weights">
     <div class="switchrow">
       <label for="dbOn" id="dbLabel">Dumbbells at home</label>
@@ -149,21 +178,6 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <div class="wfield" id="invWrap" style="margin-top:12px"><span>Dumbbells you own at home (lb). Tap to turn on or off.</span><div class="invchips" id="wInv" role="group" aria-label="Home dumbbell weights"></div></div>
     <p class="wnote" id="wNote"></p>
   </section>
-
-  <section class="plan">
-    <h2>Today's sequence</h2>
-    <p class="plannote" id="planNote" hidden></p>
-    <p class="plannote" id="balNote" hidden style="border-left-color:var(--yellow)"></p>
-    <ol id="planList"></ol>
-  </section>
-
-  <section class="gates">
-    <h2 id="gateTitle"></h2>
-    <ul id="gateList"></ul>
-    <p class="gatenote" id="gateNote"></p>
-    <button class="gatebtn" id="gateBtn" hidden></button>
-  </section>
-
   <section aria-labelledby="skH">
     <h2 id="skH">Look</h2>
     <div class="seg" id="laySeg" style="--n:4;margin-bottom:12px"></div>
@@ -173,14 +187,8 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <div class="skins" id="skins"></div>
     <p class="segnote" id="skNote"></p>
   </section>
-
-  <section class="log">
-    <h2>Last 7 days</h2>
-    <p class="segnote" id="weekNote" style="margin:0 0 10px"></p>
-    <div class="week" id="week"></div>
-    <p class="lognote" id="logNote"></p>
-    <div class="manual"><span>Did it without the timer?</span><select id="manDay" aria-label="Day"></select><input id="manTime" type="time" aria-label="Start time" style="width:auto"><input id="manMins" type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Minutes"><button id="manBtn">Log it</button><button id="skipBtn">Log a skipped day</button></div>
-    <p class="lognote" id="manNote" style="font-size:14px"></p>
+    <section class="log">
+      <h2>Sound, WHOOP and your data</h2>
     <div class="manual" style="margin-top:16px">
       <button id="testSnd">Test sound</button>
       <span id="sndState" style="font-size:13px"></span>
@@ -207,10 +215,11 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <p class="lognote" id="ioNote" style="font-size:14px">Export for analysis gives you a .zip of CSVs (sessions, sets, cardio, gates) with your full history, for matching to WHOOP. Back up saves one file you can restore from. Everything lives on this device, so back up now and then.</p>
     <div class="manual" style="margin-top:16px"><span id="verNote" style="font-size:12px;opacity:.7"></span><button id="fuBtn">Force update</button></div>
     <p class="lognote" style="font-size:14px"><a href="hr.html">Heart rate test</a>: does your WHOOP's heart rate broadcast reach this app? It needs the Bluefy browser on an iPhone.</p>
-  </section>
+    </section>
+  </div>
 
-  <p class="lognote" id="whoopHint" style="font-size:14px;margin:-10px 0 0"></p>
-  <div class="startbar"><button id="startBtn">Start</button></div>
+  <div class="startbar" id="startBar"><button id="startBtn">Start</button></div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 </main>
 
 <section id="player" hidden aria-live="polite">

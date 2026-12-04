@@ -4,7 +4,7 @@ import { dkey, hhmm } from "../util/time.js";
 import { st, realLog, changed } from "../store.js";
 import { TYPE_NAME } from "../data/catalog.js";
 import { newEntry } from "../log/entries.js";
-import { tracksZones, hardMinutes, HARD_GOAL } from "../progress/effort.js";
+import { hardMinutes, HARD_GOAL } from "../progress/effort.js";
 
 export function renderWeek(){
   const wk=$("week"); wk.innerHTML="";
@@ -20,12 +20,15 @@ export function renderWeek(){
     wk.appendChild(el);
   }
   fillManDay();
-  $("manNote").textContent = `Logs as ${TYPE_NAME[st.type]}, Phase ${st.phase}, ${st.loc==="gym"?"work gym":"home"}. Change those above first if that's not what you did.`;
-  $("weekNote").textContent = `Rolling week, oldest on the left. Today is ${new Date().toLocaleDateString(undefined,{weekday:"long"})}, on the right.`;
-  const inPhase=realLog().filter(l=>l.p===st.phase).length;
+  $("manNote").textContent = `Logs as ${TYPE_NAME[st.type]}, Phase ${st.phase}, ${st.loc==="gym"?"work gym":"home"}: whatever Today is set to.`;
   $("logNote").textContent = days===0 ? "Nothing logged this week. Today's a good day to start." :
-    `${days} of 7 days, ${sessions} ${sessions===1?"session":"sessions"}. ${inPhase} logged in Phase ${st.phase}.`;
-  if (tracksZones()) $("logNote").textContent += ` Zone 4–5: ${hardMinutes()} of ${HARD_GOAL} min.`;
+    `${days} of 7 days, ${sessions} ${sessions===1?"session":"sessions"}.`;
+  /* minutes in zone 4-5 this week, one block a minute up to the goal */
+  const hm=hardMinutes(), full=Math.floor(Math.min(hm, HARD_GOAL));
+  $("hardBlocks").innerHTML=Array.from({length:HARD_GOAL}, (_,i)=>`<i class="${i<full ? "on" : ""}"></i>`).join("");
+  $("hardBlocks").setAttribute("aria-label", `${hm} of ${HARD_GOAL} minutes in zone 4 to 5 this week`);
+  $("hardRow").classList.toggle("met", hm>=HARD_GOAL);
+  $("hardNum").innerHTML=`${hm}<span> / ${HARD_GOAL} hard min</span>`;
 }
 function fillManDay(){
   const sel=$("manDay"), keep=sel.value; sel.innerHTML="";

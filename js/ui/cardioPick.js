@@ -1,10 +1,10 @@
-/* Today's cardio. At home: let the rotation choose, or pick it; Peloton gets a class picker.
+/* Today's cardio, under the tiles in All options. At home: the Peloton class picker and the stair 4×4 note.
    At the gym: the hard intervals the rotation chose, an easy day on a machine you pick, or a class
    on the gym's Peloton. */
 import { $ } from "../util/dom.js";
 import { today, daysSince } from "../util/time.js";
 import { st, save, commit } from "../store.js";
-import { CARDIO, PCLASS, PCLASS_MINS, PICK_ORDER, MNAME, HILL, PARK, X4 } from "../data/cardio.js";
+import { PCLASS, PCLASS_MINS, MNAME, HILL, X4 } from "../data/cardio.js";
 import { legsLoaded } from "../progress/recovery.js";
 import { sessionFor, cardioAvailable } from "../progress/today.js";
 import { hardShort, hardMinutes, HARD_GOAL } from "../progress/effort.js";
@@ -61,14 +61,10 @@ function renderGymPick(){
 }
 export function renderCardioPick(){
   if (st.loc==="gym"){ renderGymPick(); return; }
-  const box=$("cardBox"), show = st.type==="cardio";
-  $("cEasyRow").hidden=true; note("");
+  /* at home the tiles choose the kind of cardio; this box holds the Peloton class and the 4×4 note */
+  const box=$("cardBox"), show = st.type==="cardio" && (st.cMode==="peloton" || st.cMode===X4);
+  $("cEasyRow").hidden=true; note(""); $("cModeRow").innerHTML="";
   box.hidden=!show; if (!show) return;
-  const av=PICK_ORDER.filter(k=>st.eq[k]);
-  const row=$("cModeRow"); row.innerHTML="";
-  /* the park stairs come two ways: the loop, or the stair 4×4 on the hill */
-  const modes=[["","Rotate"], ...av.flatMap(k=>k==="stairs" ? [[k,CARDIO[k].name],[X4,"Stair 4×4"]] : [[k, k==="peloton"?"Peloton class":CARDIO[k].name]])];
-  modes.forEach(([k,n])=>chip(row, n, (st.cMode||"")===k, ()=>{ st.cMode=k||null; if (PARK.includes(k)) st.parkMode=k; commit(); }));
   $("pelBox").hidden = st.cMode!=="peloton";
   if (st.cMode==="peloton") renderClassPicker();
   if (st.cMode===X4) note(x4Note());

@@ -2,7 +2,7 @@
 import { on } from "../util/bus.js";
 import { show } from "../util/screens.js";
 import { renderResume } from "./resume.js";
-import { renderParkGo } from "./parkGo.js";
+import { renderSetup } from "./setup.js";
 import { renderWhoop } from "./whoop.js";
 import { renderToday } from "./today.js";
 import { renderCardioPick } from "./cardioPick.js";
@@ -16,10 +16,10 @@ import { renderWeek } from "./week.js";
 import { renderLook } from "./look.js";
 
 export function renderHome(){
+  renderToday();   /* first: it settles today's place and session, which the rest draw from */
   renderResume();
-  renderParkGo();
+  renderSetup();
   renderWhoop();
-  renderToday();
   try{ renderCardioPick(); }catch(e){ console.error(e); }
   renderStairs();
   renderLegsOff();
