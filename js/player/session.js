@@ -17,7 +17,7 @@ import { CUE, say, hush } from "./audio.js";
 import { setPose, snapPose, drawFigure } from "./figure.js";
 import { lights, showStep, announce, renderSound } from "./view.js";
 import { due } from "./decisions.js";
-import { isRunStep, paintRun, REPAINT_MS } from "./runView.js";
+import { isRunStep, paintRun, REPAINT_MS, earlyTap, armed } from "./runView.js";
 
 function subAt(step,t){ let c=0; for(let j=0;j<step.seq.length;j++){ c+=step.seq[j].t; if (t<c) return j; } return step.seq.length-1; }
 export const retotal = () => { P.total = total(P.steps); P.lastSec=-1; };
@@ -53,7 +53,7 @@ function needsGap(i){
   if (prev && prev.name===s.name && s.block==="flow") return false;
   return true;
 }
-export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; } P.i=Math.max(0,i); P.t=0; P.lastCue=null; P.tip=null; lights(null);
+export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; } P.i=Math.max(0,i); P.t=0; P.lastCue=null; P.tip=null; P.armed=null; lights(null);
   /* the optional part (the cool-down) starts here: the work is done. Log the session as complete now,
      so closing the app from here on can't lose it. */
   if (P.steps[P.i].optional && !P.workDone) closeWork();
@@ -97,7 +97,8 @@ export function tap(){
   if (!upToDate()) return;
   const s=P.steps[P.i];
   if (s.split && s.splitAt==null && !P.gap && P.run){ s.splitAt=Math.round(P.t*10)/10; CUE.step(); showStep(); P.lastSec=-1; return; }
-  advance();
+  if (earlyTap(s) && !armed()){ P.armed={i:P.i, until:Date.now()+3000}; return; }
+  P.armed=null; advance();
 }
 export function back(){ if (!upToDate()) return; if (P.t>3) go(P.i); else go(P.i-1); }
 

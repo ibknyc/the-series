@@ -39,7 +39,8 @@ export function showStep(){
   $("pTrackU").textContent = s.db==="AB" ? "lb each" : "lb";
   if (w){ const e=document.createElement("span"); e.className="chip w"; e.textContent = (s.track && st.aim[s.track] ? "Aim " : isEst(s) ? "Start ~" : "") + w + (s.db==="AB" ? " lb each" : " lb"); ch.appendChild(e); }
   $("pSwap").hidden = !(s.unit || s.mach);
-  $("pSkip").textContent = s.split && s.splitAt==null ? s.split : s.lap ? s.doneLabel : s.endLabel ? s.endLabel : s.tapEnd ? "I'm done" : s.unit ? "Done" : s.mach ? "Next" : "Skip";
+  P.skipLab = s.split && s.splitAt==null ? s.split : s.lap ? s.doneLabel : s.endLabel ? s.endLabel : s.tapEnd ? "I'm done" : s.unit ? "Done" : s.mach ? "Next" : "Skip";
+  $("pSkip").textContent = P.skipShown = P.skipLab; $("pSkip").classList.remove("early","armed");
   $("pPlus").hidden = !s.ivl || !s.work;
   if (record){ const e=document.createElement("span"); e.className="chip w"; e.textContent=record; ch.appendChild(e); }
   const tr=$("pTrack"); tr.hidden=!s.track;

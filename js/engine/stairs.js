@@ -87,17 +87,22 @@ export function stairPark(o){
    the back stairs starts each round; one optional tap at the top logs the climb. Green 4 rounds, yellow 3. */
 export function stair4x4(o){
   const T=o.lapT||{}, L=(n,m,t,c,d,x={})=>lapStep(n,m,t,c,d,{...x,lapT:T}), N=HILL.rounds[o.G?"green":"yellow"], loop=[];
-  const tour=tag([L("Warm-up tour","run",HILL.tour.t,HILL.tour.cue,"Start round 1",{zone:"Z1-2"})], {part:"warmup"});
+  /* route = the directions as short lines for the run screen. early = a tap before this many seconds would cut
+     the leg short, so the button says so and asks again (today's tour ended after 38 s, a round after 7). */
+  const tour=tag([L("Warm-up tour","run",HILL.tour.t,HILL.tour.cue,"Start round 1",{zone:"Z1-2", label:"Easy"})], {part:"warmup"});
+  Object.assign(tour[0], {route:HILL.lines.tour, early:{before:Math.round(tour[0].target*.5), label:"Skip tour"}});
   for (let r=1;r<=N;r++){
     const lab=`Round ${r} of ${N}`;
     const hard=step(HILL.route.name,"cardio",HILL.route.cue,cardioSeq("stairs",HILL.hard,.5,`${lab}: hard`),{chips:[lab, fmtSecs(HILL.hard)]});
     Object.assign(hard, {mod:"stairs", zone:"Z4-5", round:r, noGap:true, beepFrom:10, endLabel:"End this round",
-      split:"Top of the back stairs", splitOf:"Back stairs", say: r===N ? "Last round. Go." : `Round ${r}. Go.`, tips:HILL.tips.map(x=>({...x}))});
+      split:"Top of the back stairs", splitOf:"Back stairs", say: r===N ? "Last round. Go." : `Round ${r}. Go.`, tips:HILL.tips.map(x=>({...x})),
+      route:HILL.lines.round, routeAlt:HILL.lines.roundAlt, early:{before:HILL.hard-10, label:"End early"}});
     loop.push(hard);
     if (r===N) break;
     /* walking back to the bottom: counts down, then waits for the tap that starts the next round */
     const rec=lapStep("Recovery","walk",HILL.rec,HILL.recCue,`Go: round ${r+1}`,{zone:"Z1", label:`${lab}: recover`});
-    Object.assign(rec, {round:r, countdown:true, atTarget:HILL.atRest, noLearn:true, stopCheck:true, say:"Walk."});
+    Object.assign(rec, {round:r, countdown:true, atTarget:HILL.atRest, noLearn:true, stopCheck:true, say:"Walk.",
+      route:HILL.lines.rec, early:{before:HILL.rec, label:"Go early"}});
     loop.push(rec);
   }
   return [...there(L, o.bikeTo), ...tour, ...tag(loop, {part:"loop"}),

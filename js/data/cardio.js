@@ -104,6 +104,14 @@ export const HILL = {
   tips:[{at:5, text:"Hard and steady up the stairs, not a sprint."}, {at:90, text:"Zone 4 is breathing hard, three or four words at a time."}, {at:120, text:"Halfway."}],
   recCue:"Walk down the flight and the back stairs, then keep walking at the bottom until the time's up.",
   atRest:"Bottom of the stairs, tap to go.",
+  /* the same directions as a few short lines, big on the run screen, since the cues above don't fit there
+     and can't be read mid-climb. A round's first line lasts until the tap at the top of the back stairs. */
+  lines:{
+    tour:["Front stairs up","Meadow loop","Link stairs up to the summit","Walk down the back stairs","Tap at the bottom"],
+    round:["Back stairs hard, aim 158+","Flight up to the summit","Link stairs down, meadow loop","Link stairs up, summit loop","Keep moving till 4:00"],
+    roundAlt:"Wet, dark or legs gone: summit loops instead",
+    rec:["Walk down to the bottom","Keep walking there","Go at 0:00"]
+  },
   /* what the WHOOP graph should show in zones 4-5, per round: 12-14 minutes over 4 rounds */
   z45:[3, 3.5]
 };

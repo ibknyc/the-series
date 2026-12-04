@@ -11,6 +11,10 @@ import { sectionsOf } from "../engine/steps.js";
 import { P } from "./state.js";
 
 export const isRunStep = s => !!s && s.block==="cardio" && !!(s.mach || s.mod);
+/* A tap that would cut a timed leg short (the stair 4×4's tour, rounds and recoveries, s.early = {before, label})
+   takes a second tap within 3 seconds, and the button says so. Once the time's in it's the usual button. */
+export const earlyTap = s => !!(s && s.early) && P.t < s.early.before && (!s.split || s.splitAt!=null);
+export const armed = () => !!P.armed && P.armed.i===P.i && Date.now() < P.armed.until;
 export const REPAINT_MS = 250;
 
 /* SEC = the sections of the step on screen; BAR = the blocks of the bar, and which of them is this step's first */
@@ -59,6 +63,11 @@ export function showRun(s, record){
   $("rvBar").innerHTML=BAR.map((x,j)=>`<i class="rs ${x.pace}" style="flex:${Math.max(x.t,1)}"><b id="rvF${j}"></b></i>`).join("");
   $("rvBar").classList.toggle("thin", BAR.length>16);
   $("rvCue").textContent=s.cue;
+  /* directions as short lines, big, in place of the cue (it's too long to read mid-climb) */
+  const R=s.route; $("player").classList.toggle("routed", !!R); $("rvRoute").hidden=!R; $("rvCue").hidden=!!R;
+  $("rvRoute").classList.toggle("split", !!(R && s.split));
+  $("rvRoute").innerHTML = R ? R.map(x=>`<li>${x}</li>`).join("") : "";
+  $("rvAlt").hidden=!s.routeAlt; $("rvAlt").textContent=s.routeAlt||"";
   $("rvSwap").hidden=!s.mach; $("rvPlus").hidden=!(s.ivl && s.work);
 }
 /* every repaint: the time, the fills, the note under the bar, and the strip once the section changes.
@@ -97,4 +106,12 @@ export function paintRun(s, t, {racing, countdown, left}){
   /* under the bar: what's left of the loop, or of a block with sections */
   $("rvBarNote").textContent = loop ? `About ${Math.max(1, Math.round(left/60))} min left in the loop`
     : SEC.length>1 && !over ? `${clock(Math.max(0,Math.ceil(s.dur-t)))} left in the block` : "";
+  /* a round's lines: the back stairs until the tap at the top, then the rest of the circuit */
+  if (s.route && s.split){ const up=s.splitAt!=null;
+    [...$("rvRoute").children].forEach((li,k)=>{ li.className = k===0 ? (up ? "done" : "now") : (up ? "now" : ""); }); }
+  /* the big button, while a tap would cut the leg short */
+  if (s.early){
+    const e=earlyTap(s), a=e && armed(), lab = a ? "Tap again to confirm" : e ? s.early.label : P.skipLab;
+    if (lab!==P.skipShown){ P.skipShown=lab; const b=$("pSkip"); b.textContent=lab; b.classList.toggle("early", e && !a); b.classList.toggle("armed", a); }
+  }
 }
