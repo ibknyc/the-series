@@ -50,10 +50,10 @@ export function suggestions({wet=null}={}){
     if (o.outdoor && wet===true){ s-=7; held="Rain"; }
     if (o.outdoor && wet===false && o.hard && need>0){ s+=1; why=`Dry out · ${need} hard min to go`; }
     if (!o.outdoor && wet===true && o.hard && !o.lift && st.loc==="home" && need>0){ s+=1; why=`Wet out · ${need} hard min to go`; }
-    if (o.legs && legs){ s-=6; held=held||"Legs tired"; }
+    if (o.legs && legs){ s-=6; held=held||"Leg day"; }
     if (o.lift && lifted){ held=held||"Just lifted"; }
-    if (o.id==="stairs" && legs && !held && o.hard && need>0) why="Steady climbs, legs tired";
-    if (o.easy){ if (hardRecent){ s+=6; why="Hard day yesterday"; } else if (legs){ s+=2; why="Legs worked yesterday"; } }
+    if (o.id==="stairs" && legs && !held && o.hard && need>0) why="Steady climbs after leg day";
+    if (o.easy){ if (hardRecent){ s+=6; why="Hard day yesterday"; } else if (legs){ s+=2; why="Leg day yesterday"; } }
     if (recent && recent.t===o.type) s-=2;
     return {s, why, held};
   };
