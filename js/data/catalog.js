@@ -19,9 +19,10 @@ export const GATES = {
   4:["Freestanding headstand 30 seconds","Wall handstand 60 seconds","Full aú both sides","Queda de rins 10s per side"]
 };
 export const RECS = [
-  {id:"green", name:"Green", range:"67% and up", desc:"Pushed. Extra rounds and two more reps a set."},
-  {id:"yellow", name:"Yellow", range:"34–66%", desc:"As written."},
-  {id:"red", name:"Red", range:"Under 34%", desc:"No loading, no inversions. Strength days become easy cardio and mobility."}
+  /* min = the lowest WHOOP recovery score in the band */
+  {id:"green", min:67, name:"Green", range:"67% and up", desc:"Pushed. Extra rounds and two more reps a set."},
+  {id:"yellow", min:34, name:"Yellow", range:"34–66%", desc:"As written."},
+  {id:"red", min:0, name:"Red", range:"Under 34%", desc:"No loading, no inversions. Strength days become easy cardio and mobility."}
 ];
 export const TYPES = [
   {id:"full", name:"Full series", note:"Everything in one go."},

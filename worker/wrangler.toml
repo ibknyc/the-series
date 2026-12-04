@@ -18,4 +18,5 @@ id = "00ce036a3cbd46da9c656068f34434c5"
 #
 # Live at https://series-whoop.ibknyc.workers.dev (Cloudflare account of ianbkuhnert, workers.dev
 # subdomain "ibknyc"). WHOOP app "The Series" in the WHOOP developer dashboard: redirect URL
-# https://series-whoop.ibknyc.workers.dev/callback, scopes read:workout and read:profile.
+# https://series-whoop.ibknyc.workers.dev/callback, scopes read:workout, read:profile and read:recovery (tick read:recovery there BEFORE deploying a
+# server that asks for it, or WHOOP turns the sign-in away).

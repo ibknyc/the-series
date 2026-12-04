@@ -3,9 +3,10 @@
    key of its own, kept apart from your saved data so it never ends up in a backup or an export.
    Fills what you haven't typed yourself; what you typed stays. */
 import { st, save, changed } from "../store.js";
-import { daysAgo } from "../util/time.js";
+import { daysAgo, dkey } from "../util/time.js";
 import { WHOOP_SYNC, WHOOP_MATCH, WHOOP_DAYS } from "../data/whoop.js";
 import { setEffort } from "../progress/effort.js";
+import { whoopToday } from "../progress/recovery.js";
 
 const DEV = "the-series-whoop";
 const THROTTLE = 10*60*1000;
@@ -34,7 +35,14 @@ async function call(path){
 /* is this device connected? */
 export async function checkWhoop(){
   if (!whoopOn()) return device();
-  try{ const r=await call("/status"); return note({connected: !!(r.body.device && r.body.connected), msg:""}); }
+  try{
+    const r=await call("/status"), b=r.body, prev=device();
+    /* recovery: true or false by what your WHOOP sign-in allowed. null = not known yet (a sign-in from before
+       recovery was asked for), so the first look finds out; a no from that look stands until you connect again.
+       A server from before recovery doesn't say at all: then the app doesn't ask it. */
+    const recovery = !("recovery" in b) ? undefined : b.recovery!=null ? b.recovery : (prev.recovery===false ? false : null);
+    return note({connected: !!(b.device && b.connected), recovery, msg:""});
+  }
   catch(e){ return note({msg:"Couldn't reach the WHOOP sync. Are you online?"}); }
 }
 
@@ -64,6 +72,29 @@ export function applyWorkout(e, w){
   const v={strain: Math.round(w.strain*10)/10, hrAvg: w.avg, hrMax: w.max, z45: Math.round((z[4]+z[5])*10)/10};
   Object.entries(v).forEach(([k,x])=>{ if (blank(k) && x!=null) setEffort(e, k, x); });
   Object.assign(e, {zones:z, wId:w.id, wSport:w.sport});
+}
+
+/* ---------- recovery ---------- */
+/* Today's recovery from WHOOP, and the last few days' while we're at it, into st.recovery {d, score, rhr, hrv}.
+   WHOOP scores it once you've woken and it has processed the night, so the morning's first look may come
+   back empty: it looks again on the next open, at most every 10 minutes, until today's is in.
+   Resolves to {got, rescope, error}. */
+export async function syncRecovery({force=false}={}){
+  if (!whoopOn()) return {};
+  const d=device(); if (!d.connected || d.recovery===undefined || d.recovery===false) return {rescope: d.recovery===false};
+  if (whoopToday() || (!force && Date.now()-(d.recAt||0)<THROTTLE)) return {};
+  let r;
+  try{ r=await call("/recovery"); }catch(e){ return {error:true}; }
+  note({recAt:Date.now()});
+  if (r.status===409){ if (r.body.rescope){ note({recovery:false}); changed(); return {rescope:true}; } note({connected:false, msg:"WHOOP needs you to connect again."}); return {error:true}; }
+  if (r.status!==200) return {error:true};
+  note({recovery:true});
+  const by=new Map((st.recovery||[]).map(x=>[x.d, x]));
+  (r.body.recoveries||[]).filter(x=>x.state==="SCORED" && x.score!=null).reverse()
+    .forEach(x=>by.set(dkey(new Date(x.created)), {d:dkey(new Date(x.created)), score:x.score, rhr:x.rhr, hrv:x.hrv}));
+  st.recovery=[...by.values()].sort((a,b)=>a.d<b.d ? -1 : 1).slice(-400);
+  save(); changed();
+  return {got: !!whoopToday()};
 }
 
 /* Look up recent sessions that have no WHOOP numbers yet. ids = just these sessions (the done screen).

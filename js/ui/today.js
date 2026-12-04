@@ -9,6 +9,8 @@ import { ICONS } from "../data/options.js";
 import { total } from "../engine/steps.js";
 import { sessionFor, loggedToday, isSecond, abNext, cardioAvailable } from "../progress/today.js";
 import { syncLoc, setLocToday } from "../progress/schedule.js";
+import { syncRec, tapRec, whoopToday, recBand } from "../progress/recovery.js";
+import { whoopOn, whoopState } from "../sync/whoop.js";
 import { available, currentOption, applyOption, picked, overFor, suggestions, topTwo } from "../progress/suggest.js";
 import { weather, refreshWeather } from "../sync/weather.js";
 
@@ -54,8 +56,14 @@ function renderHead(){
   $("todayDate").textContent=`${new Date().toLocaleDateString(undefined,{weekday:"long"})} · Phase ${st.phase}`;
   const go = id => { setLocToday(id); commit(); };
   seg($("locSeg"), PLACES, st.loc, go); seg($("optLoc"), PLACES, st.loc, go);
-  $("recPct").style.background=`var(--${st.rec})`;
-  seg($("rec"), RECS, st.rec, id=>{ st.rec=id; commit(); });
+  /* WHOOP's score, colored by its band; a dot in today's color when there's none yet */
+  const w=whoopToday(), ws=whoopState();
+  $("recPct").innerHTML = w ? `<i style="background:var(--${recBand(w.score)})"></i>${w.score}%` : `<i style="background:var(--${st.rec})"></i>`;
+  $("recPct").setAttribute("aria-label", w ? `WHOOP recovery ${w.score}%` : "No WHOOP recovery yet today");
+  seg($("rec"), RECS, st.rec, id=>{ tapRec(id); commit(); });
+  const why = !whoopOn() || !ws.connected ? "" : ws.recovery===false ? "Connect WHOOP again in Settings to fill this in from your recovery."
+    : !w && ws.recovery!==undefined ? "WHOOP hasn't scored today's recovery yet. Pick a color, or check back after it has." : "";
+  $("recNote").hidden=!why; $("recNote").textContent=why;
 }
 function renderSecond(){
   const sec = isSecond(), lt = loggedToday();
@@ -75,7 +83,7 @@ function renderRotation(){
   } else if (!abr.hidden) $("abText").innerHTML = ab ? "Next: <b>Session B</b> — hinge and pull lead" : "Next: <b>Session A</b> — squat and press lead";
 }
 export function renderToday(){
-  if (syncLoc()) save();
+  const moved=syncLoc(), recolored=syncRec(); if (moved || recolored) save();
   if (st.loc==="home") refreshWeather();
   const w = st.loc==="home" ? weather() : null;
   const sug=suggestions({wet: w ? w.wet : null}), cur=settle(sug);

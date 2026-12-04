@@ -75,7 +75,8 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       <div><p class="tdate" id="todayDate"></p><h1>Today</h1></div>
       <div class="seg" id="locSeg" style="--n:2" role="group" aria-label="Where you're training today"></div>
     </header>
-    <div class="recrow"><span class="recpct" id="recPct"></span><div class="seg" id="rec" style="--n:3" role="group" aria-label="Recovery today"></div></div>
+    <div class="recrow"><span class="recpct" id="recPct" role="img"></span><div class="seg" id="rec" style="--n:3" role="group" aria-label="Recovery today"></div></div>
+    <p class="recnote" id="recNote" hidden></p>
     <div class="sug" id="sugRow"></div>
     <button type="button" class="linkbtn allopt" id="optOpen">All options</button>
     <p class="plannote" id="planNote" hidden></p>

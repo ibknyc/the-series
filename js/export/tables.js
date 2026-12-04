@@ -5,17 +5,19 @@ import { fmtSecs } from "../util/format.js";
 import { TEMPLATE } from "../data/catalog.js";
 
 export const COLS = {
-  sessions:["session_id","date","start_time","end_time","tz","location","phase","template","whoop_activity","session_rpe","completed","notes","duration_min","recovery_color","entry","whoop_strain","avg_hr","max_hr","zone45_min","whoop_sport","zone0_min","zone1_min","zone2_min","zone3_min","zone4_min","zone5_min"],
+  sessions:["session_id","date","start_time","end_time","tz","location","phase","template","whoop_activity","session_rpe","completed","notes","duration_min","recovery_color","entry","whoop_strain","avg_hr","max_hr","zone45_min","whoop_sport","zone0_min","zone1_min","zone2_min","zone3_min","zone4_min","zone5_min","whoop_recovery","resting_hr","hrv_ms"],
   sets:["session_id","start_time","block","exercise","set_no","side","reps_or_seconds","measure","load","load_type","RIR","planned_load","planned_reps","swapped_from","stage","added"],
   cardio:["session_id","start_time","modality","segment","seconds","duration_min","metric","metric_unit","level","effort","intervals","target_zone","target_seconds","swapped_from","part","round","split_s"],
   gates:["date","gate","result","pass"]
 };
 export function tables(){
+  const rec=new Map((st.recovery||[]).map(r=>[r.d, r]));
   const sessions = [...st.log].sort((a,b)=>{ const x=a.d+(a.start||""), y=b.d+(b.start||""); return x<y?-1:x>y?1:0; }).map(l=>({
     session_id:l.id, date:l.d, start_time:l.start||"", end_time:l.end||"", tz:l.tz||(l.start?TZ:""), location:l.l, phase:l.p, template:TEMPLATE[l.t]||l.t,
     session_rpe:l.rpe||"", completed:l.done, notes:l.notes||"", duration_min:l.m, recovery_color:l.r,
     whoop_activity: l.whoop||"", whoop_strain: l.strain||"", avg_hr: l.hrAvg||"", max_hr: l.hrMax||"", zone45_min: l.z45 ?? "",
     whoop_sport: l.wSport||"", ...Object.fromEntries([0,1,2,3,4,5].map(k=>[`zone${k}_min`, l.zones ? l.zones[k] : ""])),
+    whoop_recovery: rec.has(l.d) ? rec.get(l.d).score : "", resting_hr: rec.has(l.d) ? rec.get(l.d).rhr ?? "" : "", hrv_ms: rec.has(l.d) ? rec.get(l.d).hrv ?? "" : "",
     entry: l.manual ? "manual" : l.id.includes("legacy") ? "legacy" : l.done==="skipped" ? "skipped" : "timer" }));
   const sets = st.sets.map(({_u,...r})=>r);
   return {sessions, sets, cardio:st.cardio, gates:st.gateLog};
@@ -30,6 +32,8 @@ sessions.csv  one row per session. whoop_activity = the one WHOOP activity to lo
               whoop_strain, avg_hr, max_hr, zone45_min (minutes in heart rate zones 4-5) = what WHOOP showed for the activity: typed in after the session,
               or filled in from WHOOP's API when WHOOP is connected (blank if skipped). Typed numbers are never overwritten.
               whoop_sport, zone0_min..zone5_min = WHOOP's activity type and minutes in each heart rate zone, from WHOOP's API (blank before it was connected).
+              whoop_recovery (%), resting_hr, hrv_ms = WHOOP's recovery that morning, from its API (blank before v55, or before WHOOP had scored it).
+              recovery_color = the color the session ran at: WHOOP's band (green 67+, yellow 34-66, red under 34) unless you tapped another.
               session_rpe 1-10. recovery_color is the green/yellow/red picked in the app. duration_min is time on the timer.
 sets.csv      one row per set, per side for single-arm or single-leg moves (side = R | L | blank).
               reps_or_seconds is read with measure = reps | seconds. load is in lb.

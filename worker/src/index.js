@@ -13,6 +13,7 @@
      GET /callback               WHOOP sends you back here: saves the tokens, registers K, says done
      GET /status                 (device key) is WHOOP connected
      GET /workouts?start=&end=   (device key) your WHOOP workouts in that window, ISO dates
+     GET /recovery               (device key) your last few WHOOP recoveries, newest first
      GET /privacy                what this stores
    A device key goes in the Authorization header: "Bearer K".
 
@@ -25,7 +26,7 @@
 
 const WHOOP = "https://api.prod.whoop.com";
 const AUTH = WHOOP + "/oauth/oauth2/auth", TOKEN = WHOOP + "/oauth/oauth2/token", API = WHOOP + "/developer";
-const SCOPES = "offline read:workout read:profile";
+const SCOPES = "offline read:workout read:profile read:recovery";
 const MAX_DEVICES = 10, MAX_PAGES = 8;
 
 /* ---------- small helpers ---------- */
@@ -69,7 +70,9 @@ async function tokenRequest(env, fields){
   let err;
   for (const w of ways){
     const r = await fetch(TOKEN, {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded", ...w.headers}, body: new URLSearchParams(w.body)});
-    if (r.ok){ const t = await r.json(); return {access: t.access_token, refresh: t.refresh_token, exp: Date.now() + (t.expires_in || 3600) * 1000}; }
+    /* scope: what the sign-in allowed, so /status can say whether recovery needs a reconnect. A refresh
+       that doesn't say keeps what the sign-in allowed. */
+    if (r.ok){ const t = await r.json(); return {access: t.access_token, refresh: t.refresh_token, exp: Date.now() + (t.expires_in || 3600) * 1000, ...(t.scope ? {scope: t.scope} : {})}; }
     const text = (await r.text()).slice(0, 200);
     err = Object.assign(new Error(`WHOOP token ${r.status}: ${text}`), {status: r.status, invalidClient: /invalid_client/.test(text)});
     if (!err.invalidClient) break;
@@ -85,7 +88,7 @@ async function accessToken(env, force = false){
   if (!refreshing) refreshing = (async () => {
     try {
       const n = await tokenRequest(env, {grant_type: "refresh_token", refresh_token: t.refresh, scope: "offline"});
-      await putJSON(env, "tokens", n);
+      await putJSON(env, "tokens", {...(t.scope ? {scope: t.scope} : {}), ...n});
       return n.access;
     } catch (e) {
       /* a refresh token WHOOP no longer accepts: sign in again. (Not when it's the app's keys WHOOP refused.) */
@@ -151,6 +154,23 @@ async function callback(url, env){
   if (!devices.includes(h)) await putJSON(env, "devices", [...devices, h].slice(-MAX_DEVICES));
   return page("WHOOP connected", "Go back to The Series. Your WHOOP numbers will fill in after each session.", env);
 }
+/* The last few recoveries, newest first: WHOOP scores one each morning from the night's sleep.
+   A sign-in from before recovery was asked for can't read them: 409 with rescope, and the app asks you to
+   connect again. */
+async function recoveries(env){
+  const tok = await accessToken(env);
+  if (!tok) return json({reconnect: true}, 409);
+  const r = await fetch(API + "/v2/recovery?limit=5", {headers: {Authorization: `Bearer ${tok}`}});
+  if (r.status === 401 || r.status === 403) return json({rescope: true}, 409);
+  if (!r.ok) throw new Error(`WHOOP /v2/recovery ${r.status}`);
+  const recs = ((await r.json()).records || []).map(x => {
+    const s = x.score || {};
+    return {cycle: x.cycle_id, created: x.created_at, updated: x.updated_at, state: x.score_state,
+      score: s.recovery_score ?? null, rhr: s.resting_heart_rate ?? null, hrv: s.hrv_rmssd_milli != null ? Math.round(s.hrv_rmssd_milli) : null,
+      calibrating: !!s.user_calibrating};
+  });
+  return json({recoveries: recs});
+}
 async function workouts(url, env){
   const start = url.searchParams.get("start"), end = url.searchParams.get("end");
   if (!start || isNaN(Date.parse(start)) || (end && isNaN(Date.parse(end)))) return json({error: "start and end must be dates"}, 400);
@@ -176,10 +196,18 @@ export default {
       switch (url.pathname){
         case "/connect": return await connect(url, env);
         case "/callback": return await callback(url, env);
-        case "/privacy": return page("Privacy", "This server belongs to one person and their copy of The Series. It keeps their WHOOP sign-in tokens, their WHOOP user id, and fingerprints of the devices allowed to ask. It reads WHOOP workouts (strain, heart rate, zone minutes) only to pass them to that person's app, and keeps no workout data itself. Nothing is shared with anyone else.", env);
+        case "/privacy": return page("Privacy", "This server belongs to one person and their copy of The Series. It keeps their WHOOP sign-in tokens, their WHOOP user id, and fingerprints of the devices allowed to ask. It reads WHOOP workouts (strain, heart rate, zone minutes) and recovery scores only to pass them to that person's app, and keeps none of it itself. Nothing is shared with anyone else.", env);
         case "/status": {
           if (!(await deviceOk(req, env))) return json({device: false, connected: false}, 200, h);
-          return json({device: true, connected: !!(await env.STORE.get("tokens"))}, 200, h);
+          /* recovery: true or false by what the sign-in allowed; null for a sign-in from before that was kept */
+          const t = await getJSON(env, "tokens");
+          return json({device: true, connected: !!t, recovery: t && t.scope ? t.scope.split(" ").includes("read:recovery") : null}, 200, h);
+        }
+        case "/recovery": {
+          if (!(await deviceOk(req, env))) return json({error: "This device isn't connected to WHOOP."}, 401, h);
+          const r = await recoveries(env);
+          Object.entries(h).forEach(([k, v]) => r.headers.set(k, v));
+          return r;
         }
         case "/workouts": {
           if (!(await deviceOk(req, env))) return json({error: "This device isn't connected to WHOOP."}, 401, h);
