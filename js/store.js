@@ -43,7 +43,7 @@ function loggedEnd(l){
 }
 /* bring older saved data up to the current shape. Never drops history. */
 function migrate(){
-  ["sets","cardio","gateLog"].forEach(k=>{ if (!Array.isArray(st[k])) st[k]=[]; });
+  ["sets","cardio","gateLog","body"].forEach(k=>{ if (!Array.isArray(st[k])) st[k]=[]; });   /* body: the weekly check-in, added in v53 */
   if (!st.daily || typeof st.daily!=="object") st.daily={};
   st.log.forEach((l,i)=>{
     if (!l.id) l.id=`s_${l.d.replace(/-/g,"")}_legacy${i+1}`;

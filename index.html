@@ -136,9 +136,21 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
   </div>
 
   <div class="tab" id="tabProgress" hidden>
-    <header class="tday"><h1>Progress</h1></header>
+    <header class="tday"><h1>Progress</h1><div class="seg" id="prRange" style="--n:2" role="group" aria-label="How far back"></div></header>
+    <section class="pcard"><h2>Hard minutes a week <small>goal 10</small></h2><div id="prHard"></div></section>
+    <section class="pcard"><h2>Body <small>weekly check-in</small></h2><div id="prBody"></div>
+      <div class="checkin">
+        <label>Waist<span class="inwrap"><input id="ciWaist" type="number" inputmode="decimal" step="0.1" min="0" max="80" placeholder="—"><span>in</span></span></label>
+        <label>Weight<span class="inwrap"><input id="ciWeight" type="number" inputmode="decimal" step="0.1" min="0" max="500" placeholder="—"><span>lb</span></span></label>
+        <button type="button" id="ciSave">Save</button>
+      </div>
+      <p class="wnote" id="ciNote"></p>
+    </section>
+    <section class="pcard"><h2>Strength <small>top set</small></h2><div id="prLifts"></div><div class="chiprow" id="prLiftPick" role="group" aria-label="Lifts to chart"></div></section>
+    <section class="pcard"><h2>Stairs and holds <small>best that day</small></h2><div id="prOther"></div></section>
   <section class="gates">
     <h2 id="gateTitle"></h2>
+    <div class="gatebar" id="gateBar" role="img"></div>
     <ul id="gateList"></ul>
     <p class="gatenote" id="gateNote"></p>
     <button class="gatebtn" id="gateBtn" hidden></button>

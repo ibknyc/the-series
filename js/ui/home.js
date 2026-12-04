@@ -3,6 +3,7 @@ import { on } from "../util/bus.js";
 import { show } from "../util/screens.js";
 import { renderResume } from "./resume.js";
 import { renderSetup } from "./setup.js";
+import { renderProgress } from "./progress.js";
 import { renderWhoop } from "./whoop.js";
 import { renderToday } from "./today.js";
 import { renderCardioPick } from "./cardioPick.js";
@@ -27,6 +28,7 @@ export function renderHome(){
   renderPlan();
   renderBalance();
   renderGates();
+  renderProgress();
   renderWeek();
   renderLook();
 }

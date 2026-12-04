@@ -163,3 +163,33 @@ details.plan[open] summary{margin-bottom:8px}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;background:none;border:0;font-size:12px;font-weight:700;color:var(--ink-2)}
 .tabs button[aria-current="page"]{color:var(--ink)}
+
+/* ---------- Progress: small charts ---------- */
+.pcard{background:var(--card);border-radius:16px;padding:14px 16px}
+.pcard h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font-size:17px}
+.pcard h2 small{font-family:var(--body);font-weight:500;font-size:13px;color:var(--ink-2)}
+.pbars{position:relative;height:110px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end;border-bottom:2px solid var(--ink)}
+.pbars span{position:relative;background:var(--ink);border-radius:4px 4px 0 0;min-height:3px}
+.pbars span.now{background:var(--red)}
+.pbars span.met{background:var(--green)}
+.pbars span b{position:absolute;left:0;right:0;top:-18px;text-align:center;font-size:12px;font-weight:700;color:var(--ink)}
+.pbars .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--fig-far)}
+.paxis{display:flex;justify-content:space-between;margin:6px 0 0;font-size:12px;color:var(--ink-2)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 120px 78px;align-items:center;gap:8px;min-height:44px;font-size:14px}
+.prow.none{grid-template-columns:minmax(0,1fr) auto}
+.pnone{margin:0;font-size:13px;color:var(--ink-2)}
+.pval{text-align:right;font-family:var(--display);font-weight:var(--dw,800);font-size:17px;line-height:1.1}
+.pval small{display:block;font-family:var(--body);font-weight:700;font-size:12px;color:var(--ink-2)}
+.pval small.good{color:var(--green)}
+.checkin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:10px}
+.checkin label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2)}
+.checkin .inwrap{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:0 10px}
+.checkin input{width:100%;min-height:44px;border:0;background:none;font-size:17px;font-weight:700}
+.checkin button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700}
+#prLiftPick{margin-top:10px}
+.gatebar{display:grid;gap:6px;margin:0 0 12px}
+.gatebar i{height:12px;border-radius:6px;background:var(--line)}
+.gatebar i.on{background:var(--ink)}
+#tabProgress .pcard{margin:0}
+#tabProgress{gap:12px}
+#tabProgress .gates,#tabProgress .log{margin-top:16px}
