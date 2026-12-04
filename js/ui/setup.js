@@ -34,6 +34,6 @@ function renderEquipment(){
     pills.appendChild(l);
   });
   $("eqNote").textContent = loc==="gym" ? "Tick what you can actually get to. Anything busy, hit Swap mid-session and it reshuffles."
-    : "Mat, your dumbbells, a wall, and whatever you've ticked. Only ticked things show up as options on Today.";
+    : "Mat, your dumbbells, a wall, and whatever you've ticked. Unticked things show dimmed on Today, marked off.";
 }
 export function renderSetup(){ renderPhases(); renderHomeDays(); renderEquipment(); }

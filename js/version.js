@@ -1,2 +1,2 @@
 /* Bump this and CACHE in sw.js together on every release. tools/check.mjs fails if they differ. */
-export const APP_VER = "v57";
+export const APP_VER = "v58";

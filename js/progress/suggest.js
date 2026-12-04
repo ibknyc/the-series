@@ -10,6 +10,8 @@ import { legsLoaded, liftedRecently } from "./recovery.js";
 import { missingPatterns } from "./balance.js";
 
 export const available = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>!o.needs || st.eq[o.needs]);
+/* the options this place has that are switched off in Settings' equipment: shown dimmed, so they're never just gone */
+export const switchedOff = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>o.needs && !st.eq[o.needs]);
 /* the kind of cardio saved state says, in an option's terms */
 const kind = () => st.loc==="gym" ? (["easy","peloton"].includes(gymMode()) ? gymMode() : null) : (st.cMode||null);
 const kindOf = o => (st.loc==="gym" ? o.gym : o.cMode) || null;

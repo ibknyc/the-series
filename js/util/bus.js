@@ -5,6 +5,7 @@
    player:stopped       the timer stopped (finished, or left)
    session:finished     {entry, partial, mins, type, whoop}
    session:left         left without logging
+   tab:show             a tab's id: a screen asks to switch tabs (an off tile on Today opens Settings)
    (Where the running session stops to ask you something isn't an event: see player/decisions.js.) */
 const subs = {};
 export const on = (ev, fn) => { (subs[ev] = subs[ev] || []).push(fn); };

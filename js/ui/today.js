@@ -3,6 +3,7 @@
 import { $, seg, icon } from "../util/dom.js";
 import { today } from "../util/time.js";
 import { st, save, commit } from "../store.js";
+import { emit } from "../util/bus.js";
 import { RECS, TYPE_NAME } from "../data/catalog.js";
 import { CARDIO } from "../data/cardio.js";
 import { ICONS } from "../data/options.js";
@@ -11,7 +12,7 @@ import { sessionFor, loggedToday, isSecond, abNext, cardioAvailable } from "../p
 import { syncLoc, setLocToday } from "../progress/schedule.js";
 import { syncRec, tapRec, whoopToday, recBand } from "../progress/recovery.js";
 import { whoopOn, whoopState } from "../sync/whoop.js";
-import { available, currentOption, applyOption, picked, overFor, suggestions, topTwo } from "../progress/suggest.js";
+import { available, switchedOff, currentOption, applyOption, picked, overFor, suggestions, topTwo } from "../progress/suggest.js";
 import { weather, refreshWeather } from "../sync/weather.js";
 
 const PLACES=[{id:"home",name:"Home"},{id:"gym",name:"Gym"}];
@@ -49,6 +50,12 @@ function renderOptions(cur, sug){
     const h=held.get(o.id);
     b.innerHTML=`${icon(ICONS[o.icon], 30)}<span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span>${h ? `<span class="held">${h}</span>` : ""}`;
     b.onclick=pick(o); g.appendChild(b);
+  });
+  switchedOff().forEach(o=>{
+    const b=document.createElement("button"); b.type="button"; b.className="opttile off";
+    b.innerHTML=`${icon(ICONS[o.icon], 30)}<span class="nm">${o.name}</span><span class="held">Off in Settings</span>`;
+    b.onclick=()=>{ emit("tab:show", "tabSettings"); $("eqSeg").scrollIntoView({block:"center"}); };
+    g.appendChild(b);
   });
   const w = st.loc==="home" ? weather() : null, wx=$("wxLine");
   wx.hidden=!w; if (w) wx.textContent=`${w.temp}° at the park, ${w.wet ? `wet (${w.chance}% rain)` : "dry"}`;
