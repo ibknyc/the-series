@@ -27,10 +27,16 @@ const note = (patch) => { const d={...device(), ...patch}; keep(d); return d; };
 export const whoopOn = () => !!WHOOP_SYNC;
 export const whoopState = () => device();
 export const connectUrl = () => `${WHOOP_SYNC}/connect?key=${encodeURIComponent(device().key)}`;
-async function call(path){
-  const r = await fetch(WHOOP_SYNC+path, {headers:{Authorization:`Bearer ${device().key}`}, cache:"no-store"});
-  let body={}; try{ body=await r.json(); }catch(e){ /* not JSON */ }
-  return {status:r.status, body};
+/* One request to the server at a time from this device: each WHOOP refresh replaces the refresh token, so two
+   at once (say the done screen's sync and the app coming back to the front) could spend the same one. */
+let queue=Promise.resolve();
+function call(path){
+  const go = async () => {
+    const r = await fetch(WHOOP_SYNC+path, {headers:{Authorization:`Bearer ${device().key}`}, cache:"no-store"});
+    let body={}; try{ body=await r.json(); }catch(e){ /* not JSON */ }
+    return {status:r.status, body};
+  };
+  const p=queue.then(go, go); queue=p.catch(()=>{}); return p;
 }
 /* is this device connected? */
 export async function checkWhoop(){
@@ -48,10 +54,13 @@ export async function checkWhoop(){
 
 /* ---------- which WHOOP workout is which session ---------- */
 /* a session's start and end, in ms, from its date and local clock times */
+const clock = t => t.split(":").length===2 ? `${t}:00` : t;   /* HH:MM or HH:MM:SS */
 export function span(e){
   if (!e.start) return null;
-  const a=new Date(`${e.d}T${e.start}:00`).getTime();
-  let b = e.end ? new Date(`${e.d}T${e.end}:00`).getTime() : a+(e.m||30)*60000;
+  const a=new Date(`${e.d}T${clock(e.start)}`).getTime();
+  if (isNaN(a)) return null;
+  let b = e.end ? new Date(`${e.d}T${clock(e.end)}`).getTime() : NaN;
+  if (isNaN(b)) b=a+(e.m||30)*60000;
   if (b<=a) b+=864e5;   /* past midnight */
   return {a, b};
 }
@@ -69,7 +78,8 @@ const mins = ms => Math.round(ms/6000)/10;
 /* WHOOP's numbers onto a session: the ones you left blank, the zones, and which workout it was */
 export function applyWorkout(e, w){
   const z=w.zones.map(mins), blank = k => e[k]===undefined || e[k]==="";
-  const v={strain: Math.round(w.strain*10)/10, hrAvg: w.avg, hrMax: w.max, z45: Math.round((z[4]+z[5])*10)/10};
+  const r1 = x => x!=null ? Math.round(x*10)/10 : null;
+  const v={strain: r1(w.strain), hrAvg: w.avg, hrMax: w.max, z45: r1(z[4]+z[5])};
   Object.entries(v).forEach(([k,x])=>{ if (blank(k) && x!=null) setEffort(e, k, x); });
   Object.assign(e, {zones:z, wId:w.id, wSport:w.sport});
 }

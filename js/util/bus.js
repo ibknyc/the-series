@@ -6,6 +6,7 @@
    session:finished     {entry, partial, mins, type, whoop}
    session:left         left without logging
    tab:show             a tab's id: a screen asks to switch tabs (an off tile on Today opens Settings)
+   store:failed         the error's name: saving to the phone failed (storage full?), so warn
    (Where the running session stops to ask you something isn't an event: see player/decisions.js.) */
 const subs = {};
 export const on = (ev, fn) => { (subs[ev] = subs[ev] || []).push(fn); };

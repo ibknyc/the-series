@@ -88,7 +88,10 @@ async function accessToken(env, force = false){
   if (!refreshing) refreshing = (async () => {
     try {
       const n = await tokenRequest(env, {grant_type: "refresh_token", refresh_token: t.refresh, scope: "offline"});
-      await putJSON(env, "tokens", {...(t.scope ? {scope: t.scope} : {}), ...n});
+      /* a refresh grants what the sign-in did, but its answer may name less (just "offline"): keep the sign-in's
+         scopes, so /status doesn't start saying recovery needs a reconnect */
+      const scope = [...new Set([t.scope, n.scope].filter(Boolean).join(" ").split(" "))].filter(Boolean).join(" ");
+      await putJSON(env, "tokens", {...n, ...(scope ? {scope} : {})});
       return n.access;
     } catch (e) {
       /* a refresh token WHOOP no longer accepts: sign in again. (Not when it's the app's keys WHOOP refused.) */
@@ -159,14 +162,21 @@ async function callback(url, env){
    A sign-in from before recovery was asked for can't read them: 409 with rescope, and the app asks you to
    connect again. */
 async function recoveries(url, env){
-  const tok = await accessToken(env);
+  let tok = await accessToken(env);
   if (!tok) return json({reconnect: true}, 409);
   const start = url.searchParams.get("start");
   if (start && isNaN(Date.parse(start))) return json({error: "start must be a date"}, 400);
-  const recs = []; let next = "";
+  const recs = []; let next = "", fresh = false;
   for (let p = 0; p < (start ? MAX_PAGES : 1); p++){
     const q = new URLSearchParams({limit: start ? "25" : "5", ...(start ? {start} : {}), ...(next ? {nextToken: next} : {})});
-    const r = await fetch(API + `/v2/recovery?${q}`, {headers: {Authorization: `Bearer ${tok}`}});
+    let r = await fetch(API + `/v2/recovery?${q}`, {headers: {Authorization: `Bearer ${tok}`}});
+    /* 401: likely an access token that just ran out. Refresh once and ask again, as whoop() does. Still 401
+       with a fresh token, or 403: the sign-in doesn't allow recovery. */
+    if (r.status === 401 && !fresh){
+      fresh = true; tok = await accessToken(env, true);
+      if (!tok) return json({reconnect: true}, 409);
+      r = await fetch(API + `/v2/recovery?${q}`, {headers: {Authorization: `Bearer ${tok}`}});
+    }
     if (r.status === 401 || r.status === 403) return json({rescope: true}, 409);
     if (!r.ok) throw new Error(`WHOOP /v2/recovery ${r.status}`);
     const body = await r.json();

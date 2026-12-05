@@ -26,11 +26,12 @@ import { initWhoop } from "./ui/whoop.js";
 import { initSettings } from "./ui/settings.js";
 import { initTabs } from "./ui/tabs.js";
 import { initProgress } from "./ui/progress.js";
+import { initSaveWarn } from "./ui/saveWarn.js";
 
 load();
 applyLook();
 [initSession, initControls, initSheet, initSetSheet, initCardioSheet, initCooldownSheet, initBestSheet, initStairSheet,
- initHome, initToday, initCardioPick, initStairs, initLegsOff, initWeights, initPlan, initBalance, initWeek, initResume, initDone, initSettings, initWhoop, initTabs, initProgress].forEach(init=>init());
+ initHome, initToday, initCardioPick, initStairs, initLegsOff, initWeights, initPlan, initBalance, initWeek, initResume, initDone, initSettings, initWhoop, initTabs, initProgress, initSaveWarn].forEach(init=>init());
 initSteppers();
 renderHome();
 window.__booted = true;   /* tells the boot guard in index.html that the app started */

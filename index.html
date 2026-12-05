@@ -236,6 +236,10 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 </main>
 
+<div id="saveWarn" class="savewarn" role="alert" hidden>
+  <p>This phone didn't save your last change. Its storage may be full. Tap Back up in Settings (Sound, WHOOP and your data) now, so nothing's lost.</p>
+  <button id="saveWarnX" type="button">OK</button>
+</div>
 <section id="player" hidden aria-live="polite">
   <div class="ptop">
     <button id="pExit">End</button>

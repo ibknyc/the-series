@@ -6,7 +6,7 @@ import { today, daysAgo, daysSince } from "../util/time.js";
 import { OPTIONS } from "../data/options.js";
 import { gymMode, setGymMode } from "./cardioChoice.js";
 import { hardMinutes, HARD_GOAL } from "./effort.js";
-import { legsLoaded, liftedRecently, stairsRecently } from "./recovery.js";
+import { legsLoaded, liftedRecently, stairsRecently, liftSessions } from "./recovery.js";
 import { missingPatterns } from "./balance.js";
 
 export const available = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>!o.needs || st.eq[o.needs]);
@@ -34,9 +34,11 @@ export const overFor = o => ({type:o.type,
    unknown). Every why is a few words: it sits on a small card. */
 export function suggestions({wet=null}={}){
   const need=Math.max(0, Math.round(HARD_GOAL-hardMinutes())), legs=legsLoaded(), lifted=liftedRecently(), stairs=stairsRecently();
-  const lifts=realLog().filter(l=>l.t==="strength"||l.t==="full"), sinceLift = lifts.length ? daysSince(lifts.at(-1).d) : null;
+  /* lifting = sessions that logged lifting sets: a red day's strength session ran as easy work */
+  const lifts=liftSessions(), sinceLift = lifts.length ? daysSince(lifts.at(-1).d) : null;
   const last=realLog().at(-1), recent = last && last.d>=daysAgo(1) ? last : null;
-  const hardRecent = recent && ((recent.z45||0)>=5 || (recent.strain||0)>=14);
+  /* any session since yesterday, not just the last: yoga after a hard session doesn't make the day easy */
+  const hardRecent = realLog().some(l=>l.d>=daysAgo(1) && ((l.z45||0)>=5 || (l.strain||0)>=14));
   const gaps = st.loc==="home" ? missingPatterns().length : 0;
   const rank = o => {
     if (st.rec==="red") return o.easy ? {s:10, why:"Red day: keep it easy"} : {s:0, why:"Red: runs as easy work", held:"Red day"};

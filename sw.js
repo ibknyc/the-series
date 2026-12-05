@@ -3,7 +3,7 @@
    install downloads every file fresh, and only then does the new version take over.
    Everything is served from that cache. Bump CACHE (and APP_VER in js/version.js) with every release;
    ASSETS must list every file the app loads. tools/check.mjs verifies both. */
-const CACHE = "series-v61";
+const CACHE = "series-v62";
 const ASSETS = [
   "./",
   "./index.html",
@@ -123,6 +123,7 @@ const ASSETS = [
   "./js/ui/stairsBox.js",
   "./js/ui/setup.js",
   "./js/ui/tabs.js",
+  "./js/ui/saveWarn.js",
   "./js/ui/progress.js",
   "./js/ui/whoop.js",
   "./js/ui/today.js",
@@ -140,11 +141,16 @@ const ASSETS = [
 /* Safari refuses to show a redirected response from a service worker: keep a clean copy */
 const clean = res => res.redirected ? res.blob().then(b => new Response(b, {status: res.status, headers: res.headers})) : Promise.resolve(res);
 
+/* a dozen files at a time, each tried twice: ~130 requests at once on patchy park Wi-Fi made one fail, and with it the install */
+const BATCH = 12;
+const one = a => fetch(a, {cache: "reload"}).then(res => { if (!res.ok) throw new Error(a + " " + res.status); return res; });
+async function precache(c){
+  for (let i = 0; i < ASSETS.length; i += BATCH)
+    await Promise.all(ASSETS.slice(i, i + BATCH).map(a => one(a).catch(() => one(a)).then(clean).then(res => c.put(a, res))));
+}
 self.addEventListener("install", e => {
-  /* all or nothing: if one file fails, the old version stays in charge */
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a =>
-    fetch(a, {cache: "reload"}).then(res => { if (!res.ok) throw new Error(a + " " + res.status); return clean(res); }).then(res => c.put(a, res))
-  ))).then(() => self.skipWaiting()));
+  /* all or nothing: if one file still fails, the old version stays in charge */
+  e.waitUntil(caches.open(CACHE).then(precache).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

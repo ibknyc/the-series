@@ -3,7 +3,9 @@
 import { ROTATION, HARD_GYM } from "../data/cardio.js";
 
 export function makeContext(o){
-  const {phase, rec, type, loc, second} = o, eq = o.eq||{}, W = o.W||{heavy:30,light:20,gymHeavy:40,gymLight:30};
+  const {rec, type, loc, second} = o, eq = o.eq||{}, W = o.W||{heavy:30,light:20,gymHeavy:40,gymLight:30};
+  /* phases are 1–4: anything else (a bad backup, a hand edit) builds the nearest, never an empty session */
+  const phase = Math.min(4, Math.max(1, Math.round(+o.phase) || 1));
   const G = rec==="green", R = rec==="red", X = G?2:0;
   const gym = loc==="gym", useDb = gym || o.dbOn;
   const wt = w => w>0 ? `${w} lb` : "";

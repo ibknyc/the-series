@@ -21,7 +21,7 @@ function restoreFrom(e){
       const d=JSON.parse(r.result);
       if (!d || typeof d!=="object" || !("phase" in d)) throw new Error("not a Series export");
       if (!confirm("Replace everything on this device with the imported file?")) return;
-      restore(d); changed(); $("ioNote").textContent="Imported.";
+      restore(d); $("ioNote").textContent="Imported.";
     }catch(err){ $("ioNote").textContent="That file didn't look like a Series export. Nothing changed."; }
     e.target.value="";
   };

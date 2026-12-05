@@ -1,6 +1,6 @@
 /* What the last day or two did to you: read from the log, and from WHOOP's recovery score. */
 import { st, realLog } from "../store.js";
-import { dkey, today } from "../util/time.js";
+import { today, daysAgo } from "../util/time.js";
 import { RECS } from "../data/catalog.js";
 import { RATIO } from "./weights.js";
 
@@ -24,12 +24,26 @@ export function tapRec(id){ const w=whoopToday(); if (w && recBand(w.score)===id
    a leg day: squats and hinges were at least half its sets. The leg press and RDL every full series has don't
    make one, and a suitcase hold is a carry, whatever group its weight is figured with. */
 const PAT={squat:"legs", hinge:"hamstrings and glutes", push:"chest and shoulders", pull:"back"}, NOT_LEGS=new Set(["Suitcase hold"]);
-const group = e => NOT_LEGS.has(e) ? null : Object.keys(RATIO).find(g=>RATIO[g][e]) || null;
+/* bodyweight moves aren't in the weight ratios: their group by name */
+const BY_NAME=[[/rdl|deadlift|bridge|hip thrust|good morning/i,"hinge"], [/squat|lunge|skater|cossack|step-up|pistol/i,"squat"],
+  [/push-up|press|dip/i,"push"], [/row|pull-up|chin-up/i,"pull"]];
+const group = e => NOT_LEGS.has(e) ? null
+  : Object.keys(RATIO).find(g=>RATIO[g][e]) || (BY_NAME.find(([re])=>re.test(e))||[])[1] || null;
+/* Lifting: the main sets of a strength or full session, with a weight or for reps. Bodyweight counts (split
+   squats at home tire you too); holds done for seconds (planks, hangs) don't, and a red day's strength
+   session logs no main sets (it runs as easy work), so it isn't lifting. */
+const LIFT_T=new Set(["strength","full"]);
+const liftRow = r => r.block==="main" && (r.load_type!=="bodyweight" || r.measure!=="seconds");
+/* the sessions that really lifted, oldest first */
+export function liftSessions(){
+  const ids=new Set(st.sets.filter(liftRow).map(r=>r.session_id));
+  return realLog().filter(l=>LIFT_T.has(l.t) && ids.has(l.id));
+}
 export function liftedRecently(){
-  const y=dkey(new Date(Date.now()-864e5));
-  const ses=realLog().filter(l=>(l.d===y || l.d===today()) && l.t!=="yoga" && l.t!=="cardio");
+  const y=daysAgo(1);
+  const ses=realLog().filter(l=>(l.d===y || l.d===today()) && LIFT_T.has(l.t));
   for (let i=ses.length-1;i>=0;i--){
-    const l=ses[i], rows=st.sets.filter(r=>r.session_id===l.id && r.block==="main" && r.load_type!=="bodyweight");
+    const l=ses[i], rows=st.sets.filter(r=>r.session_id===l.id && liftRow(r));
     const ex=[...new Set(rows.map(r=>r.exercise))];
     if (!ex.length) continue;
     const pats=[...new Set(ex.map(e=>PAT[group(e)]).filter(Boolean))];
@@ -43,7 +57,7 @@ export function liftedRecently(){
    All that coming back down is hard on the legs whatever your heart rate did, so the stairs wait a day.
    Resolves to "yesterday", "today" or null. */
 export function stairsRecently(){
-  const y=dkey(new Date(Date.now()-864e5)), when=new Map(realLog().filter(l=>l.d===y || l.d===today()).map(l=>[l.id, l.d]));
+  const y=daysAgo(1), when=new Map(realLog().filter(l=>l.d===y || l.d===today()).map(l=>[l.id, l.d]));
   const secs=new Map();
   (st.cardio||[]).forEach(r=>{ if (when.has(r.session_id) && r.modality==="stairs") secs.set(r.session_id, (secs.get(r.session_id)||0)+(+r.seconds||0)); });
   const hit=[...secs].filter(([,s])=>s>=120).map(([id])=>when.get(id));
