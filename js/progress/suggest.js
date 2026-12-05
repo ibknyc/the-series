@@ -6,7 +6,7 @@ import { today, daysAgo, daysSince } from "../util/time.js";
 import { OPTIONS } from "../data/options.js";
 import { gymMode, setGymMode } from "./cardioChoice.js";
 import { hardMinutes, HARD_GOAL } from "./effort.js";
-import { legsLoaded, liftedRecently } from "./recovery.js";
+import { legsLoaded, liftedRecently, stairsRecently } from "./recovery.js";
 import { missingPatterns } from "./balance.js";
 
 export const available = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>!o.needs || st.eq[o.needs]);
@@ -30,10 +30,10 @@ export const overFor = o => ({type:o.type,
   easy: o.gym==="easy" ? (st.easyM||"elliptical") : null});
 
 /* The options ranked for today, best first, each {opt, why, held}. held = why it's been pushed down today
-   (red day, rain, tired legs), shown on its tile so nothing just goes missing. wet = it's raining or about to (null if
+   (red day, rain, tired legs, stairs yesterday), shown on its tile so nothing just goes missing. wet = it's raining or about to (null if
    unknown). Every why is a few words: it sits on a small card. */
 export function suggestions({wet=null}={}){
-  const need=Math.max(0, Math.round(HARD_GOAL-hardMinutes())), legs=legsLoaded(), lifted=liftedRecently();
+  const need=Math.max(0, Math.round(HARD_GOAL-hardMinutes())), legs=legsLoaded(), lifted=liftedRecently(), stairs=stairsRecently();
   const lifts=realLog().filter(l=>l.t==="strength"||l.t==="full"), sinceLift = lifts.length ? daysSince(lifts.at(-1).d) : null;
   const last=realLog().at(-1), recent = last && last.d>=daysAgo(1) ? last : null;
   const hardRecent = recent && ((recent.z45||0)>=5 || (recent.strain||0)>=14);
@@ -53,9 +53,11 @@ export function suggestions({wet=null}={}){
     if (o.outdoor && wet===false && o.hard && need>0){ s+=1; why=`Dry out · ${need} hard min to go`; }
     if (!o.outdoor && wet===true && o.hard && !o.lift && st.loc==="home" && need>0){ s+=1; why=`Wet out · ${need} hard min to go`; }
     if (o.legs && legs){ s-=6; held=held||"Leg day"; }
+    /* the park stairs (needs:"stairs") don't come two days running, even when the week wants hard minutes */
+    if (o.needs==="stairs" && stairs){ s-=7; held=held||(stairs==="today" ? "Stairs today" : "Stairs yesterday"); }
     if (o.lift && lifted){ held=held||"Just lifted"; }
     if (o.id==="stairs" && legs && !held && o.hard && need>0) why="Steady climbs after leg day";
-    if (o.easy){ if (hardRecent){ s+=6; why="Hard day yesterday"; } else if (legs){ s+=2; why="Leg day yesterday"; } }
+    if (o.easy){ if (hardRecent){ s+=6; why="Hard day yesterday"; } else if (legs){ s+=2; why="Leg day yesterday"; } else if (stairs==="yesterday"){ s+=2; why="Stairs yesterday"; } }
     if (recent && recent.t===o.type) s-=2;
     return {s, why, held};
   };

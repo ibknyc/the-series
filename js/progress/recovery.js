@@ -39,4 +39,14 @@ export function liftedRecently(){
   }
   return null;
 }
+/* Stairs yesterday (or earlier today): two minutes or more of climbing in a session, the 4×4's or the loop's.
+   All that coming back down is hard on the legs whatever your heart rate did, so the stairs wait a day.
+   Resolves to "yesterday", "today" or null. */
+export function stairsRecently(){
+  const y=dkey(new Date(Date.now()-864e5)), when=new Map(realLog().filter(l=>l.d===y || l.d===today()).map(l=>[l.id, l.d]));
+  const secs=new Map();
+  (st.cardio||[]).forEach(r=>{ if (when.has(r.session_id) && r.modality==="stairs") secs.set(r.session_id, (secs.get(r.session_id)||0)+(+r.seconds||0)); });
+  const hit=[...secs].filter(([,s])=>s>=120).map(([id])=>when.get(id));
+  return hit.includes(today()) ? "today" : hit.length ? "yesterday" : null;
+}
 export const legsLoaded = () => { const L=liftedRecently(); return !!(L && L.legs); };
