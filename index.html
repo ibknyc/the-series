@@ -81,6 +81,8 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <button type="button" class="linkbtn allopt" id="optOpen">All options</button>
     <p class="plannote" id="planNote" hidden></p>
     <p class="plannote" id="balNote" hidden style="border-left-color:var(--yellow)"></p>
+    <!-- what today's session holds, block by block, with the lifts and their weights: in view before you start -->
+    <section class="pblocks" aria-labelledby="pbH"><h2 id="pbH">Today's session</h2><ul id="planBlocks"></ul></section>
     <section class="log wk" aria-labelledby="wkH">
       <h2 id="wkH">This week</h2>
       <div class="week" id="week"></div>

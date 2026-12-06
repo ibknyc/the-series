@@ -18,7 +18,20 @@ export function reps(name, a, b, n, tempo, block, cue, o={}) {
   for (let i=1;i<=n;i++){ seq.push(T(b, tempo/2, `Rep ${i} of ${n}`, f), T(a, tempo/2, `Rep ${i} of ${n}`, f)); }
   const r = step(name, block, cue, seq, {...o, chips:[`${n} reps`, ...(o.chips||[])]}); r.reps=n; return r;
 }
-export function sided(make){ return [make(false,"Right side"), make(true,"Left side")]; }
+/* both sides of a move. The second opens with time to switch, counted down 3-2-1 like a set's "Get set":
+   8 s for a lifted set (move the dumbbell, reset the foot), 6 s for anything else. 3 s, or none between
+   two sides of a flow, was too quick (Dec 6). */
+export const SWITCH = {lift:8, move:6};
+export const isLead = q => !!q && (q.label==="Get set" || q.label==="Switch sides");
+export function sided(make){
+  const r=make(false,"Right side"), l=make(true,"Left side"), q=l.seq[0], t=l.block==="strength" ? SWITCH.lift : SWITCH.move;
+  if (q.label==="Get set"){ q.t=Math.max(q.t, t); q.label="Switch sides"; }
+  else l.seq.unshift(T(q.pose, t, "Switch sides", q.flip));
+  l.dur=l.seq.reduce((a,s)=>a+s.t,0);
+  return [r, l];
+}
+/* mark steps as one part of the session (part:"finisher"): what a mid-session skip or swap acts on */
+export const tag = (steps, o) => steps.map(s=>Object.assign(s, o));
 export function repeat(n, fn){ const o=[]; for(let i=0;i<n;i++) o.push(...fn(i)); return o; }
 
 export function restStep(secs){ const r=step("Rest","strength","Shake it out. Sip water. Next set is coming.",[T("mountain",secs,"Rest")],{chips:[fmtSecs(secs)]}); r.isRest=true; return r; }

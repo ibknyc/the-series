@@ -1,13 +1,13 @@
 /* The Prospect Park stairs: the stair loop and the stair 4×4. The places themselves (which stairs, how far
    apart, the hill circuit) are in data/cardio.js. Every step is tagged with its part: "warmup" (getting
    there), "loop" (the work, which the progress bar counts on its own) or "cooldown" (getting home). */
-import { reps, sided, step } from "./steps.js";
+import { reps, sided, step, tag } from "./steps.js";
 import { lapStep, cardioSeq } from "./cardio.js";
 import { ginga, cocorinha, esquiva, negativa } from "./capoeira.js";
 import { STAIRS, AGAIN, RECOVER_CUE, HILL } from "../data/cardio.js";
 import { fmtSecs } from "../util/format.js";
 
-const tag = (steps, o) => steps.map(s=>Object.assign(s, o));
+
 
 /* A choice made when its leg comes up (player/stairSheet.js asks): ride or jog. The steps built are the
    default, last time's pick; pick(v) builds the other. */

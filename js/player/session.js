@@ -5,7 +5,7 @@ import { emit } from "../util/bus.js";
 import { show, showing } from "../util/screens.js";
 import { today, hhmm } from "../util/time.js";
 import { st, save, live } from "../store.js";
-import { total, progressOf } from "../engine/steps.js";
+import { total, progressOf, isLead } from "../engine/steps.js";
 import { whoopFor } from "../engine/whoop.js";
 import { applyEdit } from "../engine/plan-edit.js";
 import { sessionFor } from "../progress/today.js";
@@ -30,15 +30,17 @@ export function edit(e){ P.steps=applyEdit(P.steps, e); P.edits.push(e); retotal
 export function logLeaving(target){
   const s=P.steps[P.i];
   if (!P.sid || !s || s.logged || s.isRest || s.unit || s.ask || target<=P.i) return;
-  const actual = (s.lap || s.mach) ? P.t : Math.min(P.t, s.dur); if (actual<3) return;
+  /* a lead-in ("Get set", "Switch sides") isn't the exercise */
+  const lead = isLead(s.seq[0]) && !(s.lap || s.mach) ? s.seq[0].t : 0;
+  const actual = (s.lap || s.mach) ? P.t : Math.min(P.t, s.dur)-lead; if (actual<3) return;
   s.logged=true; s.actual=actual;
   if (s.mach || s.mod){
     P.lastCardio = cardioRow(P, s, actual);
     st.cardio.push(P.lastCardio);
     learnLap(s, actual);
   } else {
-    const full = actual >= s.dur*0.8;
-    st.sets.push(setRow(P, s, s.reps ? {amount: full ? s.reps : Math.round(s.reps*actual/s.dur), measure:"reps"} : {amount: Math.round(actual), measure:"seconds"}));
+    const work=s.dur-lead, full = actual >= work*0.8;
+    st.sets.push(setRow(P, s, s.reps ? {amount: full ? s.reps : Math.round(s.reps*actual/work), measure:"reps"} : {amount: Math.round(actual), measure:"seconds"}));
   }
   touch(P.sid); save();
 }
@@ -49,7 +51,7 @@ export function logLeaving(target){
 const GAP = 3;
 function needsGap(i){
   const s=P.steps[i], prev=P.steps[i-1];
-  if (!s || s.isRest || s.noGap || s.seq[0].label==="Get set") return false;
+  if (!s || s.isRest || s.noGap || isLead(s.seq[0])) return false;
   if (prev && prev.name===s.name && s.block==="flow") return false;
   return true;
 }
@@ -173,14 +175,15 @@ function frame(now){
       else CUE.move();
     }
     /* lights out, GO — the moment the lead-in ends and rep 1 starts */
-    if (P.run && prev===0 && j===1 && cs.block==="strength" && cs.seq[0].label==="Get set"){
+    if (P.run && prev===0 && j===1 && isLead(cs.seq[0])){
       CUE.go(); lights(-1); P.lastCue=null; setTimeout(()=>lights(null), 650);
     }
   }
   const q=cs.seq[P.sub], runMode=isRunStep(cs);
   if (!runMode) drawFigure(now, q.flip, cs.db, cs.plate, slow);
   /* --- race start: count down the last 3s of the lead-in, GO on the first rep --- */
-  const racing = P.gap>0 || (cs.block==="strength" && !cs.isRest && P.sub===0 && cs.seq[0].label==="Get set");
+  /* any lead-in counts down: a set's "Get set", and "Switch sides" before a move's second side */
+  const racing = P.gap>0 || (!cs.isRest && P.sub===0 && isLead(cs.seq[0]));
   const cdRem = P.gap>0 ? P.gap : racing ? cs.seq[0].t - P.t : 0;
   const rem = racing ? Math.max(1,Math.ceil(cdRem)) : cs.lap ? Math.floor(P.t) : over ? Math.floor(P.t-cs.dur) : Math.max(0,Math.ceil(cs.dur-P.t));
   if (racing && P.run){

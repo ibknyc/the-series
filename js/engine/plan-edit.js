@@ -1,6 +1,7 @@
 /* Changing a session while it runs: reorder, swap, drop. Each takes the step list and where
    you are in it (i), and returns the new list. Nothing here touches the timer or the screen. */
 import { tagUnit } from "./steps.js";
+import { pelotonClass } from "./cardio.js";
 
 /* is step i the last step of its set? */
 export const unitEnds = (steps, i) => { const s=steps[i]; return !!(s && s.unit && (!steps[i+1] || steps[i+1].unit!==s.unit)); };
@@ -82,14 +83,23 @@ export function replaceGroup(steps, i, nu){
 }
 /* "Again?": the walk down and the next climb go in right after the climb at i */
 export const insertAfter = (steps, i, nu) => [...steps.slice(0,i+1), ...nu, ...steps.slice(i+1)];
+/* the finisher, from i on: gone, or a Peloton class in its place (ride = {kind, mins}) */
+export const dropPart = (steps, i, part) => steps.filter((s,k)=>!(k>=i && s.part===part));
+export function partToRide(steps, i, part, ride, ftp){
+  const out=dropPart(steps, i, part), s=pelotonClass(ride, ftp); s.part=part; s.swappedFrom="Finisher";
+  out.splice(i, 0, s); return out;
+}
 /* end the loop at i: the rest of it goes, getting home stays */
 export const endLoop = (steps, i) => steps.filter((s,k)=>!(k>i && s.part==="loop"));
 /* One change made while the session runs, as a record that can be replayed onto the same session rebuilt
-   (after the phone killed the app). e = {op:"choose", at, v} | {op:"again", at} | {op:"endLoop", at} */
+   (after the phone killed the app). e = {op:"choose", at, v} | {op:"again", at} | {op:"endLoop", at}
+   | {op:"dropPart", at, part} | {op:"partToRide", at, part, ride, ftp} */
 export function applyEdit(steps, e){
   const s=steps[e.at];
   if (e.op==="choose" && s && s.pick){ const nu=s.pick(e.v); nu[0].asked=true; return replaceGroup(steps, e.at, nu); }
   if (e.op==="again" && s && s.again) return insertAfter(steps, e.at, s.again());
   if (e.op==="endLoop") return endLoop(steps, e.at);
+  if (e.op==="dropPart") return dropPart(steps, e.at, e.part);
+  if (e.op==="partToRide") return partToRide(steps, e.at, e.part, e.ride, e.ftp);
   return steps;
 }

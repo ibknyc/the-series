@@ -1,6 +1,6 @@
 /* One function per session type. Each takes the day (context + exercise kit + lifting blocks)
    and returns the list of steps, in order. This is where a session's shape is read. */
-import { T, step, hold, reps, repeat, SL, circuit, collector } from "./steps.js";
+import { T, step, hold, reps, repeat, SL, circuit, collector, tag } from "./steps.js";
 import { arrive, wrists, catcow, downdog, child, sunA, sunB, standing, core, closing, inversions } from "./yoga.js";
 import { ginga, cocorinha, esquiva, esquivaBaixa, negativa, role, auPrep, au, queda, legSwings, meiaLua, queixada, armada } from "./capoeira.js";
 import { wallBlock } from "./isometrics.js";
@@ -90,7 +90,7 @@ export function cardioSession(d){
     (gym || o.dbOn) && EX.row(8),
     BW.pushups(12)
   );
-  const finisher = () => (FIN.v.length ? circuit(R?1:2, 45, [FIN]) : []);
+  const finisher = () => (FIN.v.length ? tag(circuit(R?1:2, 45, [FIN]), {part:"finisher"}) : []);
 
   if (!m1){ /* nothing ticked: conditioning on the floor */
     add(arrive(30), wrists(), catcow(), ...sunA(2,null), ginga(60));

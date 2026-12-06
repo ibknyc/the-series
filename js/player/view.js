@@ -38,7 +38,7 @@ export function showStep(){
   if (s.plannedW===undefined){ const sib=P.steps.filter(x=>x.unit && x.unit===s.unit); (sib.length?sib:[s]).forEach(x=>{ if (x.plannedW===undefined) x.plannedW = w||""; }); }
   $("pTrackU").textContent = s.db==="AB" ? "lb each" : "lb";
   if (w){ const e=document.createElement("span"); e.className="chip w"; e.textContent = (s.track && st.aim[s.track] ? "Aim " : isEst(s) ? "Start ~" : "") + w + (s.db==="AB" ? " lb each" : " lb"); ch.appendChild(e); }
-  $("pSwap").hidden = !(s.unit || s.mach);
+  $("pSwap").hidden = !(s.unit || s.mach || s.part==="finisher");
   P.skipLab = s.split && s.splitAt==null ? s.split : s.lap ? s.doneLabel : s.endLabel ? s.endLabel : s.tapEnd ? "I'm done" : s.unit ? "Done" : s.mach ? "Next" : "Skip";
   $("pSkip").textContent = P.skipShown = P.skipLab; $("pSkip").classList.remove("early","armed");
   $("pPlus").hidden = !s.ivl || !s.work;

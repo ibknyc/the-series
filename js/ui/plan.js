@@ -1,4 +1,5 @@
-/* Today's sequence: the note above it when something's worth saying, the list, and the Start button. */
+/* Today's session: the note above it when something's worth saying, the session block by block (always in
+   view: the lifts and their weights before you start), every step under a fold, and the Start button. */
 import { $ } from "../util/dom.js";
 import { st, commit } from "../store.js";
 import { fmtSecs } from "../util/format.js";
@@ -9,7 +10,7 @@ import { whoopFor } from "../engine/whoop.js";
 import { sessionFor, abNext, legsOffDay, legsOff, setLegsOff } from "../progress/today.js";
 import { liftedRecently } from "../progress/recovery.js";
 import { currentOption } from "../progress/suggest.js";
-import { estW, homeInv } from "../progress/weights.js";
+import { estW, homeInv, curW } from "../progress/weights.js";
 import { holdBest } from "../progress/holds.js";
 import { stageOf } from "../progress/stages.js";
 import { unlockAudio } from "../player/audio.js";
@@ -33,6 +34,31 @@ function renderNote(){
   else pn.hidden=true;
   if (pn.hidden || st.rec==="red") pn.style.borderLeftColor="";
 }
+/* the session in blocks: name, minutes, and what's in it. Lifts get a line each with today's weight and the
+   rounds; everything else, its moves on one line. The finisher is named as such (it can be skipped or swapped). */
+const NOT_A_MOVE = /^(Breathe|Rest)$/;
+function renderBlocks(steps){
+  const groups=[];
+  steps.forEach(s=>{
+    const key = s.part==="finisher" ? "finisher" : s.block, g=groups.at(-1);
+    if (g && g.key===key) g.steps.push(s); else groups.push({key, steps:[s]});
+  });
+  const ul=$("planBlocks"); ul.innerHTML="";
+  groups.forEach(g=>{
+    const B=BLOCKS[g.steps[0].block]||{name:g.key, color:"var(--ink-2)"}, mins=Math.max(1, Math.round(total(g.steps)/60));
+    const moves=[]; g.steps.forEach(s=>{ if (!s.isRest && !NOT_A_MOVE.test(s.name) && !moves.some(m=>m.name===s.name)) moves.push(s); });
+    if (!moves.length) return;
+    const li=document.createElement("li");
+    const lift = g.key==="strength";
+    const rounds = lift ? Math.max(...moves.map(s=>s.sets||1)) : 0;
+    const what = lift
+      ? `<ul class="lifts">${moves.map(s=>{ const w=s.track ? curW(s) : 0; return `<li>${s.name.replace(/^Finisher: /,"")}${w?` <b>${w} lb</b>`:""}</li>`; }).join("")}</ul>`
+      : `<small>${moves.slice(0,6).map(s=>s.name.replace(/^Finisher: /,"")).join(" · ")}${moves.length>6?` · and ${moves.length-6} more`:""}</small>`;
+    const name = g.key==="finisher" ? "Finisher" : B.name;
+    li.innerHTML=`<i style="background:${B.color}"></i><div><b>${name}</b>${rounds>1?` · ${rounds} rounds`:""}${what}</div><span class="d">${mins} min</span>`;
+    ul.appendChild(li);
+  });
+}
 function renderList(steps){
   const ol=$("planList"); ol.innerHTML="";
   let lastB=null;
@@ -50,8 +76,8 @@ function renderList(steps){
 export function renderPlan(){
   renderNote();
   const steps=sessionFor(st.rec);
-  renderList(steps);
-  $("planSum").textContent=`Today's sequence: ${steps.filter(s=>!s.isRest).length} steps`;
+  renderBlocks(steps); renderList(steps);
+  $("planSum").textContent=`Every step (${steps.filter(s=>!s.isRest).length})`;
   const opt=currentOption();
   $("startBtn").textContent=`Start ${opt ? opt.name : TYPE_NAME[st.type]} · ${Math.round(total(steps)/60)} min`;
   $("whoopHint").innerHTML = `Start WHOOP as <b>${whoopFor(st.type, st.loc, steps)}</b> when you tap Start. One activity for the whole session.`;

@@ -199,3 +199,13 @@ details.plan[open] summary{margin-bottom:8px}
 .checkin .ciday input{font-size:15px}
 .opttile .held{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--bg);border-radius:999px;padding:2px 8px}
 .opttile.off{opacity:.55;border-style:dashed}
+/* Today's session, block by block */
+.pblocks{margin:18px 0 6px}
+.pblocks h2{font-family:var(--display);font-size:19px;margin:0 0 8px}
+.pblocks>ul{list-style:none;margin:0;padding:0}
+.pblocks>ul>li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
+.pblocks>ul>li>i{width:10px;height:10px;border-radius:3px;align-self:center}
+.pblocks small{display:block;color:var(--ink-2);font-size:14px;line-height:1.35;margin-top:2px}
+.pblocks .lifts{list-style:none;margin:4px 0 0;padding:0;font-size:15px;line-height:1.5}
+.pblocks .lifts b{font-variant-numeric:tabular-nums}
+.pblocks .d{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}

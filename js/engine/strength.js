@@ -1,6 +1,6 @@
 /* The lifting blocks: the home circuit, the gym circuit, and what goes around them.
    Which exercise fills which slot, and in what order, is decided here. */
-import { T, step, reps, repeat, SL, circuit } from "./steps.js";
+import { T, step, reps, repeat, SL, circuit, tag } from "./steps.js";
 import { cardioSeq, machineEasy } from "./cardio.js";
 import { deadHang } from "./isometrics.js";
 import { fmtSecs } from "../util/format.js";
@@ -34,7 +34,7 @@ export function strengthBlocks(c, kit){
       out.push(a, step("Breathe","cardio","Walk it off. Fifteen seconds.",[T("mountain",15,"Breathe")],{chips:["15s"]}), b,
         step("Breathe","cardio","Walk it off.",[T("mountain",r<rounds-1?30:15,"Breathe")],{chips:[fmtSecs(r<rounds-1?30:15)]}));
     }
-    return out;
+    return tag(out, {part:"finisher"});
   }
   function homeStrength(sets, rest, extended){
     let list;

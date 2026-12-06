@@ -1,11 +1,11 @@
 /* Swap: the station's taken, or you're not feeling it. Another variant, another machine,
-   another order, or skip it. */
+   another order, or skip it. On the finisher: skip the lot, or a Peloton class instead. */
 import { st } from "../store.js";
 import { CARDIO, MNAME, SWAP_POOL } from "../data/cardio.js";
 import { remainingUnitsInSet, dropSlot, unitFirst, swapVariant, swapMachine } from "../engine/plan-edit.js";
 import { P } from "./state.js";
 import { showStep } from "./view.js";
-import { retotal, finish } from "./session.js";
+import { retotal, finish, edit } from "./session.js";
 import { sheetShow, sheetParts, sheetHead, clearNext, nextBtn, continueTo } from "./sheet.js";
 
 /* carry on from a rewritten step list */
@@ -19,9 +19,22 @@ function skipExercise(cur){
   const r=dropSlot(P.steps, cur); P.steps=r.steps;
   retotal(); if (r.start>=P.steps.length){ sheetShow(false); finish(); return; } continueTo(r.start);
 }
+/* the finisher's bursts, all of them from here: gone, or a 20-minute Peloton class in their place.
+   Made with edit(), so it survives the phone killing the app. */
+function afterEdit(){ if (P.i>=P.steps.length){ sheetShow(false); finish(); return; } continueTo(P.i); }
+function finisherSheet(){
+  const ride = P.loc==="gym" ? st.eq.gympel : st.eq.peloton;
+  sheetHead("The finisher: short bursts to end on", "Skip it, or ride instead", "Your call");
+  nextBtn("Skip the finisher", "Straight on to what's next, nothing logged", false, ()=>{ edit({op:"dropPart", at:P.i, part:"finisher"}); afterEdit(); });
+  if (ride) nextBtn("Peloton instead · 20 min", "A 20-minute HIIT or Tabata class, timed by the app", false,
+    ()=>{ edit({op:"partToRide", at:P.i, part:"finisher", ride:{kind:"ivl", mins:20}, ftp:st.ftp||null}); afterEdit(); });
+  nextBtn("Never mind", "", true, ()=>sheetShow(false));
+  sheetShow(true);
+}
 export function openSwap(){
   const cur=P.steps[P.i];
   sheetParts(); clearNext();
+  if (cur.part==="finisher" && !cur.mach){ finisherSheet(); return; }
   if (cur.mach){
     const pool=SWAP_POOL[P.loc==="gym" ? "gym" : "home"].filter(k=>k!==cur.mach);
     const ticked=pool.filter(k=>st.eq[k]), list=ticked.length?ticked:pool;

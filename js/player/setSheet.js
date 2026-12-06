@@ -3,7 +3,7 @@ import { $ } from "../util/dom.js";
 import { st, save } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS } from "../data/catalog.js";
-import { restStep } from "../engine/steps.js";
+import { restStep, isLead } from "../engine/steps.js";
 import { remainingUnitsInSet, moveUnitNext, withoutLifting, dropLater, roundsLeft, unitEnds } from "../engine/plan-edit.js";
 import { curW, defW, logW } from "../progress/weights.js";
 import { adviceFor, feelFor } from "../progress/advice.js";
@@ -90,7 +90,7 @@ function openSetSheet(){
   st.sets = st.sets.filter(r=>!(r.session_id===P.sid && r._u===cur.unit));
   const isReps = !!cur.reps;
   /* a hold you end by tapping: the time from GO, not from "Get set" */
-  const lead = cur.seq[0].label==="Get set" ? cur.seq[0].t : 0;
+  const lead = isLead(cur.seq[0]) ? cur.seq[0].t : 0;
   const held = !isReps && cur.tapEnd ? Math.round(Math.max(0, Math.min(P.t, cur.dur) - lead)) : null;
   const rows = unitSteps.map(x=>{ const r=setRow(P, x, {amount: isReps ? x.reps : (held ?? x.secs), measure: isReps?"reps":"seconds",
     load: cur.track ? (st.lifts[cur.track]||"") : (defW(x)||"")}); r._u=cur.unit; return r; });
