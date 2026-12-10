@@ -57,7 +57,7 @@ section{margin-bottom:34px}
 .week .pip.on{border:0}
 .lognote{margin:12px 0 0;color:var(--ink-2);font-size:15px}
 .manual{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}
-.manual select{border:0;background:var(--card);border-radius:10px;padding:9px 10px;font-family:var(--body);font-size:15px;color:var(--ink)}
+.manual select{border:0;background:var(--card);border-radius:10px;padding:9px 10px;font-family:var(--body);font-size:16px;color:var(--ink)}
 .manual input{width:76px;border:0;background:var(--card);border-radius:10px;padding:9px 10px;font-family:var(--display);font-weight:700;font-size:17px;color:var(--ink);text-align:center}
 .manual button{background:none;border:2px solid var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;color:var(--ink)}
 .startbar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:14px 20px 10px;background:linear-gradient(to top,var(--bg) 70%,transparent)}
@@ -93,7 +93,7 @@ section{margin-bottom:34px}
 .invchips button{background:var(--card);color:var(--ink-2);border:2px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--display);font-weight:700;font-size:17px}
 .invchips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .gtest{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0 34px;font-size:14px}
-.gtest input{flex:1;min-width:140px;border:0;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:15px;color:var(--ink)}
+.gtest input{flex:1;min-width:140px;border:0;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:16px;color:var(--ink)}
 .gtest button,.glink{background:none;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;color:var(--ink)}
 .glink{border:0;padding:4px 0 0 34px;text-decoration:underline;color:var(--ink-2);font-weight:400}
 .glast{display:block;font-size:13px;color:var(--ink-2)}
@@ -196,7 +196,7 @@ details.plan[open] summary{margin-bottom:8px}
 #tabProgress{gap:12px}
 #tabProgress .gates,#tabProgress .log{margin-top:16px}
 .checkin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.checkin .ciday input{font-size:15px}
+.checkin .ciday input{font-size:16px}
 .opttile .held{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--bg);border-radius:999px;padding:2px 8px}
 .opttile.off{opacity:.55;border-style:dashed}
 /* Today's session, block by block */

@@ -22,9 +22,10 @@ export function exerciseKit(c){
       ? hold("Suitcase hold","mountain",s,"strength","One dumbbell at your side. Stand tall, don't lean toward it.",{...dbo("B",H,"Suitcase hold"),flip:f,chips:[sl,side]})
       : hold("Side plank","sideplank",s,"strength","Stack the hips and hold them high.",{flip:f,chips:[sl,side]})),
     split: n => sl => sided((f,s)=> reps("Split squat","splittop","splitsquat",useDb?n:n+4,3,"strength","Long stance. Drop the back knee straight down, front heel stays planted.",{...(useDb?dbo("AB",H,"Split squat"):{}),flip:f,chips:[sl,s]})),
-    oh: n => sl => sided((f,s)=> useDb
-      ? reps("Single-arm press","ohdown","ohpress",n,3,"strength","Squeeze glutes and ribs down so the press comes from the shoulder, not the lower back.",{...dbo("B",L,"Single-arm press"),flip:f,chips:[sl,s]})
-      : reps("Pike push-up","downdog","dolphin",n,3,"strength","Hips high, lower the head toward the floor between your hands.",{flip:f,chips:[sl,s]})),
+    /* without a bell it's a pike push-up: both hands, one set, not a side each (it logged a right and a left, Nov 30) */
+    oh: n => sl => useDb
+      ? sided((f,s)=>reps("Single-arm press","ohdown","ohpress",n,3,"strength","Squeeze glutes and ribs down so the press comes from the shoulder, not the lower back.",{...dbo("B",L,"Single-arm press"),flip:f,chips:[sl,s]}))
+      : reps("Pike push-up","downdog","dolphin",n,3,"strength","Hips high, lower the head toward the floor between your hands.",{chips:[sl]}),
     /* rotation without a cable: one bell, or none */
     chop: n => sl => sided((f,s)=> useDb
       ? reps("Dumbbell woodchop","chopHigh","chopLow",n,2.6,"strength","One bell in both hands. From over one shoulder, chop down across to the opposite hip, turning through the hips and chest. Control it back up.",{...dbo("B",L,"Dumbbell woodchop"),flip:f,chips:[sl,s]})
@@ -62,7 +63,7 @@ export function exerciseKit(c){
   const BW = {
     squat: n => sl => reps("Slow air squat","mountain","squat",n+2,4,"strength","Three seconds down, one up. Heels stay heavy.",{chips:[sl]}),
     pushups: n => sl => reps("Push-ups","plank","chaturanga",n,3,"strength","Body in one line. Knees down once form breaks.",{chips:[sl]}),
-    pike: n => sl => sided((f,s)=>reps("Pike push-up","downdog","dolphin",n,3,"strength","Hips high, lower the head toward the floor between your hands.",{flip:f,chips:[sl,s]})),
+    pike: n => sl => reps("Pike push-up","downdog","dolphin",n,3,"strength","Hips high, lower the head toward the floor between your hands.",{chips:[sl]}),
     taps: n => sl => sided((f,s)=>reps("Shoulder taps","plank","renegade",n,2,"strength","Feet wide, tap the opposite shoulder, hips don't sway.",{flip:f,chips:[sl,s]})),
     sideplank: t => sl => sided((f,side)=>hold("Side plank","sideplank",t,"strength","Stack the hips and hold them high.",{flip:f,chips:[sl,side]}))
   };

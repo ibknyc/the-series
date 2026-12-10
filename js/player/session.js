@@ -4,7 +4,7 @@ import { $ } from "../util/dom.js";
 import { emit } from "../util/bus.js";
 import { show, showing } from "../util/screens.js";
 import { today, hhmm } from "../util/time.js";
-import { st, save, live } from "../store.js";
+import { st, save, live, settleLive } from "../store.js";
 import { total, progressOf, isLead } from "../engine/steps.js";
 import { whoopFor } from "../engine/whoop.js";
 import { applyEdit } from "../engine/plan-edit.js";
@@ -27,12 +27,18 @@ export function edit(e){ P.steps=applyEdit(P.steps, e); P.edits.push(e); retotal
 
 /* ---------- logging ---------- */
 /* steps that aren't lifted sets get logged when you move past them */
+const cardio = s => !!(s.mach || s.mod || s.lap);
+/* a lead-in ("Get set", "Switch sides") isn't the exercise */
+const leadOf = s => isLead(s.seq[0]) && !(s.lap || s.mach) ? s.seq[0].t : 0;
+/* how much of the step was done: a leg or a ride counts on, anything else stops at its planned length */
+const actualOf = s => (s.lap || s.mach) ? P.t : Math.min(P.t, s.dur)-leadOf(s);
 export function logLeaving(target){
   const s=P.steps[P.i];
   if (!P.sid || !s || s.logged || s.isRest || s.unit || s.ask || target<=P.i) return;
-  /* a lead-in ("Get set", "Switch sides") isn't the exercise */
-  const lead = isLead(s.seq[0]) && !(s.lap || s.mach) ? s.seq[0].t : 0;
-  const actual = (s.lap || s.mach) ? P.t : Math.min(P.t, s.dur)-lead; if (actual<3) return;
+  /* a hold or a move the clock ran past while the phone was away wasn't seen through: nothing to log.
+     It saved the plan as done (the Dec 6 finisher). Legs and rides keep counting with the phone in a pocket. */
+  if (P.catching && !cardio(s)) return;
+  const lead=leadOf(s), actual=actualOf(s); if (actual<3) return;
   s.logged=true; s.actual=actual;
   if (s.mach || s.mod){
     P.lastCardio = cardioRow(P, s, actual);
@@ -67,12 +73,20 @@ export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; 
     if (typeof d.away==="function" && d.away(P.i)===true) return go(P.i);   /* the step list changed: start again here */
   }
   P.gap = needsGap(P.i) ? GAP : 0;
-  if (!P.steps[P.i].startedAt) P.steps[P.i].startedAt = Date.now();
+  fresh(P.steps[P.i]);
   /* when a loop (the park stairs) started: "Again?" goes by how long it has run */
   if (P.steps[P.i].part==="loop" && !P.loopAt) P.loopAt = P.steps[P.i].startedAt;
   if (P.catching) return;
   $("pAway").hidden=true;
   if (!P.gap && !(P.steps[P.i].block==="strength"&&!P.steps[P.i].isRest)) CUE.step(); announce(); }
+/* A step not yet logged starts over each time you enter it (Back, then on again): its start time, the split
+   and the tips go with the new start. Keeping the first visit's start time stamped round 3's recovery
+   7 seconds into round 3 (Dec 4). A step already logged keeps what it logged. */
+function fresh(s){
+  if (s.logged && s.startedAt) return;
+  s.startedAt=Date.now(); s.splitAt=null; s.chimed=false; s.targetSaid=false;
+  if (s.tips) s.tips.forEach(t=>{ t.done=false; });
+}
 /* the step's time is up, or you tapped Done / Next. A decision due as it ends (player/decisions.js) comes first. */
 export function advance(){
   const d=due("end", P.steps, P.i);
@@ -98,7 +112,7 @@ export function upToDate(){
 export function tap(){
   if (!upToDate()) return;
   const s=P.steps[P.i];
-  if (s.split && s.splitAt==null && !P.gap && P.run){ s.splitAt=Math.round(P.t*10)/10; CUE.step(); showStep(); P.lastSec=-1; return; }
+  if (s.split && s.splitAt==null && !P.gap && P.run && (s.lap || P.t<s.dur)){ s.splitAt=Math.round(P.t*10)/10; CUE.step(); showStep(); P.lastSec=-1; return; }
   if (earlyTap(s) && !armed()){ P.armed={i:P.i, until:Date.now()+3000}; return; }
   P.armed=null; advance();
 }
@@ -109,7 +123,7 @@ export function back(){ if (!upToDate()) return; if (P.t>3) go(P.i); else go(P.i
    Move the session forward by exactly that much, as if it had kept running.
    Tapped legs just keep counting. A finished set stops at its sheet, since that needs you. */
 function catchUp(sec){
-  const from=P.steps[P.i].name, away=sec; let moved=0;
+  const from=P.steps[P.i].name, away=sec; let moved=0, unseen=0;
   P.catching=true;
   while (sec>0.01){
     const cs=P.steps[P.i];
@@ -125,11 +139,12 @@ function catchUp(sec){
     if (d && d.away==="ask"){ P.catching=false; d.ask(P.i); break; }
     if (d && typeof d.away==="function") d.away(P.i);
     if (P.i+1>=P.steps.length){ P.catching=false; finish(); return; }
+    if (!cardio(cs) && !cs.isRest && !cs.unit) unseen++;
     go(P.i+1); moved++;
   }
   P.catching=false; P.sub=-1; P.lastSec=-1;
   const m=Math.floor(away/60), sx=Math.round(away%60), to=P.steps[P.i].name;
-  $("pAway").textContent = `Away ${m}:${String(sx).padStart(2,"0")}. ` + (moved ? `Moved on from ${from} to ${to}.` : `Clock kept running.`);
+  $("pAway").textContent = `Away ${m}:${String(sx).padStart(2,"0")}. ` + (moved ? `Moved on from ${from} to ${to}.` + (unseen ? ` What it moved past isn't logged.` : "") : `Clock kept running.`);
   $("pAway").hidden=false;
   persist();
 }
@@ -141,7 +156,10 @@ function persist(){
   live.write({sid:P.sid, i:P.i, t:P.t, gap:P.gap||0, name:cs.name, run:P.run && !P.sheet,
     at:now, type:P.type, loc:P.loc, rec:P.rec||st.rec, startedAt:P.startedAt, edits:P.edits, loopAt:P.loopAt||0,
     /* where the step in progress would end: how long the session ran, if it's never reopened */
-    ends: now + Math.max(0, cs.dur-P.t)*1000});
+    ends: now + Math.max(0, cs.dur-P.t)*1000,
+    /* a leg or a ride in progress logs nothing until you leave it. If this session is never picked back up,
+       its row is still kept (store.js settleLive): a 43-minute ride is one step (Dec 9). */
+    row: cardio(cs) && !cs.logged && actualOf(cs)>=3 ? cardioRow(P, cs, actualOf(cs)) : null});
 }
 
 /* ---------- the clock ---------- */
@@ -158,7 +176,9 @@ function frame(now){
       else if (c0.lap && c0.atTarget && !c0.targetSaid && P.t>=c0.target){ c0.targetSaid=true; CUE.finish(); say(c0.atTarget); }
       /* a tip that pops up at its time in the step (the stair 4×4); one that's long past stays quiet */
       if (c0.tips) c0.tips.forEach(tp=>{ if (!tp.done && P.t>=tp.at){ tp.done=true; if (P.t-tp.at<3){ CUE.step(); say(tp.text); P.tip={text:tp.text, until:P.t+6}; } } });
-      else if (!c0.lap && P.t>=c0.dur){ advance(); if (!showing("player")) return; } }
+      /* time's up: on to the next step. (From v48 to v63 this hung off the tips line above, so a stair 4×4
+         round, the one step with tips, sat at 0 until tapped instead of moving on at 4:00.) */
+      if (!c0.lap && !c0.mach && P.t>=c0.dur){ advance(); if (!showing("player")) return; } }
   }
   const cs=P.steps[P.i], over=cs.mach && P.t>=cs.dur, j=subAt(cs, (cs.lap||over) ? P.t % cs.dur : P.t);
   const slow = cs.block==="flow" || cs.block==="standing" || cs.block==="close" || cs.block==="arrive";
@@ -219,6 +239,8 @@ export async function wake(on){ try{ if (on && "wakeLock" in navigator) P.lock=a
 function run(){ cancelFrame(); nextFrame(false); }
 
 export function start(){
+  /* a session still open from before (the phone killed the app) is kept as it stood, not left hanging */
+  settleLive();
   P.steps=sessionFor(st.rec); P.whoop=whoopFor(st.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.type=st.type; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; P.edits=[]; P.tip=null; P.loopAt=0; $("pAway").hidden=true;
   P.sid = newEntry({d:today(), start:hhmm(new Date()), end:"", m:0, done:"partial", live:true}).id;
   show("player");

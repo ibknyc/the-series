@@ -1,7 +1,7 @@
 /* Today's session: the note above it when something's worth saying, the session block by block (always in
    view: the lifts and their weights before you start), every step under a fold, and the Start button. */
 import { $ } from "../util/dom.js";
-import { st, commit } from "../store.js";
+import { st, commit, live } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS, TYPE_NAME } from "../data/catalog.js";
 import { GUIDE } from "../data/guide.js";
@@ -14,7 +14,7 @@ import { estW, homeInv, curW } from "../progress/weights.js";
 import { holdBest } from "../progress/holds.js";
 import { stageOf } from "../progress/stages.js";
 import { unlockAudio } from "../player/audio.js";
-import { start } from "../player/session.js";
+import { start, resume } from "../player/session.js";
 
 function renderNote(){
   const pn=$("planNote"), lifting = (st.type==="strength" || (st.type==="full" && st.phase>=2)) && st.rec!=="red";
@@ -78,10 +78,13 @@ export function renderPlan(){
   const steps=sessionFor(st.rec);
   renderBlocks(steps); renderList(steps);
   $("planSum").textContent=`Every step (${steps.filter(s=>!s.isRest).length})`;
-  const opt=currentOption();
-  $("startBtn").textContent=`Start ${opt ? opt.name : TYPE_NAME[st.type]} · ${Math.round(total(steps)/60)} min`;
+  const opt=currentOption(), r=live.read();
+  /* a session the phone closed is still open: the big button picks it up. Starting fresh from here lost the
+     Dec 9 ride; to start over, log the open one first ("Log it as partial" above). */
+  $("startBtn").textContent = r ? `Resume ${r.name} · ${Math.round((Date.now()-r.startedAt)/60000)} min in`
+    : `Start ${opt ? opt.name : TYPE_NAME[st.type]} · ${Math.round(total(steps)/60)} min`;
   $("whoopHint").innerHTML = `Start WHOOP as <b>${whoopFor(st.type, st.loc, steps)}</b> when you tap Start. One activity for the whole session.`;
 }
 export function initPlan(){
-  $("startBtn").onclick=()=>{ unlockAudio(); start(); };
+  $("startBtn").onclick=()=>{ unlockAudio(); const r=live.read(); if (r) resume(r); else start(); };
 }

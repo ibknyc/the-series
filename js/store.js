@@ -45,6 +45,24 @@ function loggedEnd(l){
   if (l.end){ const e=secsOf(l.end); ends.push(e<s0 ? e+86400 : e); }
   return ends.length ? Math.max(...ends) : null;
 }
+/* A session the phone killed and nobody picked back up: keep it, as partial, ending where the step in
+   progress would have, with that step's leg or ride (the live record carries its row). r = the live record. */
+function settle(l, r){
+  l.live=false; l.done="partial"; l.partial=true;
+  if (r && r.sid===l.id){
+    if (r.ends){ const endAt=Math.max(r.at, r.ends); l.end=hhmm(new Date(endAt)); l.m=Math.max(1, Math.round((endAt-r.startedAt)/60000)); }
+    if (r.row && !st.cardio.some(x=>x.session_id===l.id && x.segment===r.row.segment && x.start_time===r.row.start_time)) st.cardio.push(r.row);
+  }
+  else if (!l.end && l.lastAt) l.end=l.lastAt;
+}
+/* before a new session starts: one still open from before is kept as it stood (Start tapped when Resume
+   was there to tap lost the Dec 9 ride) */
+export function settleLive(){
+  let r=null; try{ r=JSON.parse(localStorage.getItem(LIVE)||"null"); }catch(e){}
+  const l = r && st.log.find(x=>x.id===r.sid && x.live);
+  if (l){ settle(l, r); save(); }
+  live.clear();
+}
 /* bring older saved data up to the current shape. Never drops history. */
 function migrate(){
   let dirty=false;
@@ -58,9 +76,7 @@ function migrate(){
     if (l.live){
       let r=null; try{ r=JSON.parse(localStorage.getItem(LIVE)||"null"); }catch(e){}
       if (r && r.sid===l.id && Date.now()-r.at < LIVE_MAX_AGE) return;
-      l.live=false; l.done="partial"; l.partial=true;
-      if (r && r.sid===l.id && r.ends){ const endAt=Math.max(r.at, r.ends); l.end=hhmm(new Date(endAt)); l.m=Math.max(1, Math.round((endAt-r.startedAt)/60000)); }
-      else if (!l.end && l.lastAt) l.end=l.lastAt;
+      settle(l, r);
       /* kept as partial for good: the stale record goes, and the change is saved rather than redone each open */
       if (r && r.sid===l.id) live.clear();
       dirty=true; }
@@ -75,7 +91,23 @@ function migrate(){
   /* v44 kept an easy gym day as a bare date; it's now one of several choices for the day */
   if (st.gymEasy){ st.gymCardio={d:st.gymEasy, mode:"easy"}; delete st.gymEasy; }
   Object.keys(KEPT).forEach(k=>{ if (!KEPT[k].includes(st[k])) st[k]=FALLBACK[k]; });
+  if (fixDec9()) dirty=true;
   if (dirty) save();
+}
+/* v64, once: the Dec 9 4×4 free ride. The session that rode it was left open (the phone closed the app) and
+   Start, tapped at 6:39, opened a new one, which kept only the stretches. Put the ride, from the Peloton's
+   screen, into the session that was kept, and drop the empty shell of the first one if it's there. */
+function fixDec9(){
+  const ID="s_20261209_1839", e=st.log.find(l=>l.id===ID);
+  if (!e || st.cardio.some(r=>r.session_id===ID && r.segment==="4×4 free ride")) return false;
+  const rows = id => st.sets.some(r=>r.session_id===id) || st.cardio.some(r=>r.session_id===id);
+  st.log = st.log.filter(l=>!(l.id!==ID && l.d==="2026-12-09" && l.done==="partial" && l.start>="17:55" && l.start<="18:05" && !rows(l.id) && !l.whoop));
+  Object.assign(e, {start:"18:00", end:"18:47", m:47, done:"full", partial:false, live:false, r:"green", rpe: e.rpe==="" || e.rpe==null ? 8 : e.rpe,
+    notes: [e.notes, "Ride put in by hand Dec 10 from the Peloton: avg 202 W (best 461), 78 rpm, resistance 52% (best 84%), 20.6 mph, HR 138 avg, 175 best. Hard rounds began 6:10:39, 6:17:39, 6:24:39 and 6:31:39 PM. The 5-minute cool-down ride was skipped."].filter(Boolean).join(" ")});
+  st.cardio.push({session_id:ID, start_time:"18:00:39", modality:"peloton", segment:"4×4 free ride", seconds:2331, duration_min:38.9, intervals:"4x240s/180s",
+    target_zone:"Z4", target_seconds:2580, metric:202, metric_unit:"avg W", level:52, effort:8, swapped_from:"", part:"", round:"", split_s:""});
+  st.log.sort((a,b)=>{ const x=a.d+(a.start||""), y=b.d+(b.start||""); return x<y?-1:x>y?1:0; });
+  return true;
 }
 
 /* the session in progress, kept separately so it survives iOS killing the app */
