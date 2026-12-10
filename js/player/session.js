@@ -175,7 +175,7 @@ function frame(now){
       /* a tapped leg with something to say when its target comes round (stair 4×4: recovery's over) */
       else if (c0.lap && c0.atTarget && !c0.targetSaid && P.t>=c0.target){ c0.targetSaid=true; CUE.finish(); say(c0.atTarget); }
       /* a tip that pops up at its time in the step (the stair 4×4); one that's long past stays quiet */
-      if (c0.tips) c0.tips.forEach(tp=>{ if (!tp.done && P.t>=tp.at){ tp.done=true; if (P.t-tp.at<3){ CUE.step(); say(tp.text); P.tip={text:tp.text, until:P.t+6}; } } });
+      if (c0.tips) c0.tips.forEach(tp=>{ if (!tp.done && P.t>=tp.at){ tp.done=true; if (P.t-tp.at<3){ CUE.step(); say(tp.text); P.tip={text:tp.text, until:P.t+(tp.for||6)}; } } });
       /* time's up: on to the next step. (From v48 to v63 this hung off the tips line above, so a stair 4×4
          round, the one step with tips, sat at 0 until tapped instead of moving on at 4:00.) */
       if (!c0.lap && !c0.mach && P.t>=c0.dur){ advance(); if (!showing("player")) return; } }

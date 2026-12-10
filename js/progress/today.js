@@ -9,6 +9,7 @@ import { homeInv } from "./weights.js";
 import { todaysClass } from "./peloton.js";
 import { gymMode, riding } from "./cardioChoice.js";
 import { missingPatterns, balanceOn } from "./balance.js";
+import { x4Coach, x4Today } from "./coach.js";
 
 export const loggedToday = () => realLog().filter(l=>l.d===today());
 export const isSecond = () => (st.secOv && st.secOv.d===today()) ? st.secOv.v : loggedToday().length>0;
@@ -23,7 +24,8 @@ export const legsOff = () => legsOffDay() && st.legsOff===today();
 export function setLegsOff(on){ if (on) st.legsOff=today(); else delete st.legsOff; }
 
 export function optionsFor(rec){
-  const inv=homeInv();
+  const inv=homeInv(), cMode = riding() ? "peloton" : (st.type==="cardio" && st.loc==="home" ? st.cMode : null), pel=todaysClass();
+  const coach = x4Coach(x4Today(cMode, pel));
   return {
     phase:st.phase, rec, type:st.type, loc:st.loc, eq:st.eq, dbOn:st.dbOn, second:isSecond(),
     W:{heavy:inv.at(-1), light:inv.length>1?inv.at(-2):inv[0], gymHeavy:st.gymHeavy||0, gymLight:st.gymLight||0},
@@ -40,8 +42,9 @@ export function optionsFor(rec){
     /* an easy day at the gym: steady on the machine you last picked for it */
     easy: gymMode()==="easy" ? (st.easyM||"elliptical") : null,
     /* cardio */
-    cMode: riding() ? "peloton" : (st.type==="cardio" && st.loc==="home" ? st.cMode : null),
-    pel: todaysClass(), ftp: st.ftp,
+    cMode, pel, ftp: st.ftp,
+    /* a 4×4: how the last one went, said as it starts (progress/coach.js) */
+    x4Tip: coach ? coach.tip : null,
     /* the park stairs. Ride or jog is asked when the leg comes up; these are last time's picks. */
     bikeTo:!!st.bikeTo, bikeHome:!!st.bikeHome, lapT:st.lapLast||{}, stations:st.stations!==false, longDay:!!st.longDay,
     stairN: realLog().filter(l=>l.p===st.phase && (st.cardio||[]).some(c=>c.session_id===l.id && c.modality==="stairs")).length

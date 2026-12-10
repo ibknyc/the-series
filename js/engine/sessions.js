@@ -13,7 +13,7 @@ import { fmtSecs } from "../util/format.js";
 /* the cardio block on a gym lifting day: intervals on the machine whose turn it is, steady on the one
    you picked, or a Peloton class */
 const gymWork = (d, easySecs, extra=0) =>
-  d.ride ? pelotonClass(d.ride, d.o.ftp)
+  d.ride ? pelotonClass(d.ride, d.o.ftp, d.o.x4Tip)
   : d.easyM ? steady(d.easyM, easySecs, "Easy cardio", `${MNAME(d.easyM)}, steady. Easy enough to talk in full sentences the whole way.`)
   : d.ivM ? ivFor(d.ivM, d.phase, d.G, extra) : null;
 
@@ -75,7 +75,7 @@ export function strengthSession(d){
 export function cardioSession(d){
   const {o, phase, R, G, gym, eq, avail, spin, pick, ivPool, ivM, EX, BW} = d, {out, add} = collector();
   /* Peloton: you ride a class; the app picks the kind, times it, and logs it */
-  if (d.ride){ add(pelotonClass(d.ride, o.ftp)); add(cooldown(out, d)); return out; }
+  if (d.ride){ add(pelotonClass(d.ride, o.ftp, o.x4Tip)); add(cooldown(out, d)); return out; }
   let m1=pick(0), m2=pick(1), m3=pick(2);
   /* you picked today's cardio: it leads */
   if (!gym && o.cMode && o.cMode!=="peloton" && avail.includes(o.cMode)){ m1=o.cMode; const rest=spin.filter(k=>k!==m1); m2=rest[0]||m1; m3=rest[1]||m2; }
@@ -109,7 +109,7 @@ export function cardioSession(d){
       add(machineEasy("run", 360, "Easy jog", "Out to the park. Conversational the whole way."));
       add(steady("run", 8*60, "Easy miles", "Red day. Flat ground only, skip the stairs, keep it easy."));
       add(machineEasy("run", 300, "Jog home", "Easy. Let the heart rate fall before you stop."));
-    } else if (x4) add(stair4x4({G, bikeTo:o.bikeTo, bikeHome:o.bikeHome, lapT:o.lapT}));
+    } else if (x4) add(stair4x4({G, bikeTo:o.bikeTo, bikeHome:o.bikeHome, lapT:o.lapT, x4Tip:o.x4Tip}));
     else add(stairPark({phase, G, bikeTo:o.bikeTo, bikeHome:o.bikeHome, lapT:o.lapT, stairN:o.stairN, stations:o.stations, longDay:o.longDay}));
     add(finisher()); add(cooldown(out, d));
     return out;

@@ -78,6 +78,19 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <div class="recrow"><span class="recpct" id="recPct" role="img"></span><div class="seg" id="rec" style="--n:3" role="group" aria-label="Recovery today"></div></div>
     <p class="recnote" id="recNote" hidden></p>
     <div class="sug" id="sugRow"></div>
+    <!-- the kind of today's pick (which Peloton class, hard or easy at the gym), where the pick is made -->
+    <div class="secondbox" id="cardBox" hidden>
+      <p class="wlab" id="cardLab">Today's cardio</p>
+      <div class="chiprow" id="cModeRow"></div>
+      <div class="chiprow" id="cEasyRow" hidden style="margin-top:8px"></div>
+      <p class="wnote" id="cNote" hidden></p>
+      <div id="pelBox" hidden style="margin-top:14px">
+        <p class="wlab">Peloton class</p>
+        <p class="wnote" id="pelSug"></p>
+        <div class="chiprow" id="pelKind" style="margin-top:10px"></div>
+        <div class="chiprow" id="pelMins" style="margin-top:8px"></div>
+      </div>
+    </div>
     <button type="button" class="linkbtn allopt" id="optOpen">All options</button>
     <p class="plannote" id="planNote" hidden></p>
     <p class="plannote" id="balNote" hidden style="border-left-color:var(--yellow)"></p>
@@ -101,22 +114,6 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <div class="seg" id="optLoc" style="--n:2" role="group" aria-label="Where you're training today"></div>
     <p class="wx" id="wxLine" hidden></p>
     <div class="optgrid" id="optGrid"></div>
-    <div class="secondbox" id="cardBox" hidden>
-      <p class="wlab">Today's cardio</p>
-      <div class="chiprow" id="cModeRow"></div>
-      <div class="chiprow" id="cEasyRow" hidden style="margin-top:8px"></div>
-      <p class="wnote" id="cNote" hidden></p>
-      <div id="pelBox" hidden style="margin-top:14px">
-        <p class="wlab">Peloton class</p>
-        <p class="wnote" id="pelSug"></p>
-        <div class="chiprow" id="pelKind"></div>
-        <div class="chiprow" id="pelMins" style="margin-top:8px"></div>
-        <div class="wgrid" style="margin-top:12px">
-          <label class="wfield"><span>FTP (watts)</span><div class="inwrap"><input id="ftpIn" type="number" inputmode="numeric" placeholder="—" aria-label="FTP in watts"></div></label>
-          <div class="wfield"><span>Last FTP test</span><p class="wnote" id="ftpDate" style="margin:6px 0 0">Never</p></div>
-        </div>
-      </div>
-    </div>
     <div class="secondbox" id="stairBox" hidden>
       <div class="switchrow"><label for="ldOn">Long day: one more loop</label><input type="checkbox" class="switch" id="ldOn" role="switch"></div>
       <div class="switchrow" style="margin-top:12px"><label for="stOn">Moves at the top of each stair</label><input type="checkbox" class="switch" id="stOn" role="switch"></div>
@@ -181,6 +178,14 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       <div class="seg" id="eqSeg" style="--n:2"></div>
       <div class="pills" id="eqPills"></div>
       <p class="segnote" id="eqNote"></p>
+      <div id="ftpBox" hidden>
+        <p class="wlab" style="margin-top:18px">Peloton</p>
+        <div class="wgrid">
+          <label class="wfield"><span>FTP (watts)</span><div class="inwrap"><input id="ftpIn" type="number" inputmode="numeric" placeholder="—" aria-label="FTP in watts"></div></label>
+          <div class="wfield"><span>Last FTP test</span><p class="wnote" id="ftpDate" style="margin:6px 0 0">Never</p></div>
+        </div>
+        <p class="segnote">Sets the watt targets in Power Zone classes and the 4×4 free ride. An FTP test updates it.</p>
+      </div>
     </section>
   <section class="weights" id="weights">
     <div class="switchrow">

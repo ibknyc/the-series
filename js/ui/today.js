@@ -49,7 +49,8 @@ function renderOptions(cur, sug){
     const m=mins(o);
     const h=held.get(o.id);
     b.innerHTML=`${icon(ICONS[o.icon], 30)}<span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span>${h ? `<span class="held">${h}</span>` : ""}`;
-    b.onclick=pick(o); g.appendChild(b);
+    /* a pick goes back to Today: the session, and its kind if it has one (which class), are there */
+    b.onclick=()=>{ open=false; pick(o)(); scrollTo(0,0); }; g.appendChild(b);
   });
   switchedOff().forEach(o=>{
     const b=document.createElement("button"); b.type="button"; b.className="opttile off";

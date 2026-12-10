@@ -42,7 +42,7 @@ export const PCLASS = {
   ivl:   {name:"Intervals",            zones:[4,5,6], zoneLab:"Hard/easy", tempo:.55, label:"Intervals",   cue:"Hard means hard. Recover fully between efforts so the next one is just as strong."},
   climb: {name:"Climb",                zones:[3,4,5], zoneLab:"Climbs", tempo:.8,  label:"Climb",          legDay:true, cue:"Long climbs at heavy resistance, 60–80 rpm. Stay seated unless the instructor calls a stand, and keep the pedal stroke smooth. Best two or more days after a leg day; the day after legs still works, at about 15% less output."},
   x4:    {name:"4×4 free ride",        zones:[],      zoneLab:"4×4",    tempo:.55, label:"4×4",            mins:[43],
-          plan:{warm:600, rounds:4, work:240, easy:180, cool:300, hard:[105,110]},
+          plan:{warm:600, rounds:4, work:240, easy:180, cool:300, hard:[105,110], z45:[3, 3.5]},
           cue:"Just Ride, timed by the app. 10 minutes easy, then 4 rounds: 4 minutes hard at 80–90 rpm, 3 minutes easy at about 30% resistance. Heart rate should pass 160 by minute 2 of each hard round and fall back to 110–130 in the easy minutes. 5 minutes easy to finish."},
   free:  {name:"Free ride",            zones:[2],     zoneLab:"PZ 2",   tempo:.9,  label:"Steady",         cue:"Your own pace, Zone 2: you could hold a conversation."},
   low:   {name:"Low impact",           zones:[1,2],   zoneLab:"PZ 1–2", tempo:1,   label:"Easy",           cue:"Recovery ride. Light resistance, easy legs. It should leave you fresher than you started."},

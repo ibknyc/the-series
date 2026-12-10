@@ -57,6 +57,9 @@ function* matrix(){
     if (type==="cardio" && loc==="home"){
       for (const cMode of ["stairs","stair4x4","run","rope"]) yield {...base, cMode, longDay:!!ab, bikeTo:!!ab, bikeHome:!ab, lapT:{"Back stairs":75}};
       for (const kind of ["pz","pzend","pzmax","ftp","low"]) yield {...base, cMode:"peloton", pel:{kind,mins:30}, ftp:200};
+      /* the 4×4s, opening with how the last one went */
+      yield {...base, cMode:"stair4x4", x4Tip:"Last 4×4: 8 minutes in zones 4 to 5, target 12 to 14. Push harder, past 158."};
+      yield {...base, cMode:"peloton", pel:{kind:"x4",mins:43}, ftp:ab?200:undefined, x4Tip:second?"Last 4×4: 9.9 minutes in zones 4 to 5, target 12 to 14. Hold it all 4 minutes.":null};
     }
   }
 }

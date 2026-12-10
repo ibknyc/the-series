@@ -91,6 +91,8 @@ export function stair4x4(o){
      the leg short, so the button says so and asks again (today's tour ended after 38 s, a round after 7). */
   const tour=tag([L("Warm-up tour","run",HILL.tour.t,HILL.tour.cue,"Start round 1",{zone:"Z1-2", label:"Easy"})], {part:"warmup"});
   Object.assign(tour[0], {route:HILL.lines.tour, early:{before:Math.round(tour[0].target*.5), label:"Skip tour"}});
+  /* how the last 4×4 went, said as the warm-up starts (o.x4Tip, from progress/coach.js) */
+  if (o.x4Tip) tour[0].tips=[{at:3, text:o.x4Tip, for:12}];
   for (let r=1;r<=N;r++){
     const lab=`Round ${r} of ${N}`;
     const hard=step(HILL.route.name,"cardio",HILL.route.cue,cardioSeq("stairs",HILL.hard,.5,`${lab}: hard`),{chips:[lab, fmtSecs(HILL.hard)]});

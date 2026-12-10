@@ -134,7 +134,8 @@ section{margin-bottom:34px}
 .recpct i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .recnote{margin:-8px 0 0;font-size:13px;color:var(--ink-2)}
 /* the two suggestions: icon, name, length, one reason */
-.sug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* the two suggestion cards (by id: a suggested class chip is also .sug, and took this grid, so it split in two) */
+#sugRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sugcard{display:flex;flex-direction:column;gap:6px;min-height:168px;padding:14px 12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px}
 .sugcard .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--bg)}
 .sugcard .nm{font-family:var(--display);font-weight:var(--dw,800);font-size:20px;line-height:1.1}
