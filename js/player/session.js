@@ -283,7 +283,9 @@ export function finish(partial){
   const e=entryById(P.sid); if (e && P.whoop) e.whoop=P.whoop;
   const entry=closeEntry(P.sid, P.steps, P.startedAt, partial), mins=entry ? entry.m : Math.max(1, Math.round((Date.now()-P.startedAt)/60000));
   P.sid=null;
-  emit("session:finished", {entry, partial, mins, type:P.type, whoop:P.whoop});
+  /* each lift's weight key, so the done screen can say what next time's weights are */
+  const tracks={}; P.steps.forEach(s=>{ if (s.track) tracks[s.name]=s.track; });
+  emit("session:finished", {entry, partial, mins, type:P.type, whoop:P.whoop, tracks});
   CUE.finish(); say("Practice done.");
 }
 /* "Log what was done" for a session the phone killed: rebuild it, move it on by the time away,

@@ -3,7 +3,7 @@
 
    state:changed        saved state changed in a way the home screen shows
    player:stopped       the timer stopped (finished, or left)
-   session:finished     {entry, partial, mins, type, whoop}
+   session:finished     {entry, partial, mins, type, whoop, tracks}
    session:left         left without logging
    tab:show             a tab's id: a screen asks to switch tabs (an off tile on Today opens Settings)
    store:failed         the error's name: saving to the phone failed (storage full?), so warn

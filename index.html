@@ -375,31 +375,39 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
 </div>
 
 <section id="done" hidden>
+  <!-- the screen after a session (ui/done.js): shorter since Dec 17. What changes next time, WHOOP's numbers
+       (typing them in behind "Edit manually"), how hard it was, reps in reserve only if any are missing -->
+  <p class="dkick" id="doneKick"></p>
   <h1>Practice done.</h1>
-  <p id="doneNote"></p>
-  <p id="doneWhoop" style="font-size:15px!important"></p>
-  <div id="doneSets" hidden>
-    <h2 class="rpeh">Check your sets</h2>
-    <p class="rpekey">Reps in reserve for each set. Fix a mis-tap or fill a blank: blanks can't steer next time's weights.</p>
-    <div id="doneSetList"></div>
+  <p class="dstats" id="doneStats"></p>
+  <div class="dcard" id="doneNext" hidden>
+    <h2 class="dlab">Next time</h2>
+    <ul class="dnext" id="doneNextList"></ul>
   </div>
-  <button class="ghost" id="doneAdd" style="margin-top:12px">Add an exercise you did</button>
-  <h2 class="rpeh">How hard was the whole session?</h2>
-  <p class="rpekey">1 barely working · 5 moderate · 7 hard · 10 everything you had</p>
+  <div class="dcard" id="doneWh">
+    <div class="dhead"><h2 class="dlab" id="doneWhH">From WHOOP</h2><button class="linkbtn" id="doneEditW" type="button" aria-expanded="false">Edit manually</button></div>
+    <div class="dnums" id="doneNums">
+      <div><b id="dnStrain">—</b><span>strain</span></div>
+      <div><b id="dnZ45">—</b><span>min in zones 4–5</span></div>
+      <div><b id="dnMax">—</b><span>peak heart rate</span></div>
+    </div>
+    <div class="shfields" id="doneEffort" hidden>
+      <label class="track"><span>Strain</span><input id="doneStrain" type="number" inputmode="decimal" min="0" max="21" step="0.1" aria-label="WHOOP strain"></label>
+      <label class="track"><span>Avg HR</span><input id="doneHrAvg" type="number" inputmode="numeric" min="30" max="230" aria-label="Average heart rate"></label>
+      <label class="track"><span>Max HR</span><input id="doneHrMax" type="number" inputmode="numeric" min="30" max="230" aria-label="Max heart rate"></label>
+      <label class="track"><span>Zone 4–5 min</span><input id="doneZ45" type="number" inputmode="decimal" min="0" max="180" step="0.5" aria-label="Minutes in heart rate zones 4 and 5"></label>
+    </div>
+    <p class="dmsg" id="doneWhoopSync" hidden><span id="doneWhoopMsg"></span> <button class="linkbtn" id="doneWhoopAgain" type="button" hidden>Check again</button></p>
+    <p class="dmsg" id="doneWhoop" hidden></p>
+    <p class="dmsg" id="doneCompare" hidden></p>
+  </div>
+  <h2 class="rpeh">How hard was it? <small>1 easy, 10 all out</small></h2>
   <div class="rpegrid" id="rpeGrid"></div>
-  <h2 class="rpeh">From WHOOP <small style="font-weight:400;font-size:14px;color:var(--ink-2)">optional</small></h2>
-  <p class="rpekey">Strain, heart rate and minutes in zones 4–5 for this activity. Zone minutes add up to your weekly hard-cardio total; type 0 on an easy day.</p>
-  <div class="shfields" id="doneEffort">
-    <label class="track"><span>Strain</span><input id="doneStrain" type="number" inputmode="decimal" min="0" max="21" step="0.1" aria-label="WHOOP strain"></label>
-    <label class="track"><span>Avg HR</span><input id="doneHrAvg" type="number" inputmode="numeric" min="30" max="230" aria-label="Average heart rate"></label>
-    <label class="track"><span>Max HR</span><input id="doneHrMax" type="number" inputmode="numeric" min="30" max="230" aria-label="Max heart rate"></label>
-    <label class="track"><span>Zone 4–5 min</span><input id="doneZ45" type="number" inputmode="decimal" min="0" max="180" step="0.5" aria-label="Minutes in heart rate zones 4 and 5"></label>
-  </div>
-  <p class="rpekey" id="doneWhoopSync" hidden style="margin-top:10px"><span id="doneWhoopMsg"></span> <button class="linkbtn" id="doneWhoopAgain" type="button" hidden>Check again</button></p>
-  <p class="rpekey" id="doneCompare" hidden style="margin-top:10px"></p>
-  <textarea id="doneNotes" rows="3" placeholder="Notes, optional. What felt off, what you swapped, how you slept."></textarea>
-  <button id="doneExp" type="button" class="ghost">Export this session</button>
-  <button id="doneBtn">Back to the series</button>
+  <button class="drir" id="doneRir" type="button" aria-expanded="false" hidden></button>
+  <div id="doneSets" hidden><div id="doneSetList"></div></div>
+  <label class="dnotes"><span>Notes</span><textarea id="doneNotes" rows="2" placeholder="Anything worth remembering"></textarea></label>
+  <button id="doneBtn">Save and finish</button>
+  <p class="dlinks"><button class="linkbtn" id="doneAdd" type="button">Add an exercise you did</button><button class="linkbtn" id="doneExp" type="button">Export this session</button></p>
 </section>
 
 <script type="module" src="js/main.js" onerror="window.__bootFail&&window.__bootFail('Part of the app failed to download. Check your connection, then tap Reload.')"></script>
