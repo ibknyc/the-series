@@ -157,6 +157,12 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <p class="gatenote" id="gateNote"></p>
     <button class="gatebtn" id="gateBtn" hidden></button>
   </section>
+    <section class="pcard" id="wiBox" hidden aria-labelledby="wiH">
+      <h2 id="wiH">From WHOOP, not in the app <button type="button" class="linkbtn" id="wiAgain">Look again</button></h2>
+      <p class="wnote" style="margin:0 0 8px">A ride, run or class WHOOP recorded without the timer. Add it and it counts toward the week.</p>
+      <ul class="wilist" id="wiList"></ul>
+      <p class="wnote" id="wiNote" style="margin:8px 0 0"></p>
+    </section>
     <section class="log" aria-labelledby="manH">
       <h2 id="manH">Log a session by hand</h2>
       <div class="manual"><span>Did it without the timer?</span><select id="manDay" aria-label="Day"></select><input id="manTime" type="time" aria-label="Start time" style="width:auto"><input id="manMins" type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Minutes"><button id="manBtn">Log it</button><button id="skipBtn">Log a skipped day</button></div>

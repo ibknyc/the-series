@@ -9,7 +9,8 @@ export const entryById = id => st.log.find(l=>l.id===id);
 export function newEntry(o){
   const d=o.d||today(), base=`s_${d.replace(/-/g,"")}_${(o.start||"").replace(":","")||o.done}`;
   let id=base, n=2; while (st.log.some(l=>l.id===id)) id=`${base}_${n++}`;
-  const e={id, d, start:o.start||"", end:o.end||"", tz:TZ, p:st.phase, r:st.rec, m:o.m||0, t:st.type, l:st.loc,
+  /* type, place and recovery color are today's unless given (a session added from WHOOP has its own) */
+  const e={id, d, start:o.start||"", end:o.end||"", tz:TZ, p:st.phase, r:o.r!==undefined ? o.r : st.rec, m:o.m||0, t:o.t||st.type, l:o.l||st.loc,
     rpe:"", notes:"", done:o.done, partial:o.done==="partial", live:!!o.live, manual:!!o.manual};
   st.log.push(e); sortLog();
   if (!o.live){ if (d===today()) st.secOv=null; st.abOv=null; }

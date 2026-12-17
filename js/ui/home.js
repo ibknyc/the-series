@@ -14,6 +14,7 @@ import { renderWeights } from "./weightsBox.js";
 import { renderPlan } from "./plan.js";
 import { renderGates } from "./gates.js";
 import { renderWeek } from "./week.js";
+import { renderWhoopImport } from "./whoopImport.js";
 import { renderLook } from "./look.js";
 
 export function renderHome(){
@@ -30,6 +31,7 @@ export function renderHome(){
   renderGates();
   renderProgress();
   renderWeek();
+  renderWhoopImport();
   renderLook();
 }
 export function initHome(){

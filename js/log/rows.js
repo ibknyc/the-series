@@ -15,6 +15,11 @@ export function setRow(ses, s, o){
     reps_or_seconds:o.amount, measure:o.measure, load:o.load??"", load_type:loadType(s), RIR:o.rir??"",
     planned_load: s.plannedW||"", planned_reps: s.reps||s.secs||"", swapped_from: s.swappedFrom||"", stage: stageOf(s.name) };
 }
+/* a session's cardio as one row, for one logged whole rather than step by step (added from WHOOP) */
+export function wholeRow(sid, start, modality, segment, seconds){
+  return { session_id:sid, start_time:start, modality, segment, seconds:Math.round(seconds), duration_min:+(seconds/60).toFixed(1), intervals:"",
+    target_zone:"", target_seconds:"", metric:"", metric_unit:"", level:"", effort:"", swapped_from:"", part:"", round:"", split_s:"" };
+}
 export function cardioRow(ses, s, actual){
   return { session_id:ses.sid, start_time:s.startedAt?hhmmss(new Date(s.startedAt)):"", modality:s.mach||s.mod, segment:s.name, seconds:Math.round(actual), duration_min:+(actual/60).toFixed(1), intervals:s.ivl||"",
     target_zone:s.zone||"", target_seconds:s.lap?s.target:(s.mach?Math.round(s.dur):""), metric:"", metric_unit:"", level:"", effort:"", swapped_from:s.machFrom||"",

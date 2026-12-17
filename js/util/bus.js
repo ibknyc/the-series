@@ -6,6 +6,7 @@
    session:finished     {entry, partial, mins, type, whoop, tracks}
    session:left         left without logging
    tab:show             a tab's id: a screen asks to switch tabs (an off tile on Today opens Settings)
+   whoop:synced         the app's WHOOP sync just ran (the WHOOP workouts with no session look again)
    store:failed         the error's name: saving to the phone failed (storage full?), so warn
    (Where the running session stops to ask you something isn't an event: see player/decisions.js.) */
 const subs = {};

@@ -4,7 +4,7 @@
    Fills what you haven't typed yourself; what you typed stays. */
 import { st, save, changed } from "../store.js";
 import { daysAgo, dkey, today } from "../util/time.js";
-import { WHOOP_SYNC, WHOOP_MATCH, WHOOP_DAYS } from "../data/whoop.js";
+import { WHOOP_SYNC, WHOOP_MATCH, WHOOP_DAYS, IMPORT_MIN } from "../data/whoop.js";
 import { setEffort } from "../progress/effort.js";
 import { whoopToday } from "../progress/recovery.js";
 
@@ -136,4 +136,23 @@ export async function syncWhoop({ids, force=false}={}){
   });
   if (out.filled){ save(); changed(); }
   return out;
+}
+
+/* ---------- WHOOP workouts with no session ----------
+   A ride, run or class WHOOP recorded that the app never timed. The last WHOOP_DAYS of scored workouts, at
+   least IMPORT_MIN long, that no session already has (by its WHOOP id, or by overlapping it as a session's own
+   would) and that you haven't passed on (st.wSkip, ids; absent in older data means none). Resolves to
+   {list, reconnect, error}; ui/whoopImport.js adds the one you pick. */
+export async function unloggedWorkouts(){
+  if (!whoopOn() || !device().connected) return {list:[]};
+  let r;
+  try{ r=await call(`/workouts?start=${new Date(`${daysAgo(WHOOP_DAYS)}T00:00:00`).toISOString()}`); }
+  catch(e){ return {list:[], error:true}; }
+  if (r.status===409 || r.status===401){ note({connected:false, msg:"WHOOP needs you to connect again."}); return {list:[], reconnect:true}; }
+  if (r.status!==200) return {list:[], error:true};
+  const skip=new Set(st.wSkip||[]), have=new Set(st.log.map(l=>l.wId).filter(Boolean));
+  const list=(r.body.workouts||[]).filter(w=>w.state==="SCORED" && w.zones && !skip.has(w.id) && !have.has(w.id)
+    && Date.parse(w.end)-Date.parse(w.start) >= IMPORT_MIN*60000
+    && !st.log.some(l=>l.done!=="skipped" && matchWorkout(l, [w])));
+  return {list: list.sort((a,b)=>a.start<b.start ? 1 : -1)};
 }

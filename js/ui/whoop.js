@@ -2,6 +2,7 @@
    heart rate and zone minutes on their own (sync/whoop.js). Hidden until the sync server is set up. */
 import { $ } from "../util/dom.js";
 import { showing } from "../util/screens.js";
+import { emit } from "../util/bus.js";
 import { whoopOn, whoopState, connectUrl, checkWhoop, syncWhoop, syncRecovery } from "../sync/whoop.js";
 
 const ago = t => { const m=Math.round((Date.now()-t)/60000); return m<1 ? "just now" : m<60 ? `${m} min ago` : m<1440 ? `${Math.round(m/60)} h ago` : `${Math.round(m/1440)} days ago`; };
@@ -24,7 +25,7 @@ async function refresh(force){
   try{
     let d=whoopState();
     if (!d.connected || force || d.recovery===null || d.recovery===undefined) d=await checkWhoop();
-    if (d.connected){ await syncRecovery({force}); await syncWhoop({force}); }
+    if (d.connected){ await syncRecovery({force}); await syncWhoop({force}); emit("whoop:synced"); }
   } finally { busy=false; renderWhoop(); }
 }
 /* WHOOP's sign-in opens over the app (on an iPhone, a browser sheet the app may not hear close), so ask the
@@ -36,7 +37,7 @@ function waitForConnect(){
   waiting=setInterval(async()=>{
     /* connecting again for recovery: wait until the server says the new sign-in allows it */
     const d=await checkWhoop(), done = d.connected && d.recovery!==false;
-    if (done || ++n>=100){ clearInterval(waiting); waiting=null; if (done){ await syncRecovery({force:true}); await syncWhoop({force:true}); } renderWhoop(); }
+    if (done || ++n>=100){ clearInterval(waiting); waiting=null; if (done){ await syncRecovery({force:true}); await syncWhoop({force:true}); emit("whoop:synced"); } renderWhoop(); }
   }, 3000);
 }
 export function initWhoop(){
