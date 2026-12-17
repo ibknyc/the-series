@@ -22,3 +22,26 @@
 .feel.ask button:nth-child(3){border:2px dashed var(--accent)}
 .shfields .xname{flex:1 1 100%}
 .shfields .xname input{flex:1;min-width:0;text-align:left}
+#shNextH:empty{display:none}
+/* after a set: what was logged in one line, the reps in reserve big, one big button for what's next */
+.shsum{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;border-radius:14px;background:var(--card)}
+.shsum b{font-family:var(--display);font-weight:700;font-size:21px}
+.shchg{background:none;border:0;min-height:44px;padding:0 2px;font-weight:700;font-size:15px;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.shtank{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.shtank small{font-family:var(--body);font-weight:400;font-size:14px;color:var(--ink-2)}
+#shRate .feel button{min-height:58px;font-family:var(--display);font-weight:800;font-size:22px}
+#shNext button.primary{min-height:68px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;border-radius:16px}
+#shNext button.primary span{font-family:var(--display);font-weight:800;font-size:20px}
+#shNext button.primary small{font-size:14px;font-weight:700}
+.shalt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.shalt button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:52px;background:none;border:2px solid var(--line);
+  border-radius:14px;padding:8px 10px;font-weight:700;font-size:15px;color:var(--ink);text-align:center}
+.shalt button small{font-weight:400;font-size:12px;color:var(--ink-2)}
+.shmore{margin-top:8px}
+
+/* over the lift view the sheet is dark too, and its big button is amber like the view's */
+#player.lift ~ #sheet .sheetin{--bg:#121615;--card:#000;--ink:#f3f5f4;--ink-2:#8f9893;--line:#262d2a;--accent:#ffb020;--accent-ink:#000;color:var(--ink)}
+#player.lift ~ #sheet .shlist button.primary{background:var(--accent);color:var(--accent-ink)}
+#player.lift ~ #sheet .shlist button.primary small{color:var(--accent-ink);opacity:.8}
+#player.lift ~ #sheet .feel button{background:#000;color:var(--ink);border-color:var(--line)}
+#player.lift ~ #sheet .feel button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 25%,#000);border-color:var(--accent);color:var(--ink)}

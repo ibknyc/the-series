@@ -8,6 +8,7 @@
 import { $ } from "../util/dom.js";
 import { clock } from "../util/format.js";
 import { sectionsOf } from "../engine/steps.js";
+import { cuesFor } from "../data/guide.js";
 import { P } from "./state.js";
 
 export const isRunStep = s => !!s && s.block==="cardio" && !!(s.mach || s.mod);
@@ -86,7 +87,10 @@ export function paintRun(s, t, {racing, countdown, left}){
   if (s.split && s.splitAt==null && !racing && !s.lap) sub="Tap at the top of the back stairs";
   $("rvTime").textContent=big; $("rvSub").textContent=sub;
   $("rvNow").className="rv-now "+pace+(over||lapOver?" over":"");
-  const tip = P.tip && t<P.tip.until ? P.tip.text : ""; $("rvTip").textContent=tip; $("rvTip").hidden=!tip;
+  /* a tip of the step's own, or the machine's form cues (data/guide.js): a new one each minute, up for 12 s */
+  const cs = !racing && s.mach && cuesFor(s), m = Math.floor(t/60);
+  const tip = P.tip && t<P.tip.until ? P.tip.text : cs && t-m*60<12 ? cs[m % cs.length].c : "";
+  if ($("rvTip").textContent!==tip){ $("rvTip").textContent=tip; $("rvTip").hidden=!tip; }
   if (j!==cur || racing!==wasRacing){
     cur=j; wasRacing=racing;
     /* a leg whose label is just its name says how hard it is instead */

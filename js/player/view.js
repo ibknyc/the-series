@@ -9,6 +9,7 @@ import { stageOf, setStage, factFor } from "../progress/stages.js";
 import { P } from "./state.js";
 import { say } from "./audio.js";
 import { isRunStep, showRun } from "./runView.js";
+import { isLiftStep, showLift, placeFigure } from "./liftView.js";
 
 const SOUND_LABELS=["Voice on","Beeps only","Silent"];
 export function renderSound(){ $("pSound").textContent=SOUND_LABELS[st.sound]; }
@@ -30,6 +31,9 @@ export function showStep(){
   /* cardio steps get the run view; everything else the figure */
   const r=s.climb && (st.stairs||{})[s.name], record = r ? `Last ${fmtSecs(r.last)} · Best ${fmtSecs(r.best)}` : "";
   const run=isRunStep(s); $("player").classList.toggle("run", run); if (run) showRun(s, record);
+  /* sets and the rests between rounds get the lift view, which takes the figure with it */
+  const lift=!run && isLiftStep(s); $("player").classList.toggle("lift", lift); placeFigure(lift);
+  if (!lift) $("player").classList.remove("lvrest");
   $("pBlock").innerHTML=`<i style="background:${b.color}"></i>${b.name}`;
   $("pName").textContent=s.name; $("pCue").textContent=s.cue; renderGuide(s);
   const ch=$("pChips"); ch.innerHTML="";
@@ -39,7 +43,7 @@ export function showStep(){
   $("pTrackU").textContent = s.db==="AB" ? "lb each" : "lb";
   if (w){ const e=document.createElement("span"); e.className="chip w"; e.textContent = (s.track && st.aim[s.track] ? "Aim " : isEst(s) ? "Start ~" : "") + w + (s.db==="AB" ? " lb each" : " lb"); ch.appendChild(e); }
   $("pSwap").hidden = !(s.unit || s.mach || s.part==="finisher");
-  P.skipLab = s.split && s.splitAt==null ? s.split : s.lap ? s.doneLabel : s.endLabel ? s.endLabel : s.tapEnd ? "I'm done" : s.unit ? "Done" : s.mach ? "Next" : "Skip";
+  P.skipLab = s.split && s.splitAt==null ? s.split : s.lap ? s.doneLabel : s.endLabel ? s.endLabel : s.tapEnd ? "I'm done" : s.unit ? "Set done" : s.mach ? "Next" : lift ? "Go now" : "Skip";
   $("pSkip").textContent = P.skipShown = P.skipLab; $("pSkip").classList.remove("early","armed");
   $("pPlus").hidden = !s.ivl || !s.work;
   if (record){ const e=document.createElement("span"); e.className="chip w"; e.textContent=record; ch.appendChild(e); }
@@ -48,6 +52,8 @@ export function showStep(){
   const n=P.steps[P.i+1];
   $("pNextWrap").style.visibility = n?"visible":"hidden";
   if (n){ const sd=n.chips.find(c=>/side/.test(c)); $("pNext").textContent = n.name + (sd?`, ${sd.toLowerCase()}`:""); }
+  /* after the weight's known (plannedW above) */
+  if (lift) showLift(s);
   P.sub=-1; P.lastSec=-1;
 }
 /* stages: pick 1-3 on the player. facts: one per session for moves that don't scale. */

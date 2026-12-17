@@ -1,0 +1,65 @@
+/* The lift view (player/liftView.js): sets, and the rests between rounds. Dark like the run view, whose
+   colors and buttons it shares (run.css): a set is amber, a rest blue. The figure stays, smaller, at the top.
+   The cue is the brightest thing under the numbers: solid amber, black type, big enough to read from the
+   bench (Dec 17: "easier to see, not hard to read"). */
+#player.lift .pbody,#player.lift .pnext{display:none}
+#player:not(.lift) .liftview{display:none}
+#player.lift{--fig:#f3f5f4;--fig-far:#59605c}
+.liftview{flex:1;display:flex;flex-direction:column;gap:10px;padding:0 16px;max-width:640px;width:100%;margin:0 auto;min-height:0}
+
+/* the figure takes whatever room is left */
+.lv-fig{flex:1 1 0;min-height:96px;max-height:32vh;display:flex;align-items:center;justify-content:center}
+.lv-fig svg{width:100%;height:100%;max-width:420px}
+.lv-fig .ground{stroke:#262d2a}
+
+.lv-head{display:flex;flex-direction:column;gap:2px;padding:0 4px}
+.lv-tag{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.lv-tag i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.lv-name{font-family:var(--display);font-weight:800;font-size:clamp(26px,7.5vw,34px);line-height:1.05;letter-spacing:-.02em;margin:0}
+
+/* the set: reps and weight, on a card that fills as the set's time runs */
+.lv-now{--c:var(--steady);flex:none;position:relative;display:flex;flex-direction:column;gap:2px;padding:14px 18px 14px;border-radius:22px;
+  background:var(--card);overflow:hidden;isolation:isolate}
+.lv-now.rest{--c:var(--rest)} .lv-now.go{--c:var(--go)}
+/* how far through the set or the rest: a bar along the bottom, so it never runs through the numbers */
+.lv-now::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:color-mix(in srgb,var(--c) 22%,transparent);z-index:-1}
+.lv-fill{position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--c);transition:width .25s linear}
+.lv-word{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--c);font-size:16px}
+.lv-word .t{color:var(--ink);opacity:.7;letter-spacing:0;font-variant-numeric:tabular-nums}
+.lv-big{display:flex;align-items:baseline;gap:10px;font-family:var(--display);font-weight:800}
+.lv-big b{font-size:clamp(72px,23vw,112px);line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.lv-big span{font-size:26px;font-weight:700}
+.lv-big .lv-sub{font-family:var(--body);font-size:15px;font-weight:400;color:var(--ink-2);margin-left:auto}
+.lv-w{align-self:flex-start;display:flex;align-items:baseline;gap:12px;background:none;border:0;padding:2px 0;min-height:44px;color:var(--ink);text-align:left}
+.lv-w b{font-family:var(--display);font-weight:800;font-size:clamp(24px,7.5vw,32px);line-height:1.1}
+.lv-w span{font-size:15px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.lv-now .track{margin:2px 0 6px;background:#000}
+
+/* the form cue: the thing to fix on this set */
+.lv-cue{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);
+  padding:14px 16px;min-height:64px;text-align:left;font-family:var(--body);font-weight:800;font-size:21px;line-height:1.2}
+.lv-cue b{flex:none;font-size:14px;background:#000;color:var(--accent);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.lv-cues{list-style:none;margin:0;padding:12px 16px;border-radius:16px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.lv-cues li{display:flex;flex-direction:column;gap:2px}
+.lv-cues li b{font-size:18px;line-height:1.25}
+.lv-cues li span{font-size:15px;line-height:1.35;color:var(--ink-2)}
+.lv-cues li.on b{color:var(--accent)}
+.lv-cues:not([hidden]) ~ #lvThen{display:none}
+#lvThen{--c:var(--steady)}
+
+/* a rest: the round coming up, to set up the weights */
+.lv-round{list-style:none;margin:0;padding:2px 14px;border-radius:14px;background:var(--card);flex:0 1 auto;min-height:0;overflow-y:auto}
+.lv-round li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
+.lv-round li:last-child{border-bottom:0}
+.lv-round li span{color:var(--ink-2);white-space:nowrap}
+#player.lift .swapbtn{color:var(--ink)}
+/* on a rest the big button is the rest's blue */
+#player.lift.lvrest .controls #pSkip{background:var(--rest)}
+#player.lift .rv-acts{padding:0 4px}
+
+@media (max-height:740px){
+  .liftview{gap:8px}
+  .lv-fig{max-height:22vh;min-height:72px}
+  .lv-big b{font-size:clamp(60px,18vw,90px)}
+}
+@media (max-height:640px){ .lv-fig{min-height:56px} .rv-acts{display:none} }

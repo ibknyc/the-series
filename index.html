@@ -19,6 +19,7 @@
 <link href="css/home.css" rel="stylesheet">
 <link href="css/player.css" rel="stylesheet">
 <link href="css/run.css" rel="stylesheet">
+<link href="css/lift.css" rel="stylesheet">
 <link href="css/sheet.css" rel="stylesheet">
 <link href="css/done.css" rel="stylesheet">
 <link href="css/layout-bleed.css" rel="stylesheet">
@@ -287,6 +288,26 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <p class="rv-cue" id="rvCue"></p>
     <div class="rv-acts"><button class="swapbtn" id="rvSwap" hidden>Swap machine</button> <button class="swapbtn" id="rvPlus" hidden>+1 round</button> <button class="swapbtn" id="rvAdd">+ Exercise</button></div>
   </div>
+  <!-- the lift view (player/liftView.js): sets and the rests between rounds -->
+  <div class="liftview" id="liftView">
+    <div class="lv-fig" id="lvFig"></div>
+    <div class="lv-head">
+      <span class="lv-tag"><i id="lvTagI"></i><span id="lvTagT"></span></span>
+      <h2 class="lv-name" id="lvName"></h2>
+    </div>
+    <div class="lv-now" id="lvNow">
+      <i class="lv-fill" id="lvFill"></i>
+      <div class="lv-word"><span id="lvWord"></span><span class="t" id="lvLeft"></span></div>
+      <div class="lv-big"><b id="lvAmt"></b><span id="lvUnit"></span><span class="lv-sub" id="lvSub" hidden></span></div>
+      <button class="lv-w" id="lvW" hidden><b id="lvWt"></b><span id="lvWc">Change</span></button>
+      <label class="track" id="lvTrack" for="lvTrackIn" hidden><span>Weight</span><button type="button" class="stp" data-for="lvTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="lvTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="lvTrackIn" data-step="5" aria-label="5 pounds more">+5</button></label>
+    </div>
+    <button class="lv-cue" id="lvCue" aria-expanded="false" hidden><b id="lvCueN"></b><span id="lvCueT"></span></button>
+    <ol class="lv-cues" id="lvCues" hidden></ol>
+    <div class="rv-row" id="lvThen"><span class="k">Then</span><span class="n"></span><span class="l"></span></div>
+    <ul class="lv-round" id="lvRound" hidden></ul>
+    <div class="rv-acts"><button class="swapbtn" id="lvSwap">Swap or skip</button> <button class="swapbtn" id="lvAdd">+ Exercise</button></div>
+  </div>
   <p class="paway" id="pAway" hidden></p>
   <div class="pnext" id="pNextWrap">Next: <b id="pNext"></b></div>
   <div class="controls">
@@ -311,9 +332,10 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       <div class="feel rir" id="cEff" style="grid-template-columns:repeat(10,1fr)"></div>
     </div>
     <div id="shRate">
-      <h4 style="margin-top:0">Reps left in the tank</h4>
+      <div class="shsum"><b id="shSumT"></b><button type="button" class="shchg" id="shChg" aria-expanded="false">Change</button></div>
+      <h4 class="shtank">Reps left in the tank <small id="shPlan"></small></h4>
       <div class="feel rir" id="shFeel"></div>
-      <div class="shfields">
+      <div class="shfields" id="shEdit" hidden>
         <label class="track" id="shReps" for="shRepsIn"><span id="shRepsLab">Reps done</span><button type="button" class="stp" id="shRepsDn" data-for="shRepsIn" data-step="-1" aria-label="One rep less">−1</button><input id="shRepsIn" type="number" inputmode="numeric" min="0" max="300"><button type="button" class="stp" id="shRepsUp" data-for="shRepsIn" data-step="1" aria-label="One rep more">+1</button></label>
         <label class="track" id="shTrack" for="shTrackIn" hidden><span>Weight</span><button type="button" class="stp" data-for="shTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="shTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="shTrackIn" data-step="5" aria-label="5 pounds more">+5</button><span id="shTrackU">lb</span></label>
       </div>
@@ -345,8 +367,9 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       <p class="shadvice" id="xNote"></p>
     </div>
     <h4 id="shNextH">What's next?</h4>
-    <label class="restck" id="shRestWrap" style="margin:0 0 10px"><input type="checkbox" id="shRest"> Rest 60 seconds first</label>
     <div class="shlist" id="shNext"></div>
+    <div class="shalt" id="shAlt" hidden></div>
+    <div class="shlist shmore" id="shMore" hidden></div>
     <button class="shlink" id="shDrop"></button>
   </div>
 </div>

@@ -18,6 +18,7 @@ import { setPose, snapPose, drawFigure } from "./figure.js";
 import { lights, showStep, announce, renderSound } from "./view.js";
 import { due } from "./decisions.js";
 import { isRunStep, paintRun, REPAINT_MS, earlyTap, armed } from "./runView.js";
+import { isLiftStep, paintLift } from "./liftView.js";
 
 function subAt(step,t){ let c=0; for(let j=0;j<step.seq.length;j++){ c+=step.seq[j].t; if (t<c) return j; } return step.seq.length-1; }
 export const retotal = () => { P.total = total(P.steps); P.lastSec=-1; };
@@ -226,6 +227,7 @@ function frame(now){
     $("pLeft").textContent = pr.loop && pr.where==="after" ? "Loop done" : Math.max(0,Math.round((pr.all-pr.done)/60))+" min"+(pr.loop?" loop":"");
   }
   if (runMode){ const pr=progressOf(P.steps, P.i, P.t); paintRun(cs, P.t, {racing, countdown:Math.max(1,Math.ceil(cdRem)), left:pr.all-pr.done}); }
+  else if (isLiftStep(cs)) paintLift(cs, P.t, {racing, countdown:Math.max(1,Math.ceil(cdRem))});
   nextFrame(runMode);
 }
 /* the figure animates every frame; the run view only needs a few repaints a second. Hidden, it waits

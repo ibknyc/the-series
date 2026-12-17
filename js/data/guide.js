@@ -147,3 +147,46 @@ export const GUIDE = {
   "Flush":                 {f:["Easy movement clears out the byproducts of hard work faster than sitting still.","Let your heart rate fall to around 110 before you stop.","Going straight from intervals to stretching is a shock. This is the bridge."]},
   "Easy cardio":           {f:["On a red day, light movement helps recovery more than rest does.","Keep it conversational the whole way.","Zone 1 and 2 work still counts toward your weekly cardio."]}
 };
+
+/* ---------- Form cues ----------
+   Short fixes from video reviews, shown big while you do the move: on a set, one cue per set in turn
+   (set 1 shows cue 1, set 2 cue 2...), the next one on the rest before it, all of them with their detail on a
+   tap. On a machine, a new one every minute. c = the cue on screen, d = the detail. Cues belong to the
+   exercise, so they show wherever it appears, and a swap shows the new one's. Keyed by the exercise's name
+   in the app, or a cardio machine's id (data/cardio.js). Rower, bench, squat and single-leg RDL are from
+   the Dec 10 videos, the rest from earlier reviews. */
+const CHOP = [
+  {c:"Arms long", d:"Keep the arms nearly straight. The turn comes from the hips and torso, not the arms."},
+  {c:"Pivot the back foot", d:"Back heel lifts and the hip turns with the chop."},
+  {c:"Slow on the return", d:"About 2 seconds back to the start."}];
+export const CUES = {
+  rower: [
+    {c:"Push 1, glide back 2", d:"Quick leg drive, then take twice as long sliding back. Same effort, rate drops from about 24 to about 20."},
+    {c:"Chest tall at the catch", d:"Hinge forward from the hips to about 1 o'clock. Don't round the upper back or drop the head."},
+    {c:"Hands past knees, then bend", d:"On the way back: arms out, lean forward, then let the knees rise."}],
+  "Dumbbell bench press": [
+    {c:"Elbows 45°, bells to mid-chest", d:"Tuck the elbows. Lower to the nipple line, not the top of the chest by the collarbone."},
+    {c:"Knuckles up, wrists straight", d:"Stack the weight over the forearm. Don't let the wrists bend back at the top."},
+    {c:"2 seconds down", d:"Control the lowering, then press up over the shoulders. Shoulder blades stay down and back."}],
+  "Front-rack DB squat": [
+    {c:"Elbows up, chest proud", d:"Keep the elbows forward and up so the bells stay on the shoulders. At the bottom the elbows drop and the upper back rounds."},
+    {c:"3 seconds down", d:"Sit down slowly, then drive up. Now about 1 second down. At 35–40 lb, tempo is what makes it hard."},
+    {c:"Brace, then sit", d:"Big breath and brace before each rep, so the low back doesn't round at the very bottom."}],
+  "Single-leg RDL": [
+    {c:"Eyes on the floor ahead", d:"Neck in line with the back. Look at a spot 3–4 ft ahead, not at your feet."},
+    {c:"Bell close to the leg", d:"Slide the dumbbell down along the standing leg instead of letting it hang out in front."},
+    {c:"Hips square to the floor", d:"Don't let the back hip open up as the leg goes back. Not yet checked on video."}],
+  "Single-arm press": [
+    {c:"2 seconds down", d:"Slow lowering every rep."},
+    {c:"Elbow forward, down to the jaw", d:"Full range each rep, elbow in front of the body."},
+    {c:"Stand tall, no lean", d:"Ribs down. Don't lean away from the weight."}],
+  "Cossack squat": [
+    {c:"Sit into the hip", d:"Shift into the hip and sit down, not just slide sideways."},
+    {c:"Bell tight, chest up", d:"Keep the dumbbell close so the chest doesn't fold. To go deeper, press it forward as a counterweight."},
+    {c:"Straight-leg toes up", d:"Heel down, toes to the ceiling on the straight leg."}],
+  /* the gym's Keiser chop is the cable woodchop here */
+  "Dumbbell woodchop": CHOP,
+  "Cable woodchop": CHOP
+};
+/* a step's cues: its exercise's, or on a cardio step its machine's */
+export const cuesFor = s => (s && (CUES[s.name] || (s.mach && CUES[s.mach]))) || null;
