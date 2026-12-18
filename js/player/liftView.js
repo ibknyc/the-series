@@ -47,9 +47,7 @@ export function showLift(s){
   $("lvTagI").style.background = rest ? "var(--rest)" : "var(--steady)";
   $("lvTagT").textContent = rest ? ["Up next", setOf(n).replace(/^Set/,"Round")].filter(Boolean).join(" · ") : BLOCKS[s.block].name;
   $("lvName").textContent=n.name;
-  const a=amountOf(s);
-  $("lvUnit").textContent = rest ? "" : a ? a.u : "";
-  if (!rest) $("lvAmt").textContent = a ? a.n : "";
+
   $("lvSub").hidden=!rest; if (rest) $("lvSub").textContent=`of ${mss(Math.round(s.dur))}`;
   const w = rest ? "" : weightOf(s);
   $("lvW").hidden=!w; $("lvWt").textContent=w; $("lvWc").hidden=!s.track;
@@ -80,16 +78,20 @@ export function showLift(s){
   $("lvSwap").hidden=!s.unit;
 }
 const put = (id, v, prop="textContent") => { if (last[id]!==v){ last[id]=v; $(id)[prop]=v; } };
-/* every frame: the word over the number, the countdown on a rest, how far through the card is */
+/* every frame: the word over the number, the countdown on a rest, how far through the card is. Getting set,
+   the big number is the countdown itself, 3 2 1 as big as the screen allows (Dec 17: the word line was too
+   small to read), and the reps wait on the right. */
 export function paintLift(s, t, {racing, countdown}){
   let word, right="", frac;
   if (s.isRest){
     const left=Math.max(0, Math.ceil(s.dur-t));
     word = /^Active rest: /.test(s.name) ? s.name.replace(/^Active rest: /,"Active rest · ") : "Rest";
-    put("lvAmt", mss(left)); frac=Math.min(1, t/Math.max(1,s.dur));
+    put("lvAmt", mss(left)); put("lvUnit", ""); frac=Math.min(1, t/Math.max(1,s.dur));
   } else {
-    word = racing ? `${s.seq[0].label} · ${countdown}` : [setOf(s), sideOf(s)].filter(Boolean).join(" · ");
-    if (!racing) right = mss(Math.max(0, Math.ceil(s.dur-t)));
+    const a=amountOf(s);
+    word = racing ? s.seq[0].label : [setOf(s), sideOf(s)].filter(Boolean).join(" · ");
+    right = racing ? (a ? `then ${a.n} ${a.u}` : "") : mss(Math.max(0, Math.ceil(s.dur-t)));
+    put("lvAmt", String(racing ? countdown : a ? a.n : "")); put("lvUnit", racing || !a ? "" : a.u);
     frac = racing ? 0 : Math.min(1, (t-lead)/Math.max(1, s.dur-lead));
   }
   put("lvWord", word); put("lvLeft", right);

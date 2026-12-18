@@ -7,7 +7,7 @@ import { $, seg } from "../util/dom.js";
 import { on } from "../util/bus.js";
 import { dkey, hhmm, hhmmss } from "../util/time.js";
 import { st, commit } from "../store.js";
-import { FROM_WHOOP, WHOOP_DAYS } from "../data/whoop.js";
+import { whoopKind, WHOOP_DAYS } from "../data/whoop.js";
 import { MNAME } from "../data/cardio.js";
 import { usualLoc } from "../progress/schedule.js";
 import { recBand } from "../progress/recovery.js";
@@ -19,7 +19,7 @@ const TYPES = [{id:"cardio", name:"Cardio"}, {id:"strength", name:"Strength"}, {
 const PLACES = [{id:"home", name:"Home"}, {id:"gym", name:"Gym"}];
 let list=[], lookedAt=0, state="", pick=null;   /* pick: the one being added {id, t, at} */
 
-const kindOf = w => FROM_WHOOP.find(k=>k.re.test(w.sport||""));
+const kindOf = w => whoopKind(w.sport);
 const modOf = (k, at) => k && k.mod ? (typeof k.mod==="string" ? k.mod : k.mod[at]) : null;
 const timesOf = w => { const a=new Date(w.start), b=new Date(w.end); return {d:dkey(a), a, b, mins:Math.round((b-a)/60000)}; };
 const dayOf = d => new Date(`${d}T12:00`).toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});

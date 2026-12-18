@@ -4,7 +4,7 @@
    Fills what you haven't typed yourself; what you typed stays. */
 import { st, save, changed } from "../store.js";
 import { daysAgo, dkey, today } from "../util/time.js";
-import { WHOOP_SYNC, WHOOP_MATCH, WHOOP_DAYS, IMPORT_MIN } from "../data/whoop.js";
+import { WHOOP_SYNC, WHOOP_MATCH, WHOOP_DAYS, IMPORT_MIN, whoopKind } from "../data/whoop.js";
 import { setEffort } from "../progress/effort.js";
 import { whoopToday } from "../progress/recovery.js";
 
@@ -151,7 +151,7 @@ export async function unloggedWorkouts(){
   if (r.status===409 || r.status===401){ note({connected:false, msg:"WHOOP needs you to connect again."}); return {list:[], reconnect:true}; }
   if (r.status!==200) return {list:[], error:true};
   const skip=new Set(st.wSkip||[]), have=new Set(st.log.map(l=>l.wId).filter(Boolean));
-  const list=(r.body.workouts||[]).filter(w=>w.state==="SCORED" && w.zones && !skip.has(w.id) && !have.has(w.id)
+  const list=(r.body.workouts||[]).filter(w=>w.state==="SCORED" && w.zones && !skip.has(w.id) && !have.has(w.id) && !(whoopKind(w.sport)||{}).skip
     && Date.parse(w.end)-Date.parse(w.start) >= IMPORT_MIN*60000
     && !st.log.some(l=>l.done!=="skipped" && matchWorkout(l, [w])));
   return {list: list.sort((a,b)=>a.start<b.start ? 1 : -1)};

@@ -8,7 +8,7 @@ import { renderWhoop } from "./whoop.js";
 import { renderToday } from "./today.js";
 import { renderCardioPick } from "./cardioPick.js";
 import { renderStairs } from "./stairsBox.js";
-import { renderLegsOff } from "./legsOff.js";
+import { renderLiftPick } from "./liftPick.js";
 import { renderBalance } from "./balance.js";
 import { renderWeights } from "./weightsBox.js";
 import { renderPlan } from "./plan.js";
@@ -24,7 +24,7 @@ export function renderHome(){
   renderWhoop();
   try{ renderCardioPick(); }catch(e){ console.error(e); }
   renderStairs();
-  renderLegsOff();
+  renderLiftPick();
   renderWeights();
   renderPlan();
   renderBalance();

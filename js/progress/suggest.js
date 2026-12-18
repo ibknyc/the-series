@@ -8,10 +8,11 @@ import { gymMode, setGymMode } from "./cardioChoice.js";
 import { hardMinutes, HARD_GOAL } from "./effort.js";
 import { legsLoaded, liftedRecently, stairsRecently, liftSessions } from "./recovery.js";
 import { missingPatterns } from "./balance.js";
+import { eqToday } from "./gear.js";
 
-export const available = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>!o.needs || st.eq[o.needs]);
+export const available = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>!o.needs || eqToday()[o.needs]);
 /* the options this place has that are switched off in Settings' equipment: shown dimmed, so they're never just gone */
-export const switchedOff = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>o.needs && !st.eq[o.needs]);
+export const switchedOff = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>o.needs && !eqToday()[o.needs]);
 /* the kind of cardio saved state says, in an option's terms */
 const kind = () => st.loc==="gym" ? (["easy","peloton"].includes(gymMode()) ? gymMode() : null) : (st.cMode||null);
 const kindOf = o => (st.loc==="gym" ? o.gym : o.cMode) || null;

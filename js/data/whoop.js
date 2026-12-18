@@ -20,9 +20,11 @@ export const FROM_WHOOP = [
   {re:/ellipt/i,                       t:"cardio", mod:"elliptical"},
   {re:/stairmaster|climb/i,            t:"cardio", mod:"climber"},
   {re:/rope/i,                         t:"cardio", mod:"rope"},
-  {re:/walk|hik|ruck/i,                t:"cardio", mod:"walk", at:"home"},
+  /* walks, hikes and rucks are never offered (Dec 17) */
+  {re:/walk|hik|ruck/i,                skip:true},
   {re:/weight|powerlift|functional|strength/i, t:"strength"},
   {re:/yoga|pilates|stretch/i,         t:"yoga"},
   {re:/martial|capoeira|box/i,         t:"mix"},
   {re:/./,                             t:"cardio", mod:"other"}
 ];
+export const whoopKind = sport => FROM_WHOOP.find(k=>k.re.test(sport||""));

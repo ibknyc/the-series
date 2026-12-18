@@ -29,6 +29,8 @@
 .lv-big{display:flex;align-items:baseline;gap:10px;font-family:var(--display);font-weight:800}
 .lv-big b{font-size:clamp(72px,23vw,112px);line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .lv-big span{font-size:26px;font-weight:700}
+/* getting set: the countdown fills the card */
+.lv-now.go .lv-big b{font-size:clamp(130px,46vw,220px);line-height:.85;color:var(--go)}
 .lv-big .lv-sub{font-family:var(--body);font-size:15px;font-weight:400;color:var(--ink-2);margin-left:auto}
 .lv-w{align-self:flex-start;display:flex;align-items:baseline;gap:12px;background:none;border:0;padding:2px 0;min-height:44px;color:var(--ink);text-align:left}
 .lv-w b{font-family:var(--display);font-weight:800;font-size:clamp(24px,7.5vw,32px);line-height:1.1}
@@ -61,5 +63,6 @@
   .liftview{gap:8px}
   .lv-fig{max-height:22vh;min-height:72px}
   .lv-big b{font-size:clamp(60px,18vw,90px)}
+  .lv-now.go .lv-big b{font-size:clamp(96px,30vw,124px)}
 }
 @media (max-height:640px){ .lv-fig{min-height:56px} .rv-acts{display:none} }

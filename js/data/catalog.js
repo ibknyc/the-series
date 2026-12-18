@@ -33,6 +33,8 @@ export const TYPES = [
 ];
 export const EQ_GYM = [{id:"trx",name:"TRX"},{id:"machines",name:"Cables and machines"},{id:"aircable",name:"Air cable (Keiser)"},{id:"bench",name:"Bench + dumbbells"},{id:"smith",name:"Smith machine"},{id:"barbell",name:"Free barbell"},{id:"bar",name:"Pull-up bar"},
   {id:"rower",name:"Rower"},{id:"arc",name:"Arc Trainer"},{id:"elliptical",name:"Elliptical"},{id:"gymbike",name:"Gym bike"},{id:"gympel",name:"Peloton"},{id:"climber",name:"Ladder climber"},{id:"tread",name:"Treadmill"}];
+/* the gym gear the lifting slots choose between: the chips on Today on a gym lifting day */
+export const LIFT_GEAR = ["machines","aircable","bench","smith","barbell","bar","trx"];
 export const EQ_HOME = [{id:"bar",name:"Pull-up bar"},{id:"run",name:"Running"},{id:"stairs",name:"Park stairs"},{id:"peloton",name:"Peloton"},{id:"outbike",name:"Bike ride"},{id:"rope",name:"Jump rope"}];
 
 export const TYPE_NAME = {full:"full series", yoga:"yoga", strength:"strength", cardio:"cardio", mix:"flow + capoeira"};

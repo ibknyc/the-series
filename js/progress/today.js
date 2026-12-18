@@ -10,6 +10,7 @@ import { todaysClass } from "./peloton.js";
 import { gymMode, riding } from "./cardioChoice.js";
 import { missingPatterns, balanceOn } from "./balance.js";
 import { x4Coach, x4Today } from "./coach.js";
+import { eqToday } from "./gear.js";
 
 export const loggedToday = () => realLog().filter(l=>l.d===today());
 export const isSecond = () => (st.secOv && st.secOv.d===today()) ? st.secOv.v : loggedToday().length>0;
@@ -17,7 +18,7 @@ export const isSecond = () => (st.secOv && st.secOv.d===today()) ? st.secOv.v : 
 const gymCount = () => st.type==="cardio" ? realLog().filter(l=>l.t==="cardio").length : realLog().filter(l=>l.l==="gym" && l.t!=="yoga" && l.t!=="mix").length;
 export const abNext = () => (st.abOv!==null && st.abOv!==undefined) ? st.abOv : (gymCount() % 2);
 /* the cardio you've ticked for where you are, in rotation order */
-export const cardioAvailable = () => ROTATION[st.loc==="gym" ? "gym" : "home"].filter(k=>st.eq[k]);
+export const cardioAvailable = () => ROTATION[st.loc==="gym" ? "gym" : "home"].filter(k=>eqToday()[k]);
 /* legs off: a gym lifting day without leg work, chosen for today only */
 export const legsOffDay = () => st.loc==="gym" && ["strength","full"].includes(st.type) && st.rec!=="red";
 export const legsOff = () => legsOffDay() && st.legsOff===today();
@@ -27,7 +28,7 @@ export function optionsFor(rec){
   const inv=homeInv(), cMode = riding() ? "peloton" : (st.type==="cardio" && st.loc==="home" ? st.cMode : null), pel=todaysClass();
   const coach = x4Coach(x4Today(cMode, pel));
   return {
-    phase:st.phase, rec, type:st.type, loc:st.loc, eq:st.eq, dbOn:st.dbOn, second:isSecond(),
+    phase:st.phase, rec, type:st.type, loc:st.loc, eq:eqToday(), dbOn:st.dbOn, second:isSecond(),
     W:{heavy:inv.at(-1), light:inv.length>1?inv.at(-2):inv[0], gymHeavy:st.gymHeavy||0, gymLight:st.gymLight||0},
     /* rotation counters */
     coolN: realLog().length,

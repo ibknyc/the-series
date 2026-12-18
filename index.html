@@ -92,6 +92,14 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
         <div class="chiprow" id="pelMins" style="margin-top:8px"></div>
       </div>
     </div>
+    <!-- a gym lifting day: what's free today and legs off, both for today only, where the pick is made -->
+    <div class="secondbox" id="liftBox" hidden>
+      <p class="wlab">Free at the gym today</p>
+      <div class="chiprow" id="gearRow" role="group" aria-label="Gear you'll use today"></div>
+      <p class="wnote" id="gearNote"></p>
+      <div class="switchrow" style="margin-top:14px"><label for="legsOn">Legs off today</label><input type="checkbox" class="switch" id="legsOn" role="switch"></div>
+      <p class="wnote" id="legsNote"></p>
+    </div>
     <button type="button" class="linkbtn allopt" id="optOpen">All options</button>
     <p class="plannote" id="planNote" hidden></p>
     <p class="plannote" id="balNote" hidden style="border-left-color:var(--yellow)"></p>
@@ -121,10 +129,6 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       <p class="wnote" id="stairNote"></p>
       <details class="parkprog" id="parkProg"><summary>Park progress</summary><div id="parkBody"></div></details>
     </div>
-    <div class="secondbox" id="legsBox" hidden>
-      <div class="switchrow"><label for="legsOn">Legs off today</label><input type="checkbox" class="switch" id="legsOn" role="switch"></div>
-      <p class="wnote" id="legsNote"></p>
-    </div>
     <div class="secondbox">
       <div class="switchrow">
         <label for="secOn">Second session today</label>
@@ -137,7 +141,7 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
   </div>
 
   <div class="tab" id="tabProgress" hidden>
-    <header class="tday"><h1>Progress</h1><div class="seg" id="prRange" style="--n:2" role="group" aria-label="How far back"></div></header>
+    <header class="tday"><h1>Progress</h1><div class="seg" id="prRange" style="--n:3" role="group" aria-label="How far back"></div></header>
     <section class="pcard"><h2>Hard minutes a week <small>goal 10</small></h2><div id="prHard"></div></section>
     <section class="pcard"><h2>Body <small>weekly check-in</small></h2><div id="prBody"></div>
       <div class="checkin">
@@ -148,7 +152,7 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       </div>
       <p class="wnote" id="ciNote"></p>
     </section>
-    <section class="pcard"><h2>Strength <small>top set</small></h2><div id="prLifts"></div><div class="chiprow" id="prLiftPick" role="group" aria-label="Lifts to chart"></div></section>
+    <section class="pcard"><h2>Strength <small>best set, most done first</small></h2><div id="prLifts"></div><div class="chiprow" id="prLiftPick" role="group" aria-label="Lifts to chart"></div></section>
     <section class="pcard"><h2>Stairs and holds <small>best that day</small></h2><div id="prOther"></div></section>
   <section class="gates">
     <h2 id="gateTitle"></h2>

@@ -183,7 +183,8 @@ details.plan[open] summary{margin-bottom:8px}
 .pnone{margin:0;font-size:13px;color:var(--ink-2)}
 .pval{text-align:right;font-family:var(--display);font-weight:var(--dw,800);font-size:17px;line-height:1.1}
 .pval small{display:block;font-family:var(--body);font-weight:700;font-size:12px;color:var(--ink-2)}
-.pval small.good{color:var(--green)}
+.pval small.good,.pval em.good{color:var(--green)}
+.pval em{font-style:normal}
 .checkin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:10px}
 .checkin label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2)}
 .checkin .inwrap{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:0 10px}

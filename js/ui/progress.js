@@ -1,5 +1,5 @@
 /* Progress: hard minutes by week, the body check-in, your lifts, stair and hold times, each as a small
-   chart (progress/trends.js). 8 weeks or everything. */
+   chart (progress/trends.js). Everything by default; 8 weeks or 6 months to look closer. */
 import { $, seg } from "../util/dom.js";
 import { today, daysAgo } from "../util/time.js";
 import { fmtSecs } from "../util/format.js";
@@ -8,9 +8,9 @@ import { GATES } from "../data/catalog.js";
 import { HARD_GOAL } from "../progress/effort.js";
 import { hardByWeek, liftsRanked, liftSeries, holdSeries, stairSeries, bodySeries, checkIn, lastCheckIn } from "../progress/trends.js";
 
-const RANGES=[{id:"8", name:"8 wk"}, {id:"all", name:"All"}];
-let range="8";
-const from = () => range==="8" ? daysAgo(55) : "0000";
+const RANGES=[{id:"8", name:"8 wk"}, {id:"26", name:"6 mo"}, {id:"all", name:"All"}];
+let range="all";   /* Dec 17: from the start, so progress shows */
+const from = () => range==="8" ? daysAgo(55) : range==="26" ? daysAgo(181) : "0000";
 
 /* a line through the points, the last one dotted; a single point is just the dot */
 function spark(pts){
@@ -25,6 +25,13 @@ function row(name, pts, fmt, better){
   const a=pts[0].v, b=pts.at(-1).v, d=Math.round((b-a)*10)/10, good = d!==0 && (d>0)===(better==="up");
   const delta = pts.length<2 || d===0 ? (pts.length<2 ? "first entry" : "no change") : `${d>0?"+":"−"}${fmt(Math.abs(d), true)}`;
   return `<div class="prow"><span>${name}</span>${spark(pts)}<span class="pval">${fmt(b)}<small class="${good?"good":""}">${delta}</small></span></div>`;
+}
+/* a lift: the best set lately, and how much stronger since the first point, from estimated strength */
+function liftRow(name, pts){
+  if (!pts.length) return `<div class="prow none"><span>${name}</span><span class="pnone">Nothing in this range</span></div>`;
+  const a=pts[0].v, z=pts.at(-1), pct=Math.round((z.v-a)/a*100);
+  const delta = pts.length<2 ? "first" : pct===0 ? "same" : `${pct>0?"+":"−"}${Math.abs(pct)}%`;
+  return `<div class="prow"><span>${name}</span>${spark(pts)}<span class="pval">${z.w} lb<small>${z.r ? `× ${z.r} · ` : ""}<em class="${pct>0 && pts.length>1?"good":""}">${delta}</em></small></span></div>`;
 }
 const lb = (v) => `${v} lb`, inch = (v, d) => d ? `${v}` : `${v} in`, secs = (v, d) => d ? `${v} s` : fmtSecs(v);
 
@@ -41,11 +48,11 @@ function renderBody(){
   $("ciNote").textContent = !last ? "Once a week, same time of day: waist at the belly button, and weight."
     : ago>=7 ? `Last check-in ${ago} days ago. Time for another.` : `Last check-in ${ago===0 ? "today" : ago===1 ? "yesterday" : ago+" days ago"}.`;
 }
-/* which lifts to chart: the ones you pinned, else the three you've logged most */
-function shownLifts(ranked){ const pins=(st.chartLifts||[]).filter(n=>ranked.includes(n)); return pins.length ? pins : ranked.slice(0,3); }
+/* which lifts to chart: the ones you pinned, else the four you've done most, ever (not just in the range) */
+function shownLifts(ranked){ const pins=(st.chartLifts||[]).filter(n=>ranked.includes(n)); return pins.length ? pins : ranked.slice(0,4); }
 function renderLifts(){
-  const ranked=liftsRanked(from()), shown=shownLifts(ranked);
-  $("prLifts").innerHTML = shown.length ? shown.map(n=>row(n, liftSeries(n, from()), lb, "up")).join("") : `<p class="pnone">Log a weight on a lift and it shows up here.</p>`;
+  const ranked=liftsRanked(), shown=shownLifts(ranked);
+  $("prLifts").innerHTML = shown.length ? shown.map(n=>liftRow(n, liftSeries(n, from()))).join("") : `<p class="pnone">Log a weight on a lift and it shows up here.</p>`;
   const pick=$("prLiftPick"); pick.innerHTML="";
   ranked.slice(0,10).forEach(n=>{ const b=document.createElement("button"); b.type="button"; b.textContent=n; b.setAttribute("aria-pressed", String(shown.includes(n)));
     b.onclick=()=>{ const next = shown.includes(n) ? shown.filter(x=>x!==n) : [...shown, n]; st.chartLifts=next; commit(); }; pick.appendChild(b); });
