@@ -31,8 +31,8 @@ export function edit(e){ P.steps=applyEdit(P.steps, e); P.edits.push(e); retotal
 const cardio = s => !!(s.mach || s.mod || s.lap);
 /* a lead-in ("Get set", "Switch sides") isn't the exercise */
 const leadOf = s => isLead(s.seq[0]) && !(s.lap || s.mach) ? s.seq[0].t : 0;
-/* how much of the step was done: a leg or a ride counts on, anything else stops at its planned length */
-const actualOf = s => (s.lap || s.mach) ? P.t : Math.min(P.t, s.dur)-leadOf(s);
+/* how much of the step was done: a leg, a ride or an open hold counts on, anything else stops at its planned length */
+const actualOf = s => (s.lap || s.mach) ? P.t : s.open ? P.t-leadOf(s) : Math.min(P.t, s.dur)-leadOf(s);
 export function logLeaving(target){
   const s=P.steps[P.i];
   if (!P.sid || !s || s.logged || s.isRest || s.unit || s.ask || target<=P.i) return;
@@ -132,7 +132,7 @@ function catchUp(sec){
     if (cs.lap){ P.t+=sec; sec=0; break; }
     /* a machine block or a class: away time counts up to its planned end. You might have kept going,
        but the app can't know, and a class doesn't run long. */
-    if (cs.mach && P.t+sec>=cs.dur){ P.t=Math.max(P.t, cs.dur); sec=0; break; }
+    if ((cs.mach || cs.open) && P.t+sec>=cs.dur){ P.t=Math.max(P.t, cs.dur); sec=0; break; }
     const left=cs.dur-P.t;
     if (sec<left){ P.t+=sec; sec=0; break; }
     sec-=left; P.t=cs.dur;
@@ -175,11 +175,13 @@ function frame(now){
       if (c0.mach && !c0.lap){ if (P.t>=c0.dur && !c0.chimed){ c0.chimed=true; CUE.finish(); say("Time. Keep going, or tap Next."); $("pSkip").textContent="Next"; } }
       /* a tapped leg with something to say when its target comes round (stair 4×4: recovery's over) */
       else if (c0.lap && c0.atTarget && !c0.targetSaid && P.t>=c0.target){ c0.targetSaid=true; CUE.finish(); say(c0.atTarget); }
+      /* a hold to failure that reaches its goal keeps counting: one chime, and it waits for your tap */
+      else if (c0.open && P.t>=c0.dur && !c0.chimed){ c0.chimed=true; CUE.finish(); say("That's the goal. Hold on if you can."); }
       /* a tip that pops up at its time in the step (the stair 4×4); one that's long past stays quiet */
       if (c0.tips) c0.tips.forEach(tp=>{ if (!tp.done && P.t>=tp.at){ tp.done=true; if (P.t-tp.at<3){ CUE.step(); say(tp.text); P.tip={text:tp.text, until:P.t+(tp.for||6)}; } } });
       /* time's up: on to the next step. (From v48 to v63 this hung off the tips line above, so a stair 4×4
          round, the one step with tips, sat at 0 until tapped instead of moving on at 4:00.) */
-      if (!c0.lap && !c0.mach && P.t>=c0.dur){ advance(); if (!showing("player")) return; } }
+      if (!c0.lap && !c0.mach && !c0.open && P.t>=c0.dur){ advance(); if (!showing("player")) return; } }
   }
   const cs=P.steps[P.i], over=cs.mach && P.t>=cs.dur, j=subAt(cs, (cs.lap||over) ? P.t % cs.dur : P.t);
   const slow = cs.block==="flow" || cs.block==="standing" || cs.block==="close" || cs.block==="arrive";
@@ -206,7 +208,7 @@ function frame(now){
   /* any lead-in counts down: a set's "Get set", and "Switch sides" before a move's second side */
   const racing = P.gap>0 || (!cs.isRest && P.sub===0 && isLead(cs.seq[0]));
   const cdRem = P.gap>0 ? P.gap : racing ? cs.seq[0].t - P.t : 0;
-  const rem = racing ? Math.max(1,Math.ceil(cdRem)) : cs.lap ? Math.floor(P.t) : over ? Math.floor(P.t-cs.dur) : Math.max(0,Math.ceil(cs.dur-P.t));
+  const rem = racing ? Math.max(1,Math.ceil(cdRem)) : cs.lap ? Math.floor(P.t) : cs.up ? Math.max(0, Math.floor(P.t-leadOf(cs))) : over ? Math.floor(P.t-cs.dur) : Math.max(0,Math.ceil(cs.dur-P.t));
   if (racing && P.run){
     const n = Math.ceil(cdRem);
     if (n!==P.lastCue && n<=3 && n>=1){ P.lastCue=n; CUE.tick(); lights(n===3?2:n===2?4:5); }

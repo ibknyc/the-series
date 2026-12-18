@@ -20,7 +20,8 @@
 /* the set: reps and weight, on a card that fills as the set's time runs */
 .lv-now{--c:var(--steady);flex:none;position:relative;display:flex;flex-direction:column;gap:2px;padding:14px 18px 14px;border-radius:22px;
   background:var(--card);overflow:hidden;isolation:isolate}
-.lv-now.rest{--c:var(--rest)} .lv-now.go{--c:var(--go)}
+.lv-now.rest{--c:var(--rest)} .lv-now.go{--c:var(--go)} .lv-now.met{--c:var(--easy)}
+.lv-now.met .lv-big b{color:var(--easy)}
 /* how far through the set or the rest: a bar along the bottom, so it never runs through the numbers */
 .lv-now::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:color-mix(in srgb,var(--c) 22%,transparent);z-index:-1}
 .lv-fill{position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--c);transition:width .25s linear}

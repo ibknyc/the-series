@@ -92,6 +92,7 @@ function migrate(){
   if (st.gymEasy){ st.gymCardio={d:st.gymEasy, mode:"easy"}; delete st.gymEasy; }
   Object.keys(KEPT).forEach(k=>{ if (!KEPT[k].includes(st[k])) st[k]=FALLBACK[k]; });
   if (fixDec9()) dirty=true;
+  if (fixDec17()) dirty=true;
   if (dirty) save();
 }
 /* v64, once: the Dec 9 4×4 free ride. The session that rode it was left open (the phone closed the app) and
@@ -107,6 +108,21 @@ function fixDec9(){
   st.cardio.push({session_id:ID, start_time:"18:00:39", modality:"peloton", segment:"4×4 free ride", seconds:2331, duration_min:38.9, intervals:"4x240s/180s",
     target_zone:"Z4", target_seconds:2580, metric:202, metric_unit:"avg W", level:52, effort:8, swapped_from:"", part:"", round:"", split_s:""});
   st.log.sort((a,b)=>{ const x=a.d+(a.start||""), y=b.d+(b.start||""); return x<y?-1:x>y?1:0; });
+  return true;
+}
+/* v70, once: the Dec 17 gym session's overhead press. Landmine press was swapped to the barbell Overhead press,
+   but the sets were two dumbbells, per hand: 30, 35, 35 lb for 6, 8, 6 reps, 2, 0, 0 in reserve. They were
+   logged as a bar at 60, 70, 70. Now they're the Dumbbell overhead press, and the bar's weight that this
+   session alone set goes with them. */
+function fixDec17(){
+  const ID="s_20261217_1259", FIX=[[30,6,2],[35,8,0],[35,6,0]];
+  const rows=st.sets.filter(r=>r.session_id===ID && r.exercise==="Overhead press" && r.load_type==="barbell")
+    .sort((a,b)=>(a.set_no||0)-(b.set_no||0));
+  if (!rows.length) return false;
+  rows.forEach((r,k)=>{ const f=FIX[Math.min(k, FIX.length-1)];
+    Object.assign(r, {exercise:"Dumbbell overhead press", load:f[0], load_type:"per_hand", reps_or_seconds:f[1], RIR:f[2]}); });
+  if (!st.sets.some(r=>r.exercise==="Overhead press")){ delete st.lifts["Overhead press"]; delete st.aim["Overhead press"]; }
+  if (!st.lifts["Dumbbell overhead press"]) st.lifts["Dumbbell overhead press"]=35;
   return true;
 }
 

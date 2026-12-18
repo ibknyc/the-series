@@ -57,6 +57,7 @@ export const GUIDE = {
   "Overhead press":        {s:["Seated dumbbell press","Standing press, glutes tight","3-second lowering"]},
   "Smith overhead press":  {s:["Seated, lighter","Seated or standing under the rail","3-second lowering"]},
   "Single-arm press":      {s:["Seated, back supported","Standing, ribs down","Half-kneeling, same side knee down"]},
+  "Dumbbell overhead press":{s:["Seated, back supported","Standing, glutes tight","3-second lowering"]},
   /* pull */
   "Single-arm row":        {s:["Hand and knee on a bench","Hand on your knee, flat back","1-second squeeze at the top"]},
   "Dumbbell row":          {s:["Chest on an incline bench","Knee and hand on the bench","1-second squeeze at the top"]},
@@ -180,6 +181,10 @@ export const CUES = {
     {c:"2 seconds down", d:"Slow lowering every rep."},
     {c:"Elbow forward, down to the jaw", d:"Full range each rep, elbow in front of the body."},
     {c:"Stand tall, no lean", d:"Ribs down. Don't lean away from the weight."}],
+  "Dumbbell overhead press": [
+    {c:"Ribs down, glutes tight", d:"Don't lean back to finish the rep. If the back arches, the weight is too heavy."},
+    {c:"Elbows a little forward", d:"Bells start at the shoulders with the elbows just in front of the body, not flared straight out."},
+    {c:"2 seconds down", d:"Lower to the shoulders under control, then press straight up."}],
   "Cossack squat": [
     {c:"Sit into the hip", d:"Shift into the hip and sit down, not just slide sideways."},
     {c:"Bell tight, chest up", d:"Keep the dumbbell close so the chest doesn't fold. To go deeper, press it forward as a counterweight."},

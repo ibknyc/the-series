@@ -102,6 +102,8 @@ export function exerciseKit(c){
     /* rotation: turning through the trunk, and resisting being turned */
     woodchop:  sl => sided((f,sd)=>reps("Cable woodchop","chopHigh","chopLow",10,2.6,"strength","Air cable set high, side-on to it, feet wide. Pull from the high shoulder down across to the opposite hip, turning through the hips and chest, arms long. Control it back up.",{track:"Cable woodchop",setup:8,flip:f,chips:[sl,sd]})),
     pallof:    sl => sided((f,sd)=>reps("Pallof press","pallofIn","pallofOut",10,3,"strength","Cable at chest height, stand side-on, handle at your chest. Press straight out, hold a beat, bring it back. Don't let it turn you: that's the work.",{track:"Pallof press",setup:8,flip:f,chips:[sl,sd]})),
+    /* two bells at once (Dec 17: the swap only offered barbell presses, and the dumbbells were logged as a bar) */
+    dbohp2:    sl => reps("Dumbbell overhead press","bbohdown","bbohup",r8+X,3,"strength","A dumbbell at each shoulder, palms forward. Glutes tight, ribs down, press straight up until the arms lock out. The weight is per hand.",{db:"AB",weight:wt(L),track:"Dumbbell overhead press",setup:12,chips:[sl]}),
     dbohp:     sl => sided((f,sd)=>reps("Single-arm press","ohdown","ohpress",r8+X,3,"strength","Glutes and ribs tight so the press comes from the shoulder, not the lower back.",{db:"B",weight:wt(L),track:"Single-arm press",setup:10,flip:f,chips:[sl,sd]}))
   };
   return {EX, HOME, BW, TRX, GYM, bridge, birddog, plank};

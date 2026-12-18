@@ -1,23 +1,25 @@
 /* Swap: the station's taken, or you're not feeling it. Another variant, another machine,
    another order, or skip it. On the finisher: skip the lot, or a Peloton class instead. */
 import { st } from "../store.js";
-import { CARDIO, MNAME, SWAP_POOL } from "../data/cardio.js";
-import { remainingUnitsInSet, dropSlot, unitFirst, swapVariant, swapMachine } from "../engine/plan-edit.js";
+import { MNAME, SWAP_POOL } from "../data/cardio.js";
+import { remainingUnitsInSet } from "../engine/plan-edit.js";
 import { P } from "./state.js";
 import { showStep } from "./view.js";
-import { retotal, finish, edit } from "./session.js";
+import { finish, edit } from "./session.js";
 import { sheetShow, sheetParts, sheetHead, clearNext, nextBtn, continueTo } from "./sheet.js";
 
-/* carry on from a rewritten step list */
-function replan({steps, start}){ P.steps=steps; P.i=start; continueTo(start); }
+/* carry on from a change to the plan, made with edit() so it survives the phone killing the app; the
+   exercise starts again from its set's first step (both sides of a single-arm move) */
+function replan(e){ const start=P.steps.findIndex(s=>s.unit===P.steps[P.i].unit); edit(e); P.i=start; continueTo(start); }
 
 function toMachine(from, to){
-  swapMachine(P.steps, P.i, from, to, CARDIO[from], CARDIO[to]);
+  edit({op:"machine", at:P.i, from, to});
   const t=P.t; showStep(); P.t=t; sheetShow(false);
 }
 function skipExercise(cur){
-  const r=dropSlot(P.steps, cur); P.steps=r.steps;
-  retotal(); if (r.start>=P.steps.length){ sheetShow(false); finish(); return; } continueTo(r.start);
+  const start=P.steps.findIndex(s=>s.unit===cur.unit);
+  edit({op:"dropSlot", at:P.i});
+  if (start>=P.steps.length){ sheetShow(false); finish(); return; } continueTo(start);
 }
 /* the finisher's bursts, all of them from here: gone, or a 20-minute Peloton class in their place.
    Made with edit(), so it survives the phone killing the app. */
@@ -45,10 +47,10 @@ export function openSwap(){
   }
   sheetHead("Station taken, or not feeling it?", `Instead of ${cur.name.toLowerCase()}`, "Skip it, or swap it");
   nextBtn(`Skip ${cur.name.toLowerCase()} today`, "Drops every set of it, nothing logged", false, ()=>skipExercise(cur));
-  (cur.vnames||[]).forEach((n,vi)=>{ if (vi===cur.vi) return; nextBtn(`Swap to ${n.toLowerCase()}`, "Also swaps the remaining sets", false, ()=>replan(swapVariant(P.steps, P.i, cur.slot, vi))); });
+  (cur.vnames||[]).forEach((n,vi)=>{ if (vi===cur.vi) return; nextBtn(`Swap to ${n.toLowerCase()}`, "Also swaps the remaining sets", false, ()=>replan({op:"swap", at:P.i, slot:cur.slot, vi})); });
   remainingUnitsInSet(P.steps, P.i).filter(u=>u!==cur.unit).forEach(u=>{
     const first=P.steps.find((s,k)=>k>P.i && s.unit===u);
-    nextBtn(`Do ${first.name.toLowerCase()} first`, "Come back to this one", false, ()=>replan(unitFirst(P.steps, cur, u)));
+    nextBtn(`Do ${first.name.toLowerCase()} first`, "Come back to this one", false, ()=>replan({op:"unitFirst", at:P.i, unit:u}));
   });
   nextBtn("Never mind", "", true, ()=>sheetShow(false));
   sheetShow(true);

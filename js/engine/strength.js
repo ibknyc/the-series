@@ -58,6 +58,9 @@ export function strengthBlocks(c, kit){
        A: hang, squat (leg press), pull (pulldown), push (DB bench), single-leg hinge, overhead press, rotation
        B: hang, hinge (DB RDL), push (incline), pull (cable row), squat (front-rack), lunge, rotation
      Rotation runs 2 sets. Legs off drops every leg slot and adds a second push and pull. */
+  /* the rest between exercises inside a gym round: walking to the next station, a sip. The player puts it
+     in after each set (player/setSheet.js), so you can skip it or pick another lift first (Dec 17). */
+  const BETWEEN = 45;
   function gymStrength(sets, rest){
     const bb=eq.barbell, sm=eq.smith, mc=eq.machines, bn=eq.bench, ac=eq.aircable, cable=mc||ac;
     const B = o.ab ? 1 : 0, P3 = phase>=3 && trx;
@@ -71,7 +74,7 @@ export function strengthBlocks(c, kit){
     const push  = SL("push", bn&&GYM.dbbench, bn&&GYM.dbincline, trx&&TRX.push, sm&&GYM.smithbench, bb&&GYM.bench, mc&&GYM.assistdip, BW.pushups(10+X));
     /* the glute bridge is the last resort: only when nothing else is ticked */
     const hinge = firstOr("hinge", bridge, bn&&GYM.dbslrdl, bn&&GYM.dbrdl, trx&&TRX.ham, sm&&GYM.smithrdl, bb&&(phase>=4?GYM.deadlift:GYM.bbrdl), mc&&GYM.legcurl, ac&&GYM.pullthrough, bn&&GYM.hipthrust);
-    const over  = SL("overhead", bn&&GYM.dbohp, bb&&GYM.landmine, trx&&TRX.y, sm&&GYM.smithohp, bb&&GYM.ohp, BW.pike(r8+X));
+    const over  = SL("overhead", bn&&GYM.dbohp, bn&&GYM.dbohp2, bb&&GYM.landmine, trx&&TRX.y, sm&&GYM.smithohp, bb&&GYM.ohp, BW.pike(r8+X));
     const lunge = bn ? SL("lunge", GYM.dbwalk, GYM.dbsplit, HOME.revlunge(r8+X)) : null;
     const pull2 = SL("pull2", mc&&GYM.cablerow, mc&&GYM.pulldown, mc&&GYM.assistpull, bn&&GYM.dbrow, EX.renegade(6+X));
     const push2 = SL("push2", bn&&GYM.dbincline, bn&&GYM.dbbench, mc&&GYM.assistdip, BW.pushups(10+X));
@@ -92,7 +95,7 @@ export function strengthBlocks(c, kit){
       for (let k=0;k<sl.v.length;k++){ const j=(i+k)%sl.v.length; if (!taken.has(sl.names[j])){ i=j; break; } }
       sl.di=i; taken.add(sl.names[i]);
     });
-    return circuit(sets, rest, list);
+    return circuit(sets, rest, list).map(s=>{ if (s.unit) s.restIn=BETWEEN; return s; });
   }
   const warmMachine = secs => warmM ? machineEasy(warmM, secs, "Warm-up", "Easy pace, nose breathing. You should be able to hold a conversation.") : null;
   const flush = () => gym && eq.rower ? machineEasy("rower", 180, "Flush", "Easy rowing. Let the heart rate come down before you stretch.") : null;

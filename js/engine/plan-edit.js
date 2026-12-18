@@ -1,7 +1,8 @@
 /* Changing a session while it runs: reorder, swap, drop. Each takes the step list and where
    you are in it (i), and returns the new list. Nothing here touches the timer or the screen. */
-import { tagUnit } from "./steps.js";
+import { tagUnit, restStep } from "./steps.js";
 import { pelotonClass } from "./cardio.js";
+import { CARDIO } from "../data/cardio.js";
 
 /* is step i the last step of its set? */
 export const unitEnds = (steps, i) => { const s=steps[i]; return !!(s && s.unit && (!steps[i+1] || steps[i+1].unit!==s.unit)); };
@@ -91,11 +92,25 @@ export function partToRide(steps, i, part, ride, ftp){
 }
 /* end the loop at i: the rest of it goes, getting home stays */
 export const endLoop = (steps, i) => steps.filter((s,k)=>!(k>i && s.part==="loop"));
+/* a rest put in after the set at i, before the next lift: between = between two exercises of a round */
+export function restAfter(steps, i, secs){ const r=restStep(secs); r.between=true; return insertAfter(steps, i, [r]); }
 /* One change made while the session runs, as a record that can be replayed onto the same session rebuilt
    (after the phone killed the app). e = {op:"choose", at, v} | {op:"again", at} | {op:"endLoop", at}
-   | {op:"dropPart", at, part} | {op:"partToRide", at, part, ride, ftp} */
+   | {op:"dropPart", at, part} | {op:"partToRide", at, part, ride, ftp}
+   and the lifting (Dec 17; until v70 these were lost on resume): {op:"unitNext", at, unit} | {op:"rest", at, secs}
+   | {op:"noRest", at} | {op:"stopLifting", at} | {op:"dropLater", at, slot} | {op:"dropSlot", at}
+   | {op:"unitFirst", at, unit} | {op:"swap", at, slot, vi} | {op:"machine", at, from, to} */
 export function applyEdit(steps, e){
   const s=steps[e.at];
+  if (e.op==="unitNext") return moveUnitNext(steps, e.at, e.unit);
+  if (e.op==="rest") return restAfter(steps, e.at, e.secs);
+  if (e.op==="noRest") return steps.filter((x,k)=>!(k===e.at+1 && x.isRest));
+  if (e.op==="stopLifting") return withoutLifting(steps, e.at);
+  if (e.op==="dropLater") return dropLater(steps, e.at, e.slot);
+  if (e.op==="dropSlot" && s) return dropSlot(steps, s).steps;
+  if (e.op==="unitFirst" && s) return unitFirst(steps, s, e.unit).steps;
+  if (e.op==="swap") return swapVariant(steps, e.at, e.slot, e.vi).steps;
+  if (e.op==="machine" && CARDIO[e.from] && CARDIO[e.to]){ swapMachine(steps, e.at, e.from, e.to, CARDIO[e.from], CARDIO[e.to]); return steps.slice(); }
   if (e.op==="choose" && s && s.pick){ const nu=s.pick(e.v); nu[0].asked=true; return replaceGroup(steps, e.at, nu); }
   if (e.op==="again" && s && s.again) return insertAfter(steps, e.at, s.again());
   if (e.op==="endLoop") return endLoop(steps, e.at);
