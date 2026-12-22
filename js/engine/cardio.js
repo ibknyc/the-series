@@ -69,6 +69,17 @@ export function pelotonRide(pel, ftp, tip){
   w.mach="peloton"; w.zone="PZ 1–3";
   return [w, ride];
 }
+/* a ride in the finisher's place: your own, nothing prescribed (kind "own"), or a Peloton class. It counts on
+   past its minutes until you tap Next. */
+export function finisherRide(ride, ftp){
+  let s;
+  if (ride.kind==="own"){
+    s=step("Bike finisher","cardio","Your ride, your call. Pick a class or just pedal. It keeps counting until you tap Next.",
+      cardioSeq("peloton",ride.mins*60,.7,"Ride"),{chips:["Bike",fmtSecs(ride.mins*60)]});
+    s.mach="peloton"; s.zone="";
+  } else s=pelotonClass(ride, ftp);
+  s.part="finisher"; return s;
+}
 /* Peloton: you ride a class; the app times it and logs it. tip: for a ride the app times (the 4×4), how the
    last one went */
 export function pelotonClass(pel, ftp, tip){

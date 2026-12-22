@@ -1,5 +1,5 @@
 /* Swap: the station's taken, or you're not feeling it. Another variant, another machine,
-   another order, or skip it. On the finisher: skip the lot, or a Peloton class instead. */
+   another order, or skip it. On the finisher: skip the lot, or ride instead: your own, or a class. */
 import { st } from "../store.js";
 import { MNAME, SWAP_POOL } from "../data/cardio.js";
 import { remainingUnitsInSet } from "../engine/plan-edit.js";
@@ -28,6 +28,8 @@ function finisherSheet(){
   const ride = P.loc==="gym" ? st.eq.gympel : st.eq.peloton;
   sheetHead("The finisher: short bursts to end on", "Skip it, or ride instead", "Your call");
   nextBtn("Skip the finisher", "Straight on to what's next, nothing logged", false, ()=>{ edit({op:"dropPart", at:P.i, part:"finisher"}); afterEdit(); });
+  if (ride) nextBtn("My own ride", "Nothing prescribed. It counts until you tap Next", false,
+    ()=>{ edit({op:"partToRide", at:P.i, part:"finisher", ride:{kind:"own", mins:10}, ftp:null}); afterEdit(); });
   if (ride) nextBtn("Peloton instead · 20 min", "A 20-minute HIIT or Tabata class, timed by the app", false,
     ()=>{ edit({op:"partToRide", at:P.i, part:"finisher", ride:{kind:"ivl", mins:20}, ftp:st.ftp||null}); afterEdit(); });
   nextBtn("Never mind", "", true, ()=>sheetShow(false));

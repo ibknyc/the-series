@@ -11,6 +11,7 @@ import { gymMode, riding } from "./cardioChoice.js";
 import { missingPatterns, balanceOn } from "./balance.js";
 import { x4Coach, x4Today } from "./coach.js";
 import { eqToday } from "./gear.js";
+import { finisherPick } from "./swaps.js";
 
 export const loggedToday = () => realLog().filter(l=>l.d===today());
 export const isSecond = () => (st.secOv && st.secOv.d===today()) ? st.secOv.v : loggedToday().length>0;
@@ -38,7 +39,7 @@ export function optionsFor(rec){
     mixN: realLog().filter(l=>l.t==="mix").length,
     hangT: hangTarget(),
     legsOff: legsOff(),
-    swaps: st.swaps || null,
+    swaps: st.swaps || null, finisher: finisherPick(),
     /* a short block for patterns the week has missed, if you added it today */
     balance: balanceOn() ? missingPatterns() : null,
     /* an easy day at the gym: steady on the machine you last picked for it */

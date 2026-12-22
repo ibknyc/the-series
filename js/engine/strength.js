@@ -1,7 +1,7 @@
 /* The lifting blocks: the home circuit, the gym circuit, and what goes around them.
    Which exercise fills which slot, and in what order, is decided here. */
 import { T, step, reps, repeat, SL, circuit, tag } from "./steps.js";
-import { cardioSeq, machineEasy } from "./cardio.js";
+import { cardioSeq, machineEasy, finisherRide } from "./cardio.js";
 import { deadHang } from "./isometrics.js";
 import { fmtSecs } from "../util/format.js";
 
@@ -21,6 +21,8 @@ export function strengthBlocks(c, kit){
   /* 30-second bursts to finish: this is where the heart rate climbs */
   function homeFinisher(){
     if (R) return [];
+    /* o.finisher: what you picked instead of the bursts, a ride or nothing */
+    if (o.finisher) return o.finisher.kind==="none" ? [] : [finisherRide(o.finisher, o.ftp)];
     const rounds=(phase<=2?2:3)+(G?1:0), out=[];
     const moves=[
       ()=>step("Finisher: skater hops","cardio","Side to side, land on one foot, stick it for a beat. Small hops count.",repeat(10,i=>[T("esquiva",1.5,"Hop",i%2===1)]),{chips:["30s"]}),

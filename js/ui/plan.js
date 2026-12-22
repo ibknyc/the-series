@@ -12,7 +12,7 @@ import { liftedRecently } from "../progress/recovery.js";
 import { currentOption } from "../progress/suggest.js";
 import { estW, homeInv, curW } from "../progress/weights.js";
 import { holdBest } from "../progress/holds.js";
-import { setSwap } from "../progress/swaps.js";
+import { setSwap, setFinisher, finisherOptions } from "../progress/swaps.js";
 import { stageOf } from "../progress/stages.js";
 import { unlockAudio } from "../player/audio.js";
 import { start, resume } from "../player/session.js";
@@ -35,26 +35,33 @@ function renderNote(){
   else pn.hidden=true;
   if (pn.hidden || st.rec==="red") pn.style.borderLeftColor="";
 }
-/* the session in blocks: name, minutes, and what's in it. Lifts get a line each with today's weight and the
-   rounds; everything else, its moves on one line. The finisher is named as such (it can be skipped or swapped). */
-/* a lift with a Swap button: the other exercises its slot offers, picked here for good */
-let swapping=null;   /* the slot whose choices are open */
+/* a Swap button on a line of the session, and under it the choices when it's open. They stick until changed.
+   key = what's being swapped; opts = [{name, on, pick}] */
+let swapping=null;   /* the key whose choices are open */
+function chooser(line, key, what, opts, note){
+  const open=swapping===key, b=document.createElement("button"); b.type="button"; b.className="linkbtn lswap"; b.textContent=open?"Done":"Swap";
+  b.setAttribute("aria-expanded", String(open)); b.setAttribute("aria-label", `${open?"Done swapping":"Swap"} ${what}`);
+  b.onclick=()=>{ swapping = open ? null : key; changed(); }; line.appendChild(b);
+  if (!open) return;
+  const row=document.createElement("div"); row.className="chiprow";
+  opts.forEach(o=>{ const c=document.createElement("button"); c.type="button"; c.textContent=o.name; c.setAttribute("aria-pressed", String(!!o.on));
+    c.onclick=()=>{ o.pick(); commit(); }; row.appendChild(c); });
+  const p=document.createElement("small"); p.textContent=note; line.append(row, p);
+}
 function liftLine(s){
   const li=document.createElement("li"), w=s.track ? curW(s) : 0;
-  const t=document.createElement("span"); t.innerHTML=`${s.name.replace(/^Finisher: /,"")}${w?` <b>${w} lb</b>`:""}`; li.appendChild(t);
-  if (!s.slot || !s.vnames || s.vnames.length<2) return li;
-  const open=swapping===s.slot, b=document.createElement("button"); b.type="button"; b.className="linkbtn lswap"; b.textContent=open?"Done":"Swap";
-  b.setAttribute("aria-expanded", String(open)); b.setAttribute("aria-label", `${open?"Done swapping":"Swap"} ${s.name}`);
-  b.onclick=()=>{ swapping = open ? null : s.slot; changed(); }; li.appendChild(b);
-  if (open){
-    const row=document.createElement("div"); row.className="chiprow";
-    s.vnames.forEach(n=>{ const c=document.createElement("button"); c.type="button"; c.textContent=n; c.setAttribute("aria-pressed", String(n===s.name));
-      c.onclick=()=>{ setSwap(s, n); commit(); }; row.appendChild(c); });
-    const p=document.createElement("small"); p.textContent = s.standsFor ? `In place of ${s.standsFor.toLowerCase()} from now on.` : "Your pick stays from now on, until you change it.";
-    li.append(row, p);
-  }
+  const t=document.createElement("span"); t.innerHTML=`${s.name}${w?` <b>${w} lb</b>`:""}`; li.appendChild(t);
+  if (s.slot && s.vnames && s.vnames.length>1) chooser(li, s.slot, s.name, s.vnames.map(n=>({name:n, on:n===s.name, pick:()=>setSwap(s, n)})),
+    s.standsFor ? `In place of ${s.standsFor.toLowerCase()} from now on.` : "Your pick stays from now on, until you change it.");
   return li;
 }
+function finisherLine(what){
+  const li=document.createElement("li"), t=document.createElement("span"); t.textContent=what; li.appendChild(t);
+  chooser(li, "finisher", "the finisher", finisherOptions().map(f=>({name:f.name, on:f.on, pick:()=>setFinisher(f.v)})), "Your pick stays from now on, until you change it.");
+  return li;
+}
+/* the session in blocks: name, minutes, and what's in it. Lifts get a line each with today's weight and the
+   rounds; everything else, its moves on one line. The finisher is named as such (it can be skipped or swapped). */
 const NOT_A_MOVE = /^(Breathe|Rest)$/;
 function renderBlocks(steps){
   const groups=[];
@@ -62,19 +69,23 @@ function renderBlocks(steps){
     const key = s.part==="finisher" ? "finisher" : s.block, g=groups.at(-1);
     if (g && g.key===key) g.steps.push(s); else groups.push({key, steps:[s]});
   });
+  /* the home finisher can be swapped, and brought back when it's off (its place is after the lifting) */
+  const ownFin = st.type!=="cardio" && sessionFor(st.rec, {finisher:null}).some(s=>s.part==="finisher");
+  if (ownFin && !groups.some(g=>g.key==="finisher")) groups.splice(groups.findIndex(g=>g.key==="strength")+1, 0, {key:"finisher", steps:[]});
   const ul=$("planBlocks"); ul.innerHTML="";
   groups.forEach(g=>{
-    const B=BLOCKS[g.steps[0].block]||{name:g.key, color:"var(--ink-2)"}, mins=Math.max(1, Math.round(planned(g.steps)/60));
+    const fin = ownFin && g.key==="finisher", B=BLOCKS[g.steps[0] ? g.steps[0].block : "cardio"]||{name:g.key, color:"var(--ink-2)"}, mins=Math.max(1, Math.round(planned(g.steps)/60));
     const moves=[]; g.steps.forEach(s=>{ if (!s.isRest && !NOT_A_MOVE.test(s.name) && !moves.some(m=>m.name===s.name)) moves.push(s); });
-    if (!moves.length) return;
+    if (!moves.length && !fin) return;
     const li=document.createElement("li");
     const lift = g.key==="strength";
     const rounds = lift ? Math.max(...moves.map(s=>s.sets||1)) : 0;
-    const what = lift
+    const what = lift || fin
       ? ""
       : `<small>${moves.slice(0,6).map(s=>s.name.replace(/^Finisher: /,"")).join(" · ")}${moves.length>6?` · and ${moves.length-6} more`:""}</small>`;
     const name = g.key==="finisher" ? "Finisher" : B.name;
-    li.innerHTML=`<i style="background:${B.color}"></i><div><b>${name}</b>${rounds>1?` · ${rounds} rounds`:""}${what}</div><span class="d">${mins} min</span>`;
+    li.innerHTML=`<i style="background:${B.color}"></i><div><b>${name}</b>${rounds>1?` · ${rounds} rounds`:""}${what}</div><span class="d">${moves.length ? mins+" min" : ""}</span>`;
+    if (fin){ const l=document.createElement("ul"); l.className="lifts"; l.appendChild(finisherLine(moves.map(s=>s.name.replace(/^Finisher: /,"")).join(", ").replace(/^./,c=>c.toUpperCase()) || "None today")); li.children[1].appendChild(l); }
     if (lift){ const l=document.createElement("ul"); l.className="lifts"; moves.forEach(m=>l.appendChild(liftLine(m))); li.children[1].appendChild(l); }
     ul.appendChild(li);
   });

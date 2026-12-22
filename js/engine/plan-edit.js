@@ -1,7 +1,7 @@
 /* Changing a session while it runs: reorder, swap, drop. Each takes the step list and where
    you are in it (i), and returns the new list. Nothing here touches the timer or the screen. */
 import { tagUnit, restStep } from "./steps.js";
-import { pelotonClass } from "./cardio.js";
+import { finisherRide } from "./cardio.js";
 import { CARDIO } from "../data/cardio.js";
 
 /* is step i the last step of its set? */
@@ -99,7 +99,7 @@ export const insertAfter = (steps, i, nu) => [...steps.slice(0,i+1), ...nu, ...s
 /* the finisher, from i on: gone, or a Peloton class in its place (ride = {kind, mins}) */
 export const dropPart = (steps, i, part) => steps.filter((s,k)=>!(k>=i && s.part===part));
 export function partToRide(steps, i, part, ride, ftp){
-  const out=dropPart(steps, i, part), s=pelotonClass(ride, ftp); s.part=part; s.swappedFrom="Finisher";
+  const out=dropPart(steps, i, part), s=finisherRide(ride, ftp); s.part=part; s.swappedFrom="Finisher";
   out.splice(i, 0, s); return out;
 }
 /* end the loop at i: the rest of it goes, getting home stays */

@@ -9,6 +9,7 @@ import { standingSwaps } from "./plan-edit.js";
 const SESSIONS = {mix: mixSession, yoga: yogaSession, strength: strengthSession, cardio: cardioSession, full: fullSession};
 
 /* o.swaps: exercises you always want in place of others (plan-edit.js).
+   o.finisher: {kind:"own"|"ivl"|"none", mins}, in place of the home finisher's bursts.
    o.balance: movement patterns to add a short block for, if today's session doesn't cover them */
 export function build(o){
   const c = makeContext(o), kit = exerciseKit(c), d = {...c, ...kit, ...strengthBlocks(c, kit)};
