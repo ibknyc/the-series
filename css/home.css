@@ -230,3 +230,10 @@ details.plan[open] summary{margin-bottom:8px}
 .nudge p{flex:1 1 100%;margin:0;font-size:15px}
 .nudge .linkbtn{min-height:44px;font-size:15px}
 .nudge .no{color:var(--ink-2);font-weight:400}
+/* swapping a lift for good, under today's session */
+.pblocks .lifts li{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
+.pblocks .lifts li>span{flex:1 1 0;min-width:0}
+.pblocks .lswap{min-height:44px;font-size:14px;color:var(--ink-2);font-weight:400}
+.pblocks .lifts .chiprow,.pblocks .lifts small{flex:1 1 100%}
+.pblocks .lifts .chiprow{margin:6px 0 4px}
+.pblocks .lifts small{margin-bottom:8px}

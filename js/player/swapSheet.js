@@ -47,7 +47,7 @@ export function openSwap(){
   }
   sheetHead("Station taken, or not feeling it?", `Instead of ${cur.name.toLowerCase()}`, "Skip it, or swap it");
   nextBtn(`Skip ${cur.name.toLowerCase()} today`, "Drops every set of it, nothing logged", false, ()=>skipExercise(cur));
-  (cur.vnames||[]).forEach((n,vi)=>{ if (vi===cur.vi) return; nextBtn(`Swap to ${n.toLowerCase()}`, "Also swaps the remaining sets", false, ()=>replan({op:"swap", at:P.i, slot:cur.slot, vi})); });
+  (cur.vnames||[]).forEach((n,vi)=>{ if (vi===cur.vi) return; nextBtn(`Swap to ${n.toLowerCase()}`, "The remaining sets too, just for today", false, ()=>replan({op:"swap", at:P.i, slot:cur.slot, vi})); });
   remainingUnitsInSet(P.steps, P.i).filter(u=>u!==cur.unit).forEach(u=>{
     const first=P.steps.find((s,k)=>k>P.i && s.unit===u);
     nextBtn(`Do ${first.name.toLowerCase()} first`, "Come back to this one", false, ()=>replan({op:"unitFirst", at:P.i, unit:u}));

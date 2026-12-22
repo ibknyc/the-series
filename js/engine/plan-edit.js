@@ -67,6 +67,18 @@ export function swapVariant(steps, i, slot, vi){
   }
   return {steps:out, start};
 }
+/* the exercises you always want in place of others: swaps = {name: name}. Each only applies where the slot offers
+   the other one. The step keeps what it stands for (s.standsFor), so the home screen can put it back. */
+export function standingSwaps(steps, swaps){
+  const done=new Set();
+  steps.slice().forEach(s=>{
+    if (!s.slot || done.has(s.slot)) return; done.add(s.slot);
+    const vi=(s.vnames||[]).indexOf(swaps[s.name]); if (vi<0 || vi===s.vi) return;
+    steps=swapVariant(steps, steps.findIndex(x=>x.slot===s.slot), s.slot, vi).steps;
+    steps.forEach(x=>{ if (x.slot===s.slot){ x.standsFor=s.name; delete x.swappedFrom; } });
+  });
+  return steps;
+}
 /* move every remaining block on one machine to another. A and B are the machines' entries in CARDIO. */
 export function swapMachine(steps, i, from, to, A, B){
   for (let k=i;k<steps.length;k++){ const s=steps[k]; if (s.mach!==from) continue;

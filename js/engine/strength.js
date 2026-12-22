@@ -42,7 +42,7 @@ export function strengthBlocks(c, kit){
     /* single-leg ladder: reverse lunge (P2), Bulgarian split squat (P3), skater squat (P4) */
     const leg = n => SL("squat", phase>=4 ? HOME.skater(n-2) : phase===3 ? HOME.bss(n) : HOME.revlunge(n), phase>=3 ? HOME.walklunge(2*n) : HOME.bss(n), EX.goblet(n+2), BW.squat(n));
     const hingeSL = n => HB ? SL("hinge", HOME.bstance(n+2), HOME.slrdl(n), EX.rdl(n+2), bridge) : SL("hinge", HOME.slrdl(n), HOME.bstance(n+2), EX.rdl(n+2), bridge);
-    const lateral = n => SL("lateral", phase>=3 ? HOME.cossack(n) : HOME.latlunge(n), phase>=3 ? HOME.latlunge(n) : HOME.cossack(Math.max(5,n-2)));
+    const lateral = n => SL("lateral", HOME.latlunge(n), HOME.latdrive(Math.max(5,n-2)), HOME.skaterhop(n));
     const push  = n => SL("push", EX.press(n), BW.pushups(n));
     const pull  = n => SL("pull", EX.row(n), EX.renegade(Math.max(6,n-2)));
     if (phase===1) list = extended ? [squat(8+X), push(6+X), SL("bridge",bridge), SL("birddog",birddog), SL("plank",plank)] : [SL("bridge",bridge), SL("birddog",birddog), SL("plank",plank)];

@@ -1,7 +1,7 @@
 /* Today's session: the note above it when something's worth saying, the session block by block (always in
    view: the lifts and their weights before you start), every step under a fold, and the Start button. */
 import { $ } from "../util/dom.js";
-import { st, commit, live } from "../store.js";
+import { st, commit, changed, live } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS, TYPE_NAME } from "../data/catalog.js";
 import { GUIDE } from "../data/guide.js";
@@ -12,6 +12,7 @@ import { liftedRecently } from "../progress/recovery.js";
 import { currentOption } from "../progress/suggest.js";
 import { estW, homeInv, curW } from "../progress/weights.js";
 import { holdBest } from "../progress/holds.js";
+import { setSwap } from "../progress/swaps.js";
 import { stageOf } from "../progress/stages.js";
 import { unlockAudio } from "../player/audio.js";
 import { start, resume } from "../player/session.js";
@@ -36,6 +37,24 @@ function renderNote(){
 }
 /* the session in blocks: name, minutes, and what's in it. Lifts get a line each with today's weight and the
    rounds; everything else, its moves on one line. The finisher is named as such (it can be skipped or swapped). */
+/* a lift with a Swap button: the other exercises its slot offers, picked here for good */
+let swapping=null;   /* the slot whose choices are open */
+function liftLine(s){
+  const li=document.createElement("li"), w=s.track ? curW(s) : 0;
+  const t=document.createElement("span"); t.innerHTML=`${s.name.replace(/^Finisher: /,"")}${w?` <b>${w} lb</b>`:""}`; li.appendChild(t);
+  if (!s.slot || !s.vnames || s.vnames.length<2) return li;
+  const open=swapping===s.slot, b=document.createElement("button"); b.type="button"; b.className="linkbtn lswap"; b.textContent=open?"Done":"Swap";
+  b.setAttribute("aria-expanded", String(open)); b.setAttribute("aria-label", `${open?"Done swapping":"Swap"} ${s.name}`);
+  b.onclick=()=>{ swapping = open ? null : s.slot; changed(); }; li.appendChild(b);
+  if (open){
+    const row=document.createElement("div"); row.className="chiprow";
+    s.vnames.forEach(n=>{ const c=document.createElement("button"); c.type="button"; c.textContent=n; c.setAttribute("aria-pressed", String(n===s.name));
+      c.onclick=()=>{ setSwap(s, n); commit(); }; row.appendChild(c); });
+    const p=document.createElement("small"); p.textContent = s.standsFor ? `In place of ${s.standsFor.toLowerCase()} from now on.` : "Your pick stays from now on, until you change it.";
+    li.append(row, p);
+  }
+  return li;
+}
 const NOT_A_MOVE = /^(Breathe|Rest)$/;
 function renderBlocks(steps){
   const groups=[];
@@ -52,10 +71,11 @@ function renderBlocks(steps){
     const lift = g.key==="strength";
     const rounds = lift ? Math.max(...moves.map(s=>s.sets||1)) : 0;
     const what = lift
-      ? `<ul class="lifts">${moves.map(s=>{ const w=s.track ? curW(s) : 0; return `<li>${s.name.replace(/^Finisher: /,"")}${w?` <b>${w} lb</b>`:""}</li>`; }).join("")}</ul>`
+      ? ""
       : `<small>${moves.slice(0,6).map(s=>s.name.replace(/^Finisher: /,"")).join(" · ")}${moves.length>6?` · and ${moves.length-6} more`:""}</small>`;
     const name = g.key==="finisher" ? "Finisher" : B.name;
     li.innerHTML=`<i style="background:${B.color}"></i><div><b>${name}</b>${rounds>1?` · ${rounds} rounds`:""}${what}</div><span class="d">${mins} min</span>`;
+    if (lift){ const l=document.createElement("ul"); l.className="lifts"; moves.forEach(m=>l.appendChild(liftLine(m))); li.children[1].appendChild(l); }
     ul.appendChild(li);
   });
 }

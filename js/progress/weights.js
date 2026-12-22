@@ -9,7 +9,7 @@ export const defW = s => parseFloat(s.weight)||0;
    Dumbbell loads are per hand where the lift uses two (front-rack squat: 2 x 40 next to a 260 leg press).
    RIR then fine-tunes it from the first set. */
 export const RATIO = {
-  squat:{"Leg press":1,"Back squat":.5,"Smith squat":.45,"Front-rack DB squat":.15,"Split squat":.1,"Bulgarian split squat":.085,"Reverse lunge":.1,"Walking lunge":.1,"Skater squat":.06,"Lateral lunge":.1,"Cossack squat":.06},
+  squat:{"Leg press":1,"Back squat":.5,"Smith squat":.45,"Front-rack DB squat":.15,"Split squat":.1,"Bulgarian split squat":.085,"Reverse lunge":.1,"Walking lunge":.1,"Skater squat":.06,"Lateral lunge":.1,"Lateral lunge, knee drive":.07,"Cossack squat":.06},
   push:{"Dumbbell bench press":1,"Dumbbell press":.9,"Incline dumbbell press":.8,"Single-arm press":.6,"Dumbbell overhead press":.75,"Bench press":2,"Smith bench press":1.8,"Overhead press":1.3,"Smith overhead press":1.2},
   pull:{"Lat pulldown":1,"Seated cable row":1,"Dumbbell row":.35,"Single-arm row":.3,"Renegade row":.15,"Barbell row":.75,"Smith row":.7},
   hinge:{"Dumbbell RDL":1,"Barbell RDL":2,"Smith RDL":1.8,"Deadlift":2.5,"Single-leg RDL":.75,"B-stance RDL":.75,"Glute bridge":1.5,"Dumbbell hip thrust":1.5,"Leg curl":1.5,"Suitcase hold":1}

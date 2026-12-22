@@ -155,7 +155,7 @@ function persist(){
   P.savedAt=Date.now();
   const cs=P.steps[P.i], now=Date.now();
   live.write({sid:P.sid, i:P.i, t:P.t, gap:P.gap||0, name:cs.name, run:P.run && !P.sheet,
-    at:now, type:P.type, loc:P.loc, rec:P.rec||st.rec, startedAt:P.startedAt, edits:P.edits, loopAt:P.loopAt||0,
+    at:now, type:P.type, loc:P.loc, rec:P.rec||st.rec, startedAt:P.startedAt, edits:P.edits, loopAt:P.loopAt||0, swaps:P.swaps||null,
     /* where the step in progress would end: how long the session ran, if it's never reopened */
     ends: now + Math.max(0, cs.dur-P.t)*1000,
     /* a leg or a ride in progress logs nothing until you leave it. If this session is never picked back up,
@@ -245,7 +245,7 @@ function run(){ cancelFrame(); nextFrame(false); }
 export function start(){
   /* a session still open from before (the phone killed the app) is kept as it stood, not left hanging */
   settleLive();
-  P.steps=sessionFor(st.rec); P.whoop=whoopFor(st.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.type=st.type; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; P.edits=[]; P.tip=null; P.loopAt=0; $("pAway").hidden=true;
+  P.steps=sessionFor(st.rec); P.whoop=whoopFor(st.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.type=st.type; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; P.edits=[]; P.swaps=st.swaps||null; P.tip=null; P.loopAt=0; $("pAway").hidden=true;
   P.sid = newEntry({d:today(), start:hhmm(new Date()), end:"", m:0, done:"partial", live:true}).id;
   show("player");
   renderSound(); snapPose(P.steps[0].seq[0].pose);
@@ -257,7 +257,9 @@ export function resume(r){
   /* rebuild the same session: it has to be built as it was at the start, before this entry existed */
   const e=entryById(r.sid); st.log=st.log.filter(l=>l!==e);
   const keep={type:st.type, loc:st.loc}; st.type=r.type; st.loc=r.loc;
-  P.steps=sessionFor(r.rec);
+  /* with the standing swaps it started with, even if you changed them since */
+  P.swaps = "swaps" in r ? r.swaps : st.swaps||null;
+  P.steps=sessionFor(r.rec, {swaps:P.swaps});
   st.type=keep.type; st.loc=keep.loc; st.log.push(e); sortLog();
   /* the changes made while it ran, made again */
   P.edits=(r.edits||[]).slice(); P.edits.forEach(x=>{ P.steps=applyEdit(P.steps, x); }); P.tip=null; P.loopAt=r.loopAt||0;

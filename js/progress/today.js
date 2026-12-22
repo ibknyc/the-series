@@ -38,6 +38,7 @@ export function optionsFor(rec){
     mixN: realLog().filter(l=>l.t==="mix").length,
     hangT: hangTarget(),
     legsOff: legsOff(),
+    swaps: st.swaps || null,
     /* a short block for patterns the week has missed, if you added it today */
     balance: balanceOn() ? missingPatterns() : null,
     /* an easy day at the gym: steady on the machine you last picked for it */

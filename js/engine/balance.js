@@ -15,7 +15,7 @@ function balanceBlock(d, need){
   const {GYM, HOME, EX, BW, plank, gym, eq, X} = d, cable = gym && (eq.machines || eq.aircable);
   const SLOTS = {
     singleleg: ()=>SL("bal-singleleg", gym && eq.bench && GYM.dbsplit, HOME.revlunge(8+X)),
-    lateral:   ()=>SL("bal-lateral", HOME.latlunge(8+X), HOME.cossack(6)),
+    lateral:   ()=>SL("bal-lateral", HOME.latlunge(8+X), HOME.latdrive(6), HOME.skaterhop(8)),
     core:      ()=>SL("bal-core", BW.sideplank(30), plank),
     rotation:  ()=>SL("bal-rotation", cable && GYM.woodchop, cable && GYM.pallof, EX.chop(10))
   };

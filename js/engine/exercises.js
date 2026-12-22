@@ -1,6 +1,6 @@
 /* The exercise library: every loaded or bodyweight move, as a function of today's context.
    Each entry takes its reps (or seconds) and returns a slot variant: sl => step(s). */
-import { reps, hold, sided } from "./steps.js";
+import { T, step, reps, hold, sided, repeat } from "./steps.js";
 
 export function exerciseKit(c){
   const {G, X, gym, useDb, H, L, wt, dbo, main, r10, r8, T4} = c;
@@ -43,7 +43,9 @@ export function exerciseKit(c){
     bss: n => sl => sided((f,s)=> reps("Bulgarian split squat","splittop","splitsquat",n,3,"strength","Back foot on the couch or a chair. Drop straight down, front heel planted, slight forward lean for more glute.",{...(useDb?dbo("AB",H,"Bulgarian split squat"):{}),flip:f,chips:[sl,s]})),
     slrdl: n => sl => sided((f,s)=> reps("Single-leg RDL","slrdlTop","slrdlBottom",n,3.4,"strength","Stand on one leg, one bell in the opposite hand. Push the free leg back as you hinge, hips square to the floor, bell close to the standing leg.",{...(useDb?dbo("B",H,"Single-leg RDL"):{}),flip:f,chips:[sl,s]})),
     latlunge: n => sl => sided((f,s)=> reps("Lateral lunge","mountain","latB",n,3,"strength","Big step to the side, sit back over that foot, other leg straight. Push back to standing. One bell at your chest.",{...(useDb?dbo("B",H,"Lateral lunge"):{}),flip:f,chips:[sl,s]})),
-    cossack: n => sl => sided((f,s)=> reps("Cossack squat","latB","latB",n,3.4,"strength","Wide stance, sink all the way down over one foot, the other leg long with toes up. Shift across low, like a negativa. Bell at your chest as a counterweight.",{...(useDb?dbo("B",L,"Cossack squat"):{}),flip:f,chips:[sl,s]})),
+/* these two took the Cossack squat's place (Dec 22: awkward, and hard to tell if it was right) */
+    latdrive: n => sl => sided((f,s)=> reps("Lateral lunge, knee drive","kneeUp","latB",n,3.4,"strength","Step out to the side and sit back over that foot. Push off it, stand tall on the other leg and bring the knee to hip height. Pause a beat before the next one.",{...(useDb?dbo("B",L,"Lateral lunge, knee drive"):{}),flip:f,chips:[sl,s]})),
+    skaterhop: n => sl => { const r=step("Skater hops","strength","Side to side, land soft on one foot and hold it for a beat. Small hops count. No weight.",repeat(2*n,i=>[T("esquiva",1.8,"Hop",i%2===1)]),{chips:[sl,`${n} each side`]}); r.reps=n; return r; },
     skater: n => sl => sided((f,s)=> reps("Skater squat","splittop","splitsquat",n,3.4,"strength","Stand on one leg, back knee bends and lowers toward the floor behind you. Light bell held out front to balance.",{...(useDb?dbo("B",L,"Skater squat"):{}),flip:f,chips:[sl,s]}))
   };
   const bridge = sl => useDb

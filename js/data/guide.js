@@ -20,7 +20,7 @@ export const GUIDE = {
   "Walking lunges":        {s:["Static lunges, stay in place","Long steps, back knee kisses the floor","1-second pause at the bottom of every step"]},
   "Skater squat":          {s:["Hold a doorframe, shallow range","Back knee down to a cushion","Back knee to the floor, no hands"]},
   "Lateral lunge":         {s:["Shorter step, hand on a chair","Full step, sit back over the foot","Lunge, then balance on the standing leg"]},
-  "Cossack squat":         {s:["Hold a doorframe, half depth","Full depth, toes up on the long leg","No hands, bell held out in front"]},
+  "Lateral lunge, knee drive":{s:["Fingertips on a wall for the knee drive","No hands, pause at the top","Slow 3-second sit, or a heavier bell"]},
   "TRX pistol squat":      {s:["Both feet: TRX squat","Pistol, straps for balance","Pistol, straps only on the way up"]},
   /* hinge */
   "Single-leg RDL":        {s:["Kickstand: back toes stay on the floor","Free leg floats back, bell close","2-second pause at the bottom, or go heavier"]},
@@ -185,10 +185,14 @@ export const CUES = {
     {c:"Ribs down, glutes tight", d:"Don't lean back to finish the rep. If the back arches, the weight is too heavy."},
     {c:"Elbows a little forward", d:"Bells start at the shoulders with the elbows just in front of the body, not flared straight out."},
     {c:"2 seconds down", d:"Lower to the shoulders under control, then press straight up."}],
-  "Cossack squat": [
-    {c:"Sit into the hip", d:"Shift into the hip and sit down, not just slide sideways."},
-    {c:"Bell tight, chest up", d:"Keep the dumbbell close so the chest doesn't fold. To go deeper, press it forward as a counterweight."},
-    {c:"Straight-leg toes up", d:"Heel down, toes to the ceiling on the straight leg."}],
+  "Lateral lunge": [
+    {c:"Hips back, not down", d:"Sit back like there's a chair behind you. The knee stays over the foot."},
+    {c:"Whole foot on the floor", d:"Heel stays down on the leg you sit into. If it lifts, step a little shorter."},
+    {c:"Other leg long", d:"Keep it straight, foot flat, chest up."}],
+  "Lateral lunge, knee drive": [
+    {c:"Hips back, not down", d:"Sit back like there's a chair behind you. The knee stays over the foot."},
+    {c:"Whole foot on the floor", d:"Heel stays down on the leg you sit into. If it lifts, step a little shorter."},
+    {c:"Push, then pause", d:"Drive off the bent leg and hold the knee at hip height for a beat before the next rep."}],
   /* the gym's Keiser chop is the cable woodchop here */
   "Dumbbell woodchop": CHOP,
   "Cable woodchop": CHOP
