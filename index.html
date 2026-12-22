@@ -144,6 +144,7 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
   <div class="tab" id="tabProgress" hidden>
     <header class="tday"><h1>Progress</h1><div class="seg" id="prRange" style="--n:3" role="group" aria-label="How far back"></div></header>
     <section class="pcard"><h2>Hard minutes a week <small>goal 10</small></h2><div id="prHard"></div></section>
+    <section class="pcard"><h2>Recovery <small>weekly average, from WHOOP</small></h2><div id="prRec"></div></section>
     <section class="pcard"><h2>Body <small>weekly check-in</small></h2><div id="prBody"></div>
       <div class="checkin">
         <label>Waist<span class="inwrap"><input id="ciWaist" type="number" inputmode="decimal" step="0.1" min="0" max="80" placeholder="—"><span>in</span></span></label>

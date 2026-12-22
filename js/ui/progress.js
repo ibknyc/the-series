@@ -6,7 +6,7 @@ import { fmtSecs } from "../util/format.js";
 import { st, commit } from "../store.js";
 import { GATES } from "../data/catalog.js";
 import { HARD_GOAL } from "../progress/effort.js";
-import { hardByWeek, liftsRanked, liftSeries, holdSeries, stairSeries, bodySeries, checkIn, lastCheckIn } from "../progress/trends.js";
+import { hardByWeek, liftsRanked, liftSeries, holdSeries, stairSeries, bodySeries, recoverySeries, checkIn, lastCheckIn } from "../progress/trends.js";
 
 const RANGES=[{id:"8", name:"8 wk"}, {id:"26", name:"6 mo"}, {id:"all", name:"All"}];
 let range="all";   /* Dec 17: from the start, so progress shows */
@@ -41,6 +41,13 @@ function renderHard(){
     <i class="goal" style="bottom:${(HARD_GOAL/top*100).toFixed(1)}%"></i>${w.map((v,i)=>`<span class="${v>=HARD_GOAL?"met":i===7?"now":""}" style="height:${Math.max(3, v/top*100).toFixed(1)}%"><b>${v||""}</b></span>`).join("")}</div>
     <p class="paxis"><span>8 weeks ago</span><span>this week</span></p>`;
 }
+/* under the hard minutes, on the same weeks: how the body is taking them */
+function renderRecovery(){
+  const h=recoverySeries("hrv", from()), r=recoverySeries("rhr", from());
+  $("prRec").innerHTML = h.length || r.length
+    ? row("HRV", h, (v, d)=>d ? `${v}` : `${v} ms`, "up")+row("Resting heart rate", r, (v, d)=>d ? `${v}` : `${v} bpm`, "down")
+    : `<p class="pnone">Needs 3 mornings of WHOOP recovery in a week. Connect WHOOP in Settings to fill this in.</p>`;
+}
 function renderBody(){
   $("prBody").innerHTML=row("Waist", bodySeries("waist", from()), inch, "down")+row("Weight", bodySeries("weight", from()), lb, "down");
   /* whole days between the check-in's date and today's, by the calendar */
@@ -68,7 +75,7 @@ function renderGateBar(){
 }
 export function renderProgress(){
   seg($("prRange"), RANGES, range, id=>{ range=id; renderProgress(); });
-  renderHard(); renderBody(); renderLifts(); renderOther(); renderGateBar();
+  renderHard(); renderRecovery(); renderBody(); renderLifts(); renderOther(); renderGateBar();
 }
 export function initProgress(){
   $("ciDate").value=today(); $("ciDate").max=today();

@@ -1,7 +1,7 @@
 /* How things are moving, read from the log: hard minutes by week, your top set on a lift, hold and stair
    times, and the weekly body check-in. Every series is [{d, v}], oldest first, one point a day. */
 import { st } from "../store.js";
-import { today, daysAgo } from "../util/time.js";
+import { today, daysAgo, daysSince } from "../util/time.js";
 
 const dayOf = () => { const m=new Map(); st.log.forEach(l=>m.set(l.id, l.d)); return m; };
 /* one point a day from rows: pick(a, b) keeps the better of two values on the same day */
@@ -56,3 +56,12 @@ export function checkIn({waist, weight, d}){
   return true;
 }
 export const lastCheckIn = () => (st.body||[]).at(-1) || null;
+/* WHOOP's morning numbers (key = hrv | rhr) as weekly averages: one night swings too much to read. Weeks are
+   7 days ending today, like the hard minutes; a week with under 3 mornings is left out. */
+export function recoverySeries(key, from){
+  const wk=new Map();
+  (st.recovery||[]).forEach(r=>{ const v=+r[key], ago=daysSince(r.d); if (!(v>0) || r.d<from || ago<0) return;
+    const w=Math.floor(ago/7); if (!wk.has(w)) wk.set(w, []); wk.get(w).push(v); });
+  return [...wk].filter(([,v])=>v.length>=3).sort((a,b)=>b[0]-a[0])
+    .map(([w,v])=>({d:daysAgo(w*7), v:Math.round(v.reduce((a,x)=>a+x,0)/v.length)}));
+}

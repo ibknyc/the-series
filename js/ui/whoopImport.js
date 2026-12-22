@@ -4,7 +4,7 @@
    the hard minutes and what Today suggests next. Looked up after the app's WHOOP sync (whoop:synced), at most
    every 10 minutes, or on "Look again". */
 import { $, seg } from "../util/dom.js";
-import { on } from "../util/bus.js";
+import { on, emit } from "../util/bus.js";
 import { dkey, hhmm, hhmmss } from "../util/time.js";
 import { st, commit } from "../store.js";
 import { whoopKind, WHOOP_DAYS } from "../data/whoop.js";
@@ -32,8 +32,20 @@ export async function lookUp(force){
   lookedAt=Date.now(); state="looking"; renderWhoopImport();
   const r=await unloggedWorkouts();
   list=r.list; state = r.reconnect ? "reconnect" : r.error ? "error" : "";
-  renderWhoopImport();
+  renderWhoopImport(); emit("whoop:found");
 }
+/* for the line on Today: what's waiting, in words, and a way to it */
+export function waiting(){
+  if (!list.length) return null;
+  const w=list[0], t=timesOf(w);
+  return list.length===1 ? `WHOOP has a workout that isn't in the app: ${w.sport || "Workout"}, ${dayOf(t.d)}, ${t.mins} min.` : `WHOOP has ${list.length} workouts that aren't in the app.`;
+}
+export function showWaiting(){
+  emit("tab:show", "tabProgress");
+  if (list.length===1) openPick(list[0]);
+  $("wiBox").scrollIntoView({block:"start"});
+}
+function openPick(w){ const k=kindOf(w); pick={id:w.id, t:(k&&k.t)||"cardio", at:(k&&k.at) || usualLoc(new Date(`${timesOf(w).d}T12:00`))}; renderWhoopImport(); }
 /* one session, ended and complete, with the WHOOP workout's times and numbers */
 function add(w, t, at){
   const {d, a, b, mins}=timesOf(w), rec=(st.recovery||[]).find(x=>x.d===d);
@@ -56,7 +68,7 @@ function row(w){
   top.append(nm, s1, s2); li.appendChild(top);
   if (!pick || pick.id!==w.id){
     const go=document.createElement("button"); go.type="button"; go.className="wiadd"; go.textContent="Add";
-    go.onclick=()=>{ const k=kindOf(w); pick={id:w.id, t:(k&&k.t)||"cardio", at:(k&&k.at) || usualLoc(new Date(`${d}T12:00`))}; renderWhoopImport(); };
+    go.onclick=()=>openPick(w);
     li.appendChild(go); return li;
   }
   /* adding it: what it was and where, then add or pass */
