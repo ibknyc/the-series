@@ -5,7 +5,7 @@ import { st, commit, live } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS, TYPE_NAME } from "../data/catalog.js";
 import { GUIDE } from "../data/guide.js";
-import { total } from "../engine/steps.js";
+import { planned } from "../engine/steps.js";
 import { whoopFor } from "../engine/whoop.js";
 import { sessionFor, abNext, legsOffDay, legsOff, setLegsOff } from "../progress/today.js";
 import { liftedRecently } from "../progress/recovery.js";
@@ -45,7 +45,7 @@ function renderBlocks(steps){
   });
   const ul=$("planBlocks"); ul.innerHTML="";
   groups.forEach(g=>{
-    const B=BLOCKS[g.steps[0].block]||{name:g.key, color:"var(--ink-2)"}, mins=Math.max(1, Math.round(total(g.steps)/60));
+    const B=BLOCKS[g.steps[0].block]||{name:g.key, color:"var(--ink-2)"}, mins=Math.max(1, Math.round(planned(g.steps)/60));
     const moves=[]; g.steps.forEach(s=>{ if (!s.isRest && !NOT_A_MOVE.test(s.name) && !moves.some(m=>m.name===s.name)) moves.push(s); });
     if (!moves.length) return;
     const li=document.createElement("li");
@@ -82,7 +82,7 @@ export function renderPlan(){
   /* a session the phone closed is still open: the big button picks it up. Starting fresh from here lost the
      Dec 9 ride; to start over, log the open one first ("Log it as partial" above). */
   $("startBtn").textContent = r ? `Resume ${r.name} · ${Math.round((Date.now()-r.startedAt)/60000)} min in`
-    : `Start ${opt ? opt.name : TYPE_NAME[st.type]} · ${Math.round(total(steps)/60)} min`;
+    : `Start ${opt ? opt.name : TYPE_NAME[st.type]} · ${Math.round(planned(steps)/60)} min`;
   $("whoopHint").innerHTML = `Start WHOOP as <b>${whoopFor(st.type, st.loc, steps)}</b> when you tap Start. One activity for the whole session.`;
 }
 export function initPlan(){

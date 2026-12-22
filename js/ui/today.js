@@ -7,7 +7,7 @@ import { emit } from "../util/bus.js";
 import { RECS, TYPE_NAME } from "../data/catalog.js";
 import { CARDIO } from "../data/cardio.js";
 import { ICONS } from "../data/options.js";
-import { total } from "../engine/steps.js";
+import { planned } from "../engine/steps.js";
 import { sessionFor, loggedToday, isSecond, abNext, cardioAvailable } from "../progress/today.js";
 import { syncLoc, setLocToday } from "../progress/schedule.js";
 import { syncRec, tapRec, whoopToday, recBand } from "../progress/recovery.js";
@@ -18,7 +18,7 @@ import { weather, refreshWeather } from "../sync/weather.js";
 const PLACES=[{id:"home",name:"Home"},{id:"gym",name:"Gym"}];
 let open=false;   /* is All options showing */
 
-const mins = o => { try{ return Math.round(total(sessionFor(st.rec, overFor(o)))/60); }catch(e){ return 0; } };
+const mins = o => { try{ return Math.round(planned(sessionFor(st.rec, overFor(o)))/60); }catch(e){ return 0; } };
 const pick = o => () => { applyOption(o); commit(); };
 
 /* Today's session: yours if you picked one today, else the top suggestion, which follows the day

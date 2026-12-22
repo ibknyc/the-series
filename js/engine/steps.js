@@ -67,6 +67,10 @@ export function collector(){
   return {out, add};
 }
 export const total = steps => steps.reduce((a,s)=>a+s.dur,0);
+/* the rests between exercises that the player puts in as you go (a gym set's restIn), still to come */
+const restsAhead = steps => steps.reduce((a,s,k)=>{ const n=steps[k+1]; return a + (s.restIn && n && n.restIn && n.unit!==s.unit ? s.restIn : 0); },0);
+/* how long the session takes: its steps and those rests. What the home screen shows. */
+export const planned = steps => total(steps)+restsAhead(steps);
 
 /* ---------- reading a step: its sections, and how hard each one is ---------- */
 /* how hard a stretch of work is, from its label or the step's target zone: hard | steady | easy | rest */
@@ -91,7 +95,7 @@ export function sectionsOf(s){
    on its own: the ride or jog there and back stays out of it. */
 export function progressOf(steps, i, t){
   const loop=steps.some(s=>s.part==="loop");
-  if (!loop){ let done=t; for (let k=0;k<i;k++) done+=steps[k].dur; return {done, all:total(steps), loop:false}; }
+  if (!loop){ let done=t; for (let k=0;k<i;k++) done+=steps[k].dur; return {done, all:total(steps)+restsAhead(steps.slice(i)), loop:false}; }
   const first=steps.findIndex(s=>s.part==="loop"), last=steps.length-1-[...steps].reverse().findIndex(s=>s.part==="loop");
   let all=0, done=0;
   steps.forEach((s,k)=>{ if (s.part!=="loop") return; all+=s.dur; if (k<i) done+=s.dur; else if (k===i) done+=Math.min(t, s.dur); });

@@ -225,3 +225,8 @@ details.plan[open] summary{margin-bottom:8px}
 .wiyes{border:0;background:var(--accent);color:var(--accent-ink)}
 .wino{border:2px solid var(--line,rgba(127,127,127,.3));background:none;color:var(--ink)}
 #wiH .linkbtn{font-family:var(--body);font-size:14px}
+/* the reminder at the top of Today: a line and two buttons */
+.nudge{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:0 0 14px;padding:10px 14px 2px;background:var(--card);border-left:4px solid var(--accent);border-radius:6px}
+.nudge p{flex:1 1 100%;margin:0;font-size:15px}
+.nudge .linkbtn{min-height:44px;font-size:15px}
+.nudge .no{color:var(--ink-2);font-weight:400}

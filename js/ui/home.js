@@ -2,6 +2,7 @@
 import { on } from "../util/bus.js";
 import { show } from "../util/screens.js";
 import { renderResume } from "./resume.js";
+import { renderNudge } from "./nudge.js";
 import { renderSetup } from "./setup.js";
 import { renderProgress } from "./progress.js";
 import { renderWhoop } from "./whoop.js";
@@ -20,6 +21,7 @@ import { renderLook } from "./look.js";
 export function renderHome(){
   renderToday();   /* first: it settles today's place and session, which the rest draw from */
   renderResume();
+  renderNudge();
   renderSetup();
   renderWhoop();
   try{ renderCardioPick(); }catch(e){ console.error(e); }

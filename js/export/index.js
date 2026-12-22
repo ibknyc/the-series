@@ -1,5 +1,6 @@
 /* Getting data out: a zip of CSVs for analysis, or one JSON file as a backup. */
-import { st } from "../store.js";
+import { st, save } from "../store.js";
+import { noteBackup } from "../progress/upkeep.js";
 import { today } from "../util/time.js";
 import { csv } from "./csv.js";
 import { zip } from "./zip.js";
@@ -18,5 +19,6 @@ export function exportZip(sid){
   return T;
 }
 export function exportBackup(){
+  noteBackup(); save();
   download(new Blob([JSON.stringify(st,null,2)],{type:"application/json"}), `the-series-${today()}.json`, 1000);
 }

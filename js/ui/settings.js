@@ -1,6 +1,6 @@
 /* The bottom of the home screen: sound, export and backup, version and update. */
 import { $ } from "../util/dom.js";
-import { st, save, restore, changed } from "../store.js";
+import { st, save, restore, changed, commit } from "../store.js";
 import { APP_VER } from "../version.js";
 import { CUE, unlockAudio } from "../player/audio.js";
 import { exportZip, exportBackup } from "../export/index.js";
@@ -44,9 +44,9 @@ export function initSettings(){
   $("brOn").onchange=e=>{ st.breath=e.target.checked; save(); };
   $("testSnd").onclick=testSound;
   $("csvBtn").onclick=()=>{ const T=exportZip();
-    $("ioNote").textContent=`Exported ${T.sessions.length} sessions, ${T.sets.length} sets, ${T.cardio.length} cardio blocks, ${T.gates.length} gate tests.`; };
+    $("ioNote").textContent=`Exported ${T.sessions.length} sessions, ${T.sets.length} sets, ${T.cardio.length} cardio blocks, ${T.gates.length} gate tests, ${T.body.length} check-ins.`; };
   $("lastBtn").onclick=()=>{ const l=[...st.log].reverse().find(x=>x.done!=="skipped"); if (l){ exportZip(l.id); $("ioNote").textContent=`Exported ${l.d}${l.start?" "+l.start:""}.`; } };
-  $("expBtn").onclick=()=>{ exportBackup(); $("ioNote").textContent="Exported. Keep the file somewhere that isn't this phone."; };
+  $("expBtn").onclick=()=>{ exportBackup(); commit(); $("ioNote").textContent="Exported. Keep the file somewhere that isn't this phone."; };
   $("impBtn").onclick=()=>$("impFile").click();
   $("impFile").onchange=restoreFrom;
   $("fuBtn").onclick=forceUpdate;

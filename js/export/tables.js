@@ -10,7 +10,8 @@ export const COLS = {
   sessions:["session_id","date","start_time","end_time","tz","location","phase","template","whoop_activity","session_rpe","completed","notes","duration_min","recovery_color","entry","whoop_strain","avg_hr","max_hr","zone45_min","whoop_sport","zone0_min","zone1_min","zone2_min","zone3_min","zone4_min","zone5_min","whoop_recovery","resting_hr","hrv_ms"],
   sets:["session_id","start_time","block","exercise","set_no","side","reps_or_seconds","measure","load","load_type","RIR","planned_load","planned_reps","swapped_from","stage","added"],
   cardio:["session_id","start_time","modality","segment","seconds","duration_min","metric","metric_unit","level","effort","intervals","target_zone","target_seconds","swapped_from","part","round","split_s"],
-  gates:["date","gate","result","pass"]
+  gates:["date","gate","result","pass"],
+  body:["date","waist_in","weight_lb"]
 };
 export function tables(){
   const rec=new Map((st.recovery||[]).map(r=>[r.d, r]));
@@ -22,10 +23,11 @@ export function tables(){
     whoop_recovery: rec.has(l.d) ? rec.get(l.d).score : "", resting_hr: rec.has(l.d) ? rec.get(l.d).rhr ?? "" : "", hrv_ms: rec.has(l.d) ? rec.get(l.d).hrv ?? "" : "",
     entry: l.manual ? "manual" : l.id.includes("legacy") ? "legacy" : l.done==="skipped" ? "skipped" : "timer" }));
   const sets = st.sets.map(({_u,...r})=>r);
-  return {sessions, sets, cardio:st.cardio, gates:st.gateLog};
+  return {sessions, sets, cardio:st.cardio, gates:st.gateLog,
+    body:(st.body||[]).map(b=>({date:b.d, waist_in:b.waist??"", weight_lb:b.weight??""}))};
 }
 /* one session's rows only */
-export const only = (T, sid) => ({sessions:T.sessions.filter(x=>x.session_id===sid), sets:T.sets.filter(x=>x.session_id===sid), cardio:T.cardio.filter(x=>x.session_id===sid), gates:T.gates.filter(g=>T.sessions.some(x=>x.session_id===sid && x.date===g.date))});
+export const only = (T, sid) => ({sessions:T.sessions.filter(x=>x.session_id===sid), sets:T.sets.filter(x=>x.session_id===sid), cardio:T.cardio.filter(x=>x.session_id===sid), gates:T.gates.filter(g=>T.sessions.some(x=>x.session_id===sid && x.date===g.date)), body:T.body.filter(b=>T.sessions.some(x=>x.session_id===sid && x.date===b.date))});
 /* one = the zip holds a single session */
 export const readme = one => `The Series export. One CSV per table. Column names are stable.
 ${one ? "This zip holds ONE session. For the full history: Settings > Export for analysis."
@@ -59,6 +61,7 @@ cardio.csv    one row per cardio block or leg, with start_time (HH:MM:SS) so it 
               round = the stair 4×4 round a hard block ("Hill circuit") or its recovery belongs to.
               split_s = seconds from the start of a 4×4 hard block to the tap at the top of the back stairs.
 gates.csv     one row per gate test. pass = y | n.
+body.csv      one row per check-in: waist at the belly button in inches, weight in lb. Blank = not measured that day.
 `;
 /* what was typed off the machine's screen: "282 avg W, resistance 55, effort 9 → FTP 268 W" */
 function screenOf(c){

@@ -2,7 +2,7 @@
    today's session, or, at home, make today a Full session if that covers it. */
 import { $ } from "../util/dom.js";
 import { st, commit } from "../store.js";
-import { total } from "../engine/steps.js";
+import { planned } from "../engine/steps.js";
 import { covered } from "../engine/balance.js";
 import { sessionFor } from "../progress/today.js";
 import { missingPatterns, patternNames, balanceOn, setBalance } from "../progress/balance.js";
@@ -21,7 +21,7 @@ export function renderBalance(){
     $("balOff").onclick=()=>{ setBalance(false); commit(); };
     return;
   }
-  const mins=Math.max(1, Math.round((total(sessionFor(st.rec, {balance:gaps}))-total(plain))/60));
+  const mins=Math.max(1, Math.round((planned(sessionFor(st.rec, {balance:gaps}))-planned(plain))/60));
   const fullHelps = st.loc==="home" && st.type!=="full" && open.some(p=>covered(sessionFor(st.rec, {type:"full", balance:null})).has(p));
   box.innerHTML = `<b>No ${or(patternNames(open))} work in 7 days.</b> It's the base for capoeira, and it slips when the gym carries the week. `
     + `<button type="button" class="ghost" id="balOn" style="margin-top:8px">Add a ${mins}-minute block</button>`
