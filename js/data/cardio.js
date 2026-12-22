@@ -46,7 +46,7 @@ export const PCLASS = {
           cue:"Just Ride, timed by the app. 10 minutes easy, then 4 rounds: 4 minutes hard at 80–90 rpm, 3 minutes easy at about 30% resistance. Heart rate should pass 160 by minute 2 of each hard round and fall back to 110–130 in the easy minutes. 5 minutes easy to finish."},
   free:  {name:"Free ride",            zones:[2],     zoneLab:"PZ 2",   tempo:.9,  label:"Steady",         cue:"Your own pace, Zone 2: you could hold a conversation."},
   low:   {name:"Low impact",           zones:[1,2],   zoneLab:"PZ 1–2", tempo:1,   label:"Easy",           cue:"Recovery ride. Light resistance, easy legs. It should leave you fresher than you started."},
-  ftp:   {name:"FTP test",             zones:[],      zoneLab:"Test",   tempo:.5,  label:"All-out 20",     mins:[20], cue:"Take the FTP warm-up first. Start the 20 minutes a little under what you think you can hold, build, empty it in the last 3 minutes. Your FTP is 95% of your average output."}
+  ftp:   {name:"FTP test",             zones:[],      zoneLab:"Test",   tempo:.5,  label:"All-out 20",     mins:[20], warm:1200, cue:"Start the 20 minutes a little under what you think you can hold, build, empty it in the last 3 minutes. Your FTP is 95% of your average output."}
 };
 /* class lengths to pick from, unless the class sets its own */
 export const PCLASS_MINS = [20,30,45,60];

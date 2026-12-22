@@ -4,7 +4,7 @@ import { T, step, hold, reps, repeat, SL, circuit, collector, tag } from "./step
 import { arrive, wrists, catcow, downdog, child, sunA, sunB, standing, core, closing, inversions } from "./yoga.js";
 import { ginga, cocorinha, esquiva, esquivaBaixa, negativa, role, auPrep, au, queda, legSwings, meiaLua, queixada, armada } from "./capoeira.js";
 import { wallBlock } from "./isometrics.js";
-import { machineEasy, steady, ivFor, pelotonClass } from "./cardio.js";
+import { machineEasy, steady, ivFor, pelotonRide } from "./cardio.js";
 import { stairPark, stair4x4 } from "./stairs.js";
 import { cooldown } from "./cooldown.js";
 import { MNAME, X4 } from "../data/cardio.js";
@@ -13,7 +13,7 @@ import { fmtSecs } from "../util/format.js";
 /* the cardio block on a gym lifting day: intervals on the machine whose turn it is, steady on the one
    you picked, or a Peloton class */
 const gymWork = (d, easySecs, extra=0) =>
-  d.ride ? pelotonClass(d.ride, d.o.ftp, d.o.x4Tip)
+  d.ride ? pelotonRide(d.ride, d.o.ftp, d.o.x4Tip)
   : d.easyM ? steady(d.easyM, easySecs, "Easy cardio", `${MNAME(d.easyM)}, steady. Easy enough to talk in full sentences the whole way.`)
   : d.ivM ? ivFor(d.ivM, d.phase, d.G, extra) : null;
 
@@ -75,7 +75,7 @@ export function strengthSession(d){
 export function cardioSession(d){
   const {o, phase, R, G, gym, eq, avail, spin, pick, ivPool, ivM, EX, BW} = d, {out, add} = collector();
   /* Peloton: you ride a class; the app picks the kind, times it, and logs it */
-  if (d.ride){ add(pelotonClass(d.ride, o.ftp, o.x4Tip)); add(cooldown(out, d)); return out; }
+  if (d.ride){ add(pelotonRide(d.ride, o.ftp, o.x4Tip)); add(cooldown(out, d)); return out; }
   let m1=pick(0), m2=pick(1), m3=pick(2);
   /* you picked today's cardio: it leads */
   if (!gym && o.cMode && o.cMode!=="peloton" && avail.includes(o.cMode)){ m1=o.cMode; const rest=spin.filter(k=>k!==m1); m2=rest[0]||m1; m3=rest[1]||m2; }

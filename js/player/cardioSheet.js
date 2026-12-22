@@ -1,7 +1,7 @@
 /* After a machine block: what the screen said, so next time has a number to beat. */
 import { $ } from "../util/dom.js";
 import { st, save } from "../store.js";
-import { fmtSecs } from "../util/format.js";
+import { fmtSecs, midSentence } from "../util/format.js";
 import { BLOCKS } from "../data/catalog.js";
 import { MNAME, UNITS, DEF_UNIT, LEVEL_LAB } from "../data/cardio.js";
 import { P } from "./state.js";
@@ -30,7 +30,7 @@ function openCardioSheet(){
     b.onclick=()=>{ ce.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if (row){ row.effort=n; save(); } }; ce.appendChild(b); }
   $("shNext").innerHTML=""; const nx=P.steps[P.i+1];
   $("shNextH").textContent="What's next?";
-  nextBtn(nx ? `On to ${nx.name.toLowerCase()}` : "Finish", nx && nx.mach ? MNAME(nx.mach) : (nx?BLOCKS[nx.block].name:""), true, ()=>{ $("shCardio").hidden=true; continueTo(P.i+1); });
+  nextBtn(nx ? `On to ${midSentence(nx.name)}` : "Finish", nx && nx.mach ? MNAME(nx.mach) : (nx?BLOCKS[nx.block].name:""), true, ()=>{ $("shCardio").hidden=true; continueTo(P.i+1); });
   sheetShow(true); CUE.setEnd(); say(`${cur.name} done.`);
 }
 

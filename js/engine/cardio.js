@@ -59,6 +59,16 @@ function plannedRide(k, ftp, tip){
   if (tip) s.tips=[{at:5, text:tip, for:12}];  /* on screen 12 s: a longer read than a tip */
   return s;
 }
+/* the ride as steps: a class that needs its own warm-up ride (the FTP test) gets it as a separate block first,
+   so the test's 20 minutes have their own clock and their own row */
+export function pelotonRide(pel, ftp, tip){
+  const k=PCLASS[pel.kind], ride=pelotonClass(pel, ftp, tip);
+  if (!k || !k.warm) return [ride];
+  const w=step("FTP warm-up","cardio","Peloton's FTP warm-up ride, or your own: easy, a few short pushes, then easy again. It keeps counting until you tap Next. The test starts on its own clock.",
+    cardioSeq("peloton",k.warm,.9,"Warm-up"),{chips:["Peloton",fmtSecs(k.warm)]});
+  w.mach="peloton"; w.zone="PZ 1–3";
+  return [w, ride];
+}
 /* Peloton: you ride a class; the app times it and logs it. tip: for a ride the app times (the 4×4), how the
    last one went */
 export function pelotonClass(pel, ftp, tip){

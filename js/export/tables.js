@@ -3,6 +3,8 @@ import { st } from "../store.js";
 import { TZ } from "../util/time.js";
 import { fmtSecs } from "../util/format.js";
 import { TEMPLATE } from "../data/catalog.js";
+import { LEVEL_LAB } from "../data/cardio.js";
+import { ftpOf } from "../progress/ftp.js";
 
 export const COLS = {
   sessions:["session_id","date","start_time","end_time","tz","location","phase","template","whoop_activity","session_rpe","completed","notes","duration_min","recovery_color","entry","whoop_strain","avg_hr","max_hr","zone45_min","whoop_sport","zone0_min","zone1_min","zone2_min","zone3_min","zone4_min","zone5_min","whoop_recovery","resting_hr","hrv_ms"],
@@ -24,7 +26,10 @@ export function tables(){
 }
 /* one session's rows only */
 export const only = (T, sid) => ({sessions:T.sessions.filter(x=>x.session_id===sid), sets:T.sets.filter(x=>x.session_id===sid), cardio:T.cardio.filter(x=>x.session_id===sid), gates:T.gates.filter(g=>T.sessions.some(x=>x.session_id===sid && x.date===g.date))});
-export const README = `The Series export. One CSV per table, full history every time. Column names are stable.
+/* one = the zip holds a single session */
+export const readme = one => `The Series export. One CSV per table. Column names are stable.
+${one ? "This zip holds ONE session. For the full history: Settings > Export for analysis."
+  : "This zip holds the full history."}
 
 sessions.csv  one row per session. whoop_activity = the one WHOOP activity to log it as (Weightlifting, Elliptical, Stadium Steps...).
                start_time/end_time are local 24h HH:MM in tz. completed = full | partial | skipped.
@@ -45,6 +50,7 @@ sets.csv      one row per set, per side for single-arm or single-leg moves (side
               swapped_from is the exercise it replaced. Warm-up, flow and cooldown moves are logged with seconds done.
 cardio.csv    one row per cardio block or leg, with start_time (HH:MM:SS) so it can be cut out of the WHOOP heart rate.
               metric + metric_unit = what the machine's screen said (meters, miles, kJ...); level = resistance/incline/damper; effort 1-10.
+              An FTP test's metric is the average watts for the 20 minutes; FTP is 95% of it. The ride before it is its own row, "FTP warm-up".
               Machine blocks run past their planned time until you tap Next, so seconds is real; target_seconds is the plan.
               segment names it ("Back stairs", "Jog to the park").
               seconds is the actual time. On tapped legs (the stair route) it's exactly when you tapped;
@@ -54,13 +60,19 @@ cardio.csv    one row per cardio block or leg, with start_time (HH:MM:SS) so it 
               split_s = seconds from the start of a 4×4 hard block to the tap at the top of the back stairs.
 gates.csv     one row per gate test. pass = y | n.
 `;
+/* what was typed off the machine's screen: "282 avg W, resistance 55, effort 9 → FTP 268 W" */
+function screenOf(c){
+  const has = v => v!=="" && v!=null, lab=LEVEL_LAB[c.modality];
+  const t=[has(c.metric) && `${c.metric} ${c.metric_unit}`, has(c.level) && `${(lab||"level").toLowerCase()} ${c.level}`, has(c.effort) && `effort ${c.effort}`].filter(Boolean).join(", ");
+  const f=ftpOf(c); return (t ? `  ${t}` : "")+(f ? ` → FTP ${f} W` : "");
+}
 export function sessionSummary(T){
   const L=[];
   T.sessions.forEach(x=>{
     L.push(`${x.date} ${x.start_time||"?"}–${x.end_time||"?"} ${x.tz}  ${x.template}, ${x.location}, phase ${x.phase}, ${x.duration_min} min, ${x.completed}${x.session_rpe?`, RPE ${x.session_rpe}`:""}${x.whoop_strain?`, strain ${x.whoop_strain}`:""}${x.avg_hr?`, avg HR ${x.avg_hr}`:""}${x.max_hr?`, max HR ${x.max_hr}`:""}${x.zone45_min!==""?`, zone 4-5 ${x.zone45_min} min`:""}`);
     if (x.notes) L.push(`Notes: ${x.notes}`);
     const cr=T.cardio.filter(c=>c.session_id===x.session_id);
-    if (cr.length){ L.push("","Cardio"); cr.forEach(c=>L.push(`  ${c.segment||c.modality}  ${fmtSecs(c.seconds||c.duration_min*60)}${c.target_seconds?` (usual ${fmtSecs(c.target_seconds)})`:""}  ${c.target_zone}`)); }
+    if (cr.length){ L.push("","Cardio"); cr.forEach(c=>L.push(`  ${c.segment||c.modality}  ${fmtSecs(c.seconds||c.duration_min*60)}${c.target_seconds?` (usual ${fmtSecs(c.target_seconds)})`:""}  ${c.target_zone}${screenOf(c)}`)); }
     const sr=T.sets.filter(r=>r.session_id===x.session_id && r.block!=="warmup" && r.block!=="cooldown");
     if (sr.length){ L.push("","Sets"); sr.forEach(r=>L.push(`  ${r.exercise}${r.side?" "+r.side:""}  set ${r.set_no}  ${r.reps_or_seconds} ${r.measure}${r.load?` @ ${r.load} lb ${r.load_type}`:""}${r.RIR!==""?`  RIR ${r.RIR}`:""}${r.swapped_from?`  (swapped from ${r.swapped_from})`:""}`)); }
     L.push("");

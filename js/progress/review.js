@@ -4,6 +4,7 @@ import { st, save } from "../store.js";
 import { today } from "../util/time.js";
 import { fmtSecs } from "../util/format.js";
 import { stageOf } from "./stages.js";
+import { ftpOf } from "./ftp.js";
 import { GATES } from "../data/catalog.js";
 import { HILL } from "../data/cardio.js";
 
@@ -17,8 +18,8 @@ export function reviewSession(id){
     else add(`Wall squats: ${fmtSecs(tot)} held at stage ${sg}.`);
   }
   /* FTP test: 95% of the 20-minute average becomes your FTP */
-  const ft=(st.cardio||[]).find(r=>r.session_id===id && /^FTP test/.test(r.segment||"") && r.metric_unit==="avg W" && +r.metric>50);
-  if (ft){ const old=st.ftp, nf=Math.round(+ft.metric*.95); st.ftp=nf; st.ftpDate=today(); save(); add(`New FTP: ${nf} W${old?` (was ${old}, ${nf>=old?"+":""}${nf-old})`:""}. Your Power Zone targets update from here.`); }
+  const ft=(st.cardio||[]).find(r=>r.session_id===id && ftpOf(r));
+  if (ft){ const old=st.ftp, nf=ftpOf(ft); st.ftp=nf; st.ftpDate=today(); save(); add(`New FTP: ${nf} W${old?` (was ${old}, ${nf>=old?"+":""}${nf-old})`:""}. Your Power Zone targets update from here.`); }
   const dh = st.sets.filter(r=>r.session_id===id && r.exercise==="Dead hang");
   if (dh.length){ const b=Math.max(...dh.map(r=>+r.reps_or_seconds||0)); add(`Dead hang best today: ${fmtSecs(b)}.`); }
   /* crow: a best hold that meets this phase's test */
