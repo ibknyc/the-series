@@ -24,7 +24,7 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | `js/sync/` | Data from outside services: WHOOP's numbers onto your sessions, through the sync server in `worker/`; the weather at the park. |
 | `js/player/` | The running session: the clock and step-to-step flow (`session.js`), the figure (`figure.js` draws it, `body.js` is its shapes), sound, the camera (`camera.js`), what the step shows (`view.js`, `runView.js` for cardio steps, `liftView.js` for sets and the rests between rounds), the sheets, the buttons. |
 | `js/ui/` | The home screen, one file per section, and the done screen. `home.js` redraws all of it on `state:changed`. |
-| `css/` | `tokens`, `controls`, then one file per screen (`ring.css` is the clock the player's views share). The colors (one dark palette, what each means is noted there) and type are in `tokens`. `bevel.css` comes last: it raises whatever can be pressed, so a new kind of button goes in its list. |
+| `css/` | `tokens`, `controls`, then one file per screen (`ring.css` is the clock the player's views share). The colors (one dark palette, what each means is noted there) and type are in `tokens`: titles light, card titles medium at 19px, what you read regular; corners 12px on cards, 8px on buttons and fields, 6px on tags. `bevel.css` comes last: it raises whatever can be pressed, so a new kind of button goes in its list. |
 
 Where things go:
 - A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages or form cues for it: `data/guide.js` (`GUIDE`, `CUES`). Its weight ratio: `progress/weights.js`. The muscles it works: `data/muscles.js`, which lights them on the figure (`check.mjs` fails without it).

@@ -7,8 +7,8 @@
 .lv-head{display:flex;align-items:flex-start;gap:12px;padding:0 4px}
 .lv-head>div{flex:1;min-width:0}
 .lv-head .swapbtn{flex:none;margin:2px 0 0;min-height:44px;padding:0 18px;font-size:16px}
-.lv-tag{font-size:16px;font-weight:500;color:var(--ink-2)}
-.lv-name{font-family:var(--display);font-weight:500;font-size:clamp(28px,8.4vw,40px);line-height:1.02;letter-spacing:-.02em;margin:0}
+.lv-tag{font-size:16px;font-weight:var(--w-body);color:var(--ink-2)}
+.lv-name{font-family:var(--display);font-weight:var(--w-title);font-size:clamp(28px,8.4vw,40px);line-height:1.02;letter-spacing:-.02em;margin:0}
 
 .lv-now{position:relative;flex:1 1 0;min-height:210px;max-height:calc(min(95vw,440px) + 24px);margin-block:2px auto;display:flex;flex-direction:column;justify-content:center}
 .lv-now.rest .ring{--c:var(--rest)} .lv-now.met .ring{--c:var(--easy)}
@@ -18,8 +18,8 @@
 .lv-fig .ground{stroke:var(--line)}
 .lv-big{display:flex;align-items:baseline;justify-content:center;gap:8px;font-family:var(--display);font-weight:500}
 .lv-big b{font-size:clamp(48px,29cqw,84px);line-height:.86;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.lv-big span{font-size:24px;font-weight:500}
-.lv-word{font-weight:500;font-size:20px;line-height:1.2;color:var(--ink-2)}
+.lv-big span{font-size:24px;font-weight:var(--w-body)}
+.lv-word{font-weight:var(--w-body);font-size:20px;line-height:1.2;color:var(--ink-2)}
 .lv-word:empty{display:none}
 .lv-now.go .lv-big b{color:var(--go)} .lv-now.met .lv-big b{color:var(--easy)} .lv-now.rest .lv-word{color:var(--rest)}
 /* 3 2 1: the number takes the ring */
@@ -29,17 +29,17 @@
 /* the numbers around it */
 .cnr{position:absolute;display:flex;flex-direction:column;border:0;background:none;padding:0;color:var(--ink);line-height:1}
 .cnr b{font-family:var(--display);font-weight:500;font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.cnr span{font-size:15px;font-weight:500;color:var(--ink-2);margin-top:3px}
+.cnr span{font-size:15px;font-weight:var(--w-body);color:var(--ink-2);margin-top:3px}
 .cnr.tl{left:4px;top:0} .cnr.tr{right:4px;top:0;text-align:right} .cnr.br{right:4px;bottom:0;text-align:right}
 .cnr.bl{left:4px;bottom:0;text-align:left}
 .cnr.bl:not(:disabled){left:0;padding:12px 14px 0 4px}
 .cnr.bl:not(:disabled) b{color:var(--accent)} /* green: tap to change it */
 
 /* the form cue: the thing to fix on this set */
-.lv-cue{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:var(--r);background:var(--card);color:var(--ink);
-  padding:14px 16px;min-height:64px;text-align:left;font-family:var(--body);font-weight:500;font-size:21px;line-height:1.2}
+.lv-cue{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:var(--r-card);background:var(--card);color:var(--ink);
+  padding:14px 16px;min-height:64px;text-align:left;font-family:var(--body);font-weight:var(--w-body);font-size:21px;line-height:1.2}
 .lv-cue b{flex:none;font-size:14px;background:var(--accent);color:var(--accent-ink);border-radius:var(--r-s);padding:4px 8px;font-variant-numeric:tabular-nums}
-.lv-cues{list-style:none;margin:0;padding:12px 16px;border-radius:var(--r);background:var(--card);display:flex;flex-direction:column;gap:10px}
+.lv-cues{list-style:none;margin:0;padding:12px 16px;border-radius:var(--r-card);background:var(--card);display:flex;flex-direction:column;gap:10px}
 .lv-cues li{display:flex;flex-direction:column;gap:2px}
 .lv-cues li b{font-size:18px;line-height:1.25}
 .lv-cues li span{font-size:15px;line-height:1.35;color:var(--ink-2)}
@@ -48,7 +48,7 @@
 #lvThen{--c:var(--work)}
 
 /* a rest: the round coming up, to set up the weights */
-.lv-round{list-style:none;margin:0;padding:2px 14px;border-radius:var(--r);background:var(--card);flex:0 1 auto;min-height:0;overflow-y:auto}
+.lv-round{list-style:none;margin:0;padding:2px 14px;border-radius:var(--r-card);background:var(--card);flex:0 1 auto;min-height:0;overflow-y:auto}
 .lv-round li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
 .lv-round li:last-child{border-bottom:0}
 .lv-round li span{color:var(--ink-2);white-space:nowrap}

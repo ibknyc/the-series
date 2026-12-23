@@ -6,7 +6,7 @@
 #player:not(.run) .runview{display:none}
 .runview{flex:1;display:flex;flex-direction:column;gap:12px;padding:2px 16px 0;max-width:640px;width:100%;margin:0 auto;min-height:0}
 .rv-head{display:flex;flex-direction:column;gap:2px;padding:0 4px}
-.rv-step{font-family:var(--display);font-weight:500;font-size:21px;letter-spacing:-.01em;line-height:1.15}
+.rv-step{font-family:var(--display);font-weight:var(--w-title);font-size:28px;letter-spacing:-.01em;line-height:1.15}
 .rv-chips{font-size:13px;color:var(--ink-2)}
 
 /* the whole step, one block per section */
@@ -23,7 +23,7 @@
 
 /* the section you're in */
 .rv-now{--c:var(--steady);position:relative;flex:1;min-height:190px;display:flex;flex-direction:column;justify-content:center;
-  gap:4px;padding:16px 20px;border-radius:var(--r);background:var(--card);overflow:hidden;isolation:isolate}
+  gap:4px;padding:16px 20px;border-radius:var(--r-card);background:var(--card);overflow:hidden;isolation:isolate}
 .rv-fill{position:absolute;left:0;right:0;bottom:0;height:0;z-index:-1;background:color-mix(in srgb,var(--c) 30%,transparent);
   transition:height .25s linear}
 .rv-fill::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
@@ -33,8 +33,8 @@
 .rv-time{font-family:var(--display);font-weight:500;font-size:clamp(92px,31vw,180px);line-height:.92;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
 .rv-sub{font-size:16px;color:var(--ink);opacity:.75;min-height:1.3em}
 /* a tip that pops up for a few seconds (the stair 4×4): over the top of the card, big */
-.rv-tip{position:absolute;left:12px;right:12px;top:12px;margin:0;padding:12px 14px;border-radius:var(--r);background:var(--ink);color:var(--bg);
-  font-weight:500;font-size:19px;line-height:1.25;z-index:1;animation:rvtip .25s ease-out}
+.rv-tip{position:absolute;left:12px;right:12px;top:12px;margin:0;padding:12px 14px;border-radius:var(--r-card);background:var(--ink);color:var(--bg);
+  font-weight:var(--w-body);font-size:19px;line-height:1.25;z-index:1;animation:rvtip .25s ease-out}
 @keyframes rvtip{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rv-tip{animation:none}}
 
@@ -46,7 +46,7 @@
 .rv-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 12px;border-radius:var(--r);
   background:var(--card);border-left:4px solid var(--c);--c:var(--move)}
 .rv-row .k{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.rv-row .n{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-row .n{font-weight:var(--w-body);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rv-row .l{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:14px}
 .rv-cue{margin:0;padding:0 4px;color:var(--ink-2);font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .rv-acts{display:flex;gap:16px;flex-wrap:wrap;padding:0 4px}
@@ -55,7 +55,7 @@
    + Exercise make room for them. */
 .rv-route{list-style:none;margin:0;padding:2px 4px 0;display:flex;flex-direction:column;gap:7px;counter-reset:r}
 .rv-route li{counter-increment:r;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:baseline;
-  font-weight:500;font-size:20px;line-height:1.2;color:var(--ink)}
+  font-weight:var(--w-body);font-size:20px;line-height:1.2;color:var(--ink)}
 .rv-route li::before{content:counter(r);font-size:15px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .rv-route.split li{color:var(--ink-2)}
 .rv-route.split li.now{color:var(--ink)}

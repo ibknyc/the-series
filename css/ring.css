@@ -11,6 +11,6 @@
 .ring .clock.ot{color:var(--easy)}
 /* a small pop-up (player/pop.js) */
 .pop{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6);--card:#0f1628}
-.popin{width:100%;max-width:340px;background:var(--card);color:var(--ink);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.popin{width:100%;max-width:340px;background:var(--card);color:var(--ink);border-radius:var(--r-card);padding:18px;display:flex;flex-direction:column;gap:8px}
 .popin .track[hidden]{display:none}
 .popok{border:0;border-radius:var(--r);min-height:52px;background:var(--accent);color:var(--accent-ink);font-weight:500;font-size:19px}
