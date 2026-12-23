@@ -1,6 +1,6 @@
 /* The ring: the clock the player's views share. It fills as the step's time runs; a thinner ring inside it
    shows a second, shorter time (the pose you're in, in a flow). The colors are css/ring.css's. */
-const NS="http://www.w3.org/2000/svg", R1=47, R2=42.4;
+const NS="http://www.w3.org/2000/svg", R1=48.7, R2=46.4;
 
 /* put the circles into a .ring element; what's inside the ring is the element's own */
 export function mountRing(host){

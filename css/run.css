@@ -1,5 +1,5 @@
 /* The run view (player/runView.js): cardio steps. Big type, colored by how hard
-   the section is: hard orange-red, steady amber, easy green, recovery blue. The bar shows the whole
+   the section is: hard red, steady light blue, easy green, recovery blue. The bar shows the whole
    step; the card below it is the section you're in, filling with its color as it runs out.
    Black saves battery on OLED screens. The lift view (lift.css) uses the same colors and buttons. */
 #player.run .pbody,#player.run .pnext{display:none}

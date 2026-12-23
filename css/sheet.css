@@ -39,9 +39,8 @@
 .shalt button small{font-weight:400;font-size:12px;color:var(--ink-2)}
 .shmore{margin-top:8px}
 
-/* over the player the sheet is dark too, and its big button is amber like the view's */
-#player:not([hidden]) ~ #sheet .sheetin{--bg:#121615;--card:#000;--ink:#f3f5f4;--ink-2:#aab3ae;--line:#262d2a;--accent:#ffb020;--accent-ink:#000;color:var(--ink)}
-#player:not([hidden]) ~ #sheet .shlist button.primary{background:var(--accent);color:var(--accent-ink)}
-#player:not([hidden]) ~ #sheet .shlist button.primary small{color:var(--accent-ink);opacity:.8}
-#player:not([hidden]) ~ #sheet .feel button{background:#000;color:var(--ink);border-color:var(--line)}
-#player:not([hidden]) ~ #sheet .feel button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 25%,#000);border-color:var(--accent);color:var(--ink)}
+#sheet .sheetin{--bg:#0f1424;--card:#1b2338}
+#sheet .shlist button.primary{background:var(--accent);color:var(--accent-ink)}
+#sheet .shlist button.primary small{color:var(--accent-ink);opacity:.8}
+#sheet .feel button{background:var(--card);color:var(--ink);border-color:var(--line)}
+#sheet .feel button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 30%,var(--bg));border-color:var(--accent);color:var(--ink)}

@@ -1,9 +1,12 @@
-/* Colors, type and resets. One look since v76: turmeric, dark brown and vermilion. */
+/* Colors, type and resets. One dark palette for the whole app (v83): blues, greens, reds and magenta. No gold,
+   no orange. Magenta is work and the button to press, blue is rest and what's picked, green is done or easy,
+   red is hard or stop. Yellow is only WHOOP's yellow. */
 :root{
-  --bg:#E8CE92; --card:#F3E4C2; --ink:#2B1D12; --ink-2:#5F4A30; --line:#CBAE78;
-  --accent:#BC3A1C; --accent-ink:#F7EBD2;
-  --fig:#2B1D12; --fig-far:#A98D5F;
-  --green:#4A7A32; --yellow:#C98A1B; --red:#A52C14;
+  color-scheme:dark;
+  --bg:#05070d; --card:#141a2b; --ink:#f4f6fb; --ink-2:#aab5cd; --line:#2b3450;
+  --accent:#ec2a9b; --accent-ink:#fff; --pick:#3353f0; --pick-ink:#fff;
+  --green:#2fd98a; --yellow:#f2e64c; --red:#ff4d61;
+  --work:#ec2a9b; --hard:#ff4d61; --steady:#35c3ff; --easy:#2fd98a; --rest:#4f8cff; --move:#5b6788; --go:#ec2a9b;
   --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   box-sizing:border-box;
@@ -17,7 +20,6 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
    view on Dec 9; it didn't reproduce in a phone-sized browser in any look. */
 html,body{overflow-x:clip}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
-html.dark,html.dark body{background:#000}
 button,input{font:inherit;color:inherit}
 input,select,textarea{font-size:max(16px,1em)}
 button{cursor:pointer}

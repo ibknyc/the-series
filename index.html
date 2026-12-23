@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Series">
-<meta name="theme-color" content="#E8CE92">
+<meta name="theme-color" content="#05070d">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link href="local-fonts.css" rel="stylesheet">
@@ -34,7 +34,7 @@
     if (shown) return; shown=true;
     const d=document.createElement("div");
     d.setAttribute("role","alert");
-    d.style.cssText="position:fixed;inset:0;z-index:9999;background:#f3f4ef;color:#17201c;font:16px/1.5 system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px 24px;overflow:auto";
+    d.style.cssText="position:fixed;inset:0;z-index:9999;background:#05070d;color:#f4f6fb;font:16px/1.5 system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px 24px;overflow:auto";
     d.innerHTML='<h2 style="margin:0 0 8px;font-size:22px">The Series didn\'t start</h2><p style="margin:0 0 12px">Screenshot this and send it over. Your workouts are safe: they\'re stored separately from the app itself.</p><pre id="bootErr" style="white-space:pre-wrap;background:#fff;border:1px solid #ccd;padding:10px;font-size:13px;border-radius:8px"></pre><button id="bootFix" style="margin-top:14px;padding:12px 16px;font-size:16px;font-weight:700;border-radius:10px;border:0;background:#17201c;color:#fff">Reload a fresh copy</button>';
     document.documentElement.appendChild(d);
     d.querySelector("#bootErr").textContent=msg;

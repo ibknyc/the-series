@@ -1,15 +1,11 @@
 /* The player: figure, clock, cue, controls. */
-/* dark for the whole session, so it never flips from gold to black between a stretch and a set. Black saves
-   battery on OLED screens. */
-#player{--bg:#000;--ink:#f3f5f4;--ink-2:#aab3ae;--card:#121615;--line:#262d2a;--accent:#ffb020;--accent-ink:#000;--fig:#f3f5f4;--fig-far:#59605c;--green:#2fd47e;
-  --hard:#ff5b3a;--steady:#ffb020;--easy:#2fd47e;--rest:#4c9dff;--move:#59605c;--go:#ffb020;background:var(--bg);color:var(--ink)}
 #player{position:fixed;inset:0;margin:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);touch-action:manipulation}
 .ptop{display:flex;align-items:center;gap:14px;padding:12px 18px}
 .ptop button{background:none;border:0;color:var(--ink-2);padding:6px 0;font-weight:700}
 .pprog{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
 .pprog div{height:100%;background:var(--ink);width:0}
 .pleft{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:14px;min-width:44px;text-align:right}
-.pbody{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;max-width:640px;width:100%;margin:0 auto;padding:0 8px}
+.pbody{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;max-width:640px;width:100%;margin:0 auto;padding:0 4px}
 .pinfo{padding:0 12px}
 .pbody .lv-head{padding:0 12px}
 #pAdd{width:46px;padding:0;font-size:24px;line-height:1}
@@ -20,11 +16,11 @@
 .pname{font-family:var(--display);font-weight:800;font-size:clamp(28px,8.4vw,40px);line-height:1.02;letter-spacing:-.02em;margin:2px 0 0}
 .psub{margin:0;font-size:26px;font-weight:700;line-height:1.15;text-align:center;}
 .chips{display:flex;gap:4px 16px;justify-content:center;flex-wrap:wrap;margin:4px 0 0}
-.chip{font-size:17px;font-weight:700;color:var(--ink-2)}
+.chip{font-size:22px;font-weight:800}
 .chip.w{color:var(--accent)}
 .clock{font-family:var(--display);font-weight:800;font-size:clamp(38px,23cqw,64px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .psub:empty{display:none}
-.pcue.big{font-weight:800;font-size:24px;line-height:1.2;color:var(--accent)}
+.pcue.big{font-weight:800;font-size:24px;line-height:1.2}
 .pcue.big .pguide{font-weight:400}
 .pcue{margin:8px 0 0;color:var(--ink);font-size:18px;line-height:1.35;text-align:center}
 .pnext{text-align:center;font-size:17px;color:var(--ink-2);padding:8px 20px 0}

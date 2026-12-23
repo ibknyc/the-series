@@ -10,33 +10,35 @@ const svg=$("fig"), NS="http://www.w3.org/2000/svg";
 const dbG = `<rect x="-9" y="-2" width="18" height="4" rx="1"/><rect x="-12" y="-6" width="5" height="12" rx="1.5"/><rect x="7" y="-6" width="5" height="12" rx="1.5"/>`;
 /* the bones, by joint (data/poses.js): torso, then the far and near limbs */
 const BONE = {torso:[[1,2]], upper:[[1,3],[1,5]], fore:[[3,4],[5,6]], thigh:[[2,7],[2,9]], shin:[[7,8],[9,10]], hip:[[1,2]]};
-svg.innerHTML = `<defs><linearGradient id="figNear" x1="0" y1="0" x2="1" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient><linearGradient id="figFar" x1="0" y1="0" x2="1" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient></defs>
+svg.innerHTML = `<defs><linearGradient id="figNear" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="160" y2="180"><stop offset="0"/><stop offset="1"/></linearGradient><linearGradient id="figFar" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="160" y2="180"><stop offset="0"/><stop offset="1"/></linearGradient></defs>
   <g id="fw"><line class="ground" x1="-40" y1="181" x2="240" y2="181"/><line class="wall" id="wall" x1="0" y1="0" x2="0" y2="180"/>
   <g class="prop" id="prop"></g><g class="plate" id="plate"><circle r="15"/><circle class="hub" r="3.5"/></g>
   <g id="farSide"></g><g class="db" id="dbA" opacity=".75">${dbG}</g><g id="nearSide"></g><g class="db" id="dbB">${dbG}</g></g>`;
 const F={}; ["fw","wall","prop","plate","farSide","nearSide","dbA","dbB"].forEach(k=>F[k]=svg.querySelector("#"+k));
 
-/* every outline, back to front: {el, d(pose, face, floor)}. A limb brings its hand or foot and its muscles. */
+/* every outline, back to front: {el, d(pose, face)}. An arm, a leg or the trunk is one smooth shape: its parts'
+   dark edges go down first, then their fills over them, so no line shows at a joint. Then its muscles. */
 const SHAPES=[], LIT=[];
 const add = (group, cls, d) => { const el=document.createElementNS(NS,"path"); el.setAttribute("class",cls); group.appendChild(el); const s={el, d, on:true}; SHAPES.push(s); return s; };
 const lit = (group, part, side) => Object.keys(MUSCLES).filter(m=>MUSCLES[m][0]===part).forEach(m=>{ const [a,b]=BONE[part][side];
   LIT.push(Object.assign(add(group, "mus", (p,f)=>muscle(m, p[a], p[b], f)), {m, side, part})); });
+const whole = (group, cls, parts) => ["edge","bod"+cls].forEach(c=>parts.forEach(d=>add(group, c, d)));
+const bone = (kind, part, side) => { const [a,b]=BONE[part][side]; return (p,f)=>limb(kind, p[a], p[b], f); };
 function arm(group, side, cls){
-  const [w0,w1]=BONE.fore[side], [u0,u1]=BONE.upper[side];
-  add(group, cls, (p,f)=>hand(p[w0], p[w1], f)); add(group, cls, (p,f)=>limb("fore", p[w0], p[w1], f)); lit(group, "fore", side);
-  add(group, cls, (p,f)=>limb("upper", p[u0], p[u1], f)); lit(group, "upper", side);
+  const [e,w]=BONE.fore[side];
+  whole(group, cls, [(p,f)=>hand(p[e], p[w], f), bone("fore","fore",side), bone("upper","upper",side)]);
+  lit(group, "fore", side); lit(group, "upper", side);
 }
 function leg(group, side, cls){
-  const [s0,s1]=BONE.shin[side], [t0,t1]=BONE.thigh[side];
-  add(group, cls, (p,f)=>foot(p[s0], p[s1], f, 166)); add(group, cls, (p,f)=>limb("shin", p[s0], p[s1], f)); lit(group, "shin", side);
-  add(group, cls, (p,f)=>limb("thigh", p[t0], p[t1], f)); lit(group, "thigh", side);
+  const [k,a]=BONE.shin[side];
+  whole(group, cls, [(p,f)=>foot(p[k], p[a], f, 166), bone("shin","shin",side), bone("thigh","thigh",side)]);
+  lit(group, "shin", side); lit(group, "thigh", side);
 }
-arm(F.farSide, 0, "bod far"); leg(F.farSide, 0, "bod far");
-add(F.nearSide, "bod", (p,f)=>limb("neck", p[1], p[0], f));
-add(F.nearSide, "bod", (p,f)=>torso(p[1], p[2], f));
-add(F.nearSide, "bod", (p,f)=>head(p[0], p[1], f));
-lit(F.nearSide, "torso", 0);
-leg(F.nearSide, 1, "bod"); lit(F.nearSide, "hip", 0); arm(F.nearSide, 1, "bod");
+arm(F.farSide, 0, " far"); leg(F.farSide, 0, " far");
+/* the trunk's fill goes over the near leg's edge at the hip too, so the leg grows out of it */
+const trunk=[(p,f)=>limb("neck", p[1], p[0], f), (p,f)=>head(p[0], p[1], f), (p,f)=>torso(p[1], p[2], f)];
+whole(F.nearSide, "", trunk); lit(F.nearSide, "torso", 0);
+leg(F.nearSide, 1, ""); lit(F.nearSide, "hip", 0); arm(F.nearSide, 1, "");
 /* a stretch for the back leg: its muscles again, over the front one that hides them */
 const over = LIT.length; lit(F.nearSide, "thigh", 0); const OVER=LIT.slice(over);
 

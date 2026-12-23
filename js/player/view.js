@@ -32,10 +32,10 @@ export function showStep(){
   const lift=!run && isLiftStep(s); $("player").classList.toggle("lift", lift); placeFigure(lift);
   if (!lift) $("player").classList.remove("lvrest");
   dressFigure(s);
-  $("pBlock").innerHTML=`<i style="background:${b.color}"></i>${b.name}`;
+  $("pBlock").innerHTML=`<i style="background:${b.color}"></i>${[b.name, ...s.chips.filter(c=>!/side/i.test(c))].join(" · ")}`;
   $("pName").textContent=s.name; tellCue(s); renderGuide(s);
   const ch=$("pChips"); ch.innerHTML="";
-  s.chips.forEach(c=>{ const e=document.createElement("span"); e.className="chip"; e.textContent=c; ch.appendChild(e); });
+  s.chips.filter(c=>/side/i.test(c)).forEach(c=>{ const e=document.createElement("span"); e.className="chip"; e.textContent=c; ch.appendChild(e); });
   const w=curW(s);
   if (s.plannedW===undefined){ const sib=P.steps.filter(x=>x.unit && x.unit===s.unit); (sib.length?sib:[s]).forEach(x=>{ if (x.plannedW===undefined) x.plannedW = w||""; }); }
   $("pTrackU").textContent = s.db==="AB" ? "lb each" : "lb";
