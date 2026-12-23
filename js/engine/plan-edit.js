@@ -62,7 +62,7 @@ export function swapVariant(steps, i, slot, vi){
     const s=steps[k];
     if (s.slot===slot){ if (!seen.has(s.unit)){ seen.add(s.unit); const from=s.swappedFrom||s.name;
       const nu=tagUnit(s.variants[vi](s.sl), {slot, v:s.variants, names:s.vnames}, vi, s.set, s.sets, s.sl);
-      nu.forEach(x=>{ if (x.name!==from) x.swappedFrom=from; }); out.push(...nu); } }
+      nu.forEach(x=>{ if (s.restIn) x.restIn=s.restIn; if (x.name!==from) x.swappedFrom=from; }); out.push(...nu); } }
     else out.push(s);
   }
   return {steps:out, start};
@@ -111,6 +111,7 @@ export function restAfter(steps, i, secs){ const r=restStep(secs); r.between=tru
    | {op:"dropPart", at, part} | {op:"partToRide", at, part, ride, ftp}
    and the lifting (Dec 17; until v70 these were lost on resume): {op:"unitNext", at, unit} | {op:"rest", at, secs}
    | {op:"noRest", at} | {op:"stopLifting", at} | {op:"dropLater", at, slot} | {op:"dropSlot", at}
+   (nothing makes unitNext, noRest or dropLater since v86; they stay so a session begun before it can resume)
    | {op:"unitFirst", at, unit} | {op:"swap", at, slot, vi} | {op:"machine", at, from, to} */
 export function applyEdit(steps, e){
   const s=steps[e.at];

@@ -6,10 +6,10 @@ import { st, save } from "../store.js";
 import { GUIDE } from "../data/guide.js";
 import { touch } from "../log/entries.js";
 import { setRow } from "../log/rows.js";
-import { sheetShow, sheetDismiss, sheetParts, sheetHead, clearNext, nextBtn } from "./sheet.js";
+import { sheetShow, sheetDismiss, sheetParts, sheetHead, closer, nextBtn } from "./sheet.js";
 
 const MEASURES = [["reps","Reps"],["seconds","Seconds"]];
-const LOADS = [["bw","Bodyweight"],["AB","Dumbbells, each"],["B","One weight"],["stack","Machine or cable"]];
+const LOADS = [["bw","Bodyweight"],["AB","Dumbbells"],["B","One weight"],["stack","Machine"]];
 let X = null;   /* the form: {measure, load, rir} */
 
 /* names to pick from: everything you've logged, and everything the app knows */
@@ -24,8 +24,7 @@ function paint(){
   chips("xLoadType", LOADS, X.load, k=>{ X.load=k; paint(); });
   const reps = X.measure==="reps", nudge = reps ? 1 : 5;
   $("xAmtLab").textContent = reps ? "Reps" : "Seconds";
-  $("xAmtDn").dataset.step=-nudge; $("xAmtDn").textContent=`−${nudge}`;
-  $("xAmtUp").dataset.step=nudge;  $("xAmtUp").textContent=`+${nudge}`;
+  $("xAmtDn").dataset.step=-nudge; $("xAmtUp").dataset.step=nudge;
   $("xLoadWrap").hidden = X.load==="bw";
   $("xLoadU").textContent = X.load==="AB" ? "lb each" : "lb";
   $("xRirWrap").hidden = !reps;
@@ -48,13 +47,12 @@ function logIt(sid){
 export function openExtra(sid, inSession, after){
   if (!sid) return;
   X = {measure:"reps", load:"bw", rir:""};
-  sheetParts({extra:true}); clearNext();
-  sheetHead("Not in the plan", "Log an exercise", "");
+  sheetParts({extra:true}); sheetHead("", "Log an exercise");
   $("xNames").innerHTML = knownNames().map(n=>`<option value="${n.replace(/"/g,"&quot;")}"></option>`).join("");
   ["xName","xAmt","xLoad"].forEach(id=>{ $(id).value=""; }); $("xSets").value=1; $("xNote").textContent="";
   paint();
   const close = () => inSession ? sheetShow(false) : sheetDismiss();
   nextBtn("Log it", "", true, ()=>{ if (logIt(sid)){ close(); if (after) after(); } });
-  nextBtn("Never mind", "", false, close);
+  closer(close);
   sheetShow(true);
 }

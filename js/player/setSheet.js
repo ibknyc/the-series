@@ -1,15 +1,15 @@
-/* After a lifted set: how many reps were left, what you used, and what's next. One line says what was
-   logged (Change opens the fields); the reps in reserve are the big buttons; then one big button for the
-   planned next lift, with a rest first or something else that's free as the second row (Dec 17 redo).
+/* After a lifted set: the reps and the weight, how many reps were left, and one button to carry on (Dec 23
+   redo: it used to be four buttons and two links). The fields hold the plan, so usually it's two taps.
+   0 reps = you didn't do it, and nothing is logged. Anything about the plan (another lift first, skipping one,
+   enough lifting) is Swap's, on the set and on the rest; skipping a rest is the rest's own button.
    At the gym, going on starts the rest between exercises (the step's restIn), counted from when the set
-   ended, so the time on the sheet is rest too; Go now skips it (Dec 17). Every change to the plan made here
-   is an edit(), so it survives the phone killing the app. */
+   ended, so the time on the sheet is rest too. It's an edit(), so it survives the phone killing the app. */
 import { $ } from "../util/dom.js";
 import { st, save } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS } from "../data/catalog.js";
 import { isLead } from "../engine/steps.js";
-import { remainingUnitsInSet, roundsLeft, unitEnds } from "../engine/plan-edit.js";
+import { remainingUnitsInSet, unitEnds } from "../engine/plan-edit.js";
 import { curW, defW, logW } from "../progress/weights.js";
 import { adviceFor, feelFor } from "../progress/advice.js";
 import { touch } from "../log/entries.js";
@@ -18,8 +18,7 @@ import { P } from "./state.js";
 import { decision } from "./decisions.js";
 import { CUE, say } from "./audio.js";
 import { edit } from "./session.js";
-import { openPop } from "./pop.js";
-import { sheetShow, sheetParts, nextBtn, confirmBtn, continueTo } from "./sheet.js";
+import { sheetShow, sheetParts, sheetHead, nextBtn, continueTo } from "./sheet.js";
 
 /* the set on the sheet: {cur, rows, isReps, skipped, asked} */
 let S = null;
@@ -30,21 +29,19 @@ const PLANNED_RIR = 2;   /* the plan is 2 to 3 reps in the tank */
 const ready = fn => function(){
   if (S && S.isReps && !S.skipped && S.rows.length && S.rows[0].RIR===""){
     if (!S.asked){ S.asked=true; $("shFeel").classList.add("ask");
-      $("shAdvice").innerHTML=`How many reps were left? Tap a number, or tap your choice again to log <b>${PLANNED_RIR}</b>, the plan.`; return; }
+      $("shAdvice").innerHTML=`Tap how many were left, or go on to log <b>${PLANNED_RIR}</b>.`; return; }
     S.rows.forEach(r=>r.RIR=PLANNED_RIR); save();
   }
   fn.call(this);
 };
-/* "I didn't do this set": take its rows out of the log, or put them back */
+/* no reps: take the set's rows out of the log, or put them back once there are some */
 function setSkipped(v){
-  S.skipped=v;
+  if (S.skipped===v) return; S.skipped=v;
   st.sets = st.sets.filter(r=>!(r.session_id===P.sid && r._u===S.cur.unit));
   if (!v && P.sid) st.sets.push(...S.rows);
   save();
-  $("shRate").hidden=v; $("shNotNote").hidden=!v;
-  $("shNotDone").textContent = v ? "Undo: I did this set" : "I didn't do this set";
+  $("shTank").hidden = v || !S.isReps; $("shAdvice").textContent = v ? "Not logged." : "";
 }
-const stopLifting = () => { edit({op:"stopLifting", at:P.i}); continueTo(P.i+1); };
 /* seconds since the set ended: the rest that has already gone by while the sheet was up */
 const sinceSet = () => P.setEndAt ? Math.max(0, (Date.now()-P.setEndAt)/1000) : 0;
 /* on to step i; a plain rest there picks up the time already rested (an active rest at home is done whole) */
@@ -52,72 +49,22 @@ function restInto(i){
   continueTo(i);
   const s=P.steps[P.i]; if (s && s.isRest && s.seq.length===1){ P.t=Math.min(sinceSet(), Math.max(0, s.dur-1)); P.lastSec=-1; }
 }
-/* the next lift is unit u; secs = a rest first. If the sheet was up nearly that long, no rest. */
-function onward(u, secs){
-  const nx=P.steps[P.i+1];
-  if (!(nx && nx.unit===u)) edit({op:"unitNext", at:P.i, unit:u});
-  if (secs && sinceSet() < secs-3){ edit({op:"rest", at:P.i, secs}); restInto(P.i+1); }
-  else continueTo(P.i+1);
-}
-/* a lift as the button under its name says it: "Right side · 10 reps · 35 lb" */
-function howOf(s){
-  const side=s.chips.find(c=>/side/i.test(c)), w=curW(s);
-  return [side, s.reps ? `${s.reps} reps` : s.secs ? `${s.secs} s` : "", w ? `${w} lb${s.db==="AB"?" each":""}` : ""].filter(Boolean).join(" · ");
-}
-/* the second row: two buttons side by side; "Something else is free" opens the rest of the choices */
-function moreToggle(){
-  const b=nextBtn("Something else is free", "", false, ()=>{ const m=$("shMore"); m.hidden=!m.hidden; $("shDrop").hidden = m.hidden || !$("shDrop").dataset.can; }, "shAlt");
-  return b;
-}
+/* what comes next, as the one button: the next lift (a rest first at the gym, unless the sheet was up nearly
+   that long), the rest between rounds, or whatever follows the lifting */
 function renderNext(cur){
-  $("shNext").innerHTML=""; $("shAlt").innerHTML=""; $("shMore").innerHTML=""; $("shMore").hidden=true;
-  $("shNextH").textContent=""; $("shAlt").hidden=false;
-  const units=remainingUnitsInSet(P.steps, P.i);
-  if (units.length){
-    /* the planned one is the big button; the others wait under "Something else is free". At the gym each
-       of them rests first; at home the rest is the second button's. */
-    const secs=cur.restIn||0, goTo = (u, rest) => ready(()=>onward(u, rest));
-    units.forEach((u,idx)=>{
-      const first=P.steps.find((s,k)=>k>P.i && s.unit===u);
-      if (idx===0) nextBtn(`Next: ${first.name}`, [secs ? `${fmtSecs(secs)} rest first` : "", howOf(first)].filter(Boolean).join(" · "), true, goTo(u, secs));
-      else nextBtn(first.name, howOf(first), false, goTo(u, secs), "shMore");
-    });
-    if (secs) nextBtn("Go now, no rest", "", false, goTo(units[0], 0), "shAlt");
-    else nextBtn("Rest 60 s first", "", false, goTo(units[0], 60), "shAlt");
-    moreToggle();
-    confirmBtn("I'm done lifting for today","Skip to what's after", ready(stopLifting), "shMore");
-  } else {
-    const nx=P.steps[P.i+1];
-    if (nx && nx.isRest){
-      const left=roundsLeft(P.steps, P.i);
-      nextBtn(/^Active rest: /.test(nx.name) ? `${nx.name.replace("Active rest: ","").replace(/^./,c=>c.toUpperCase())} ${fmtSecs(nx.dur)}, then next round` : `Rest ${fmtSecs(nx.dur)}, then next round`,
-        `Round done. ${left} to go.`, true, ready(()=>restInto(P.i+1)));
-      nextBtn("Skip the rest, go now","", false, ready(()=>{ edit({op:"noRest", at:P.i}); continueTo(P.i+1); }), "shAlt");
-      confirmBtn("That's enough lifting", "Skip the rounds left", ready(stopLifting), "shAlt");
-    } else {
-      $("shAlt").hidden=true;
-      nextBtn(nx ? `On to ${BLOCKS[nx.block].name.toLowerCase()}` : "Finish", nx ? `Lifting done. Next: ${nx.name}` : "Lifting done", true, ready(()=>continueTo(P.i+1)));
-    }
-  }
-  /* dropping this lift for the rest of today is one of the other choices */
-  const later=P.steps.some((s,k)=>k>P.i && s.slot===cur.slot);
-  const dropBtn=$("shDrop"); dropBtn.dataset.can = later ? "1" : ""; dropBtn.hidden=true;
-  dropBtn.textContent=`Drop ${cur.name.toLowerCase()} for the rest of today`;
-  dropBtn.onclick=()=>{ edit({op:"dropLater", at:P.i, slot:cur.slot}); renderNext(cur); };
-}
-/* what was logged, in one line: "10 reps · 40 lb each" */
-function renderSum(){
-  const c=S.cur, v=$("shRepsIn").value, w=c.track ? $("shTrackIn").value : (S.rows[0]&&S.rows[0].load);
-  $("shSumT").textContent = [S.isReps ? `${v||0} ${S.rows.length>1?"reps a side":"reps"}` : `${v||0} s`,
-    w ? `${w} lb${c.db==="AB"?" each":""}` : ""].filter(Boolean).join(" · ");
+  const nx=P.steps[P.i+1], secs = remainingUnitsInSet(P.steps, P.i).length ? cur.restIn||0 : 0;
+  if (!nx) nextBtn("Finish", "", true, ready(()=>continueTo(P.i+1)));
+  else if (nx.isRest) nextBtn(`Rest ${fmtSecs(nx.dur)}`, "", true, ready(()=>restInto(P.i+1)));
+  else if (nx.unit) nextBtn(`Next: ${nx.name}`, secs ? `after ${fmtSecs(secs)} rest` : "", true, ready(()=>{
+    if (secs && sinceSet() < secs-3){ edit({op:"rest", at:P.i, secs}); restInto(P.i+1); } else continueTo(P.i+1); }));
+  else nextBtn(`Next: ${BLOCKS[nx.block].name.toLowerCase()}`, "", true, ready(()=>continueTo(P.i+1)));
 }
 
 function openSetSheet(){
   if (P.ending) return;   /* closing an interrupted session: sets nobody confirmed aren't logged */
   const cur=P.steps[P.i]; P.setEndAt=Date.now();
   sheetParts({rate:true}); $("shFeel").classList.remove("ask");
-  $("shKick").textContent = cur.sl ? `${cur.sl} done` : "Set done";
-  $("shTitle").textContent = cur.name;
+  sheetHead(cur.sl || "", cur.name);
   P.feel=null; $("shAdvice").innerHTML="";
   $("shTrack").hidden=!cur.track; $("shTrackU").textContent = cur.db==="AB" ? "lb each" : "lb";
   if (cur.track){
@@ -136,20 +83,14 @@ function openSetSheet(){
     load: cur.track ? (st.lifts[cur.track]||"") : (defW(x)||"")}); r._u=cur.unit; return r; });
   if (P.sid){ st.sets.push(...rows); touch(P.sid); save(); }
   S = {cur, rows, isReps, skipped:false, asked:false};
-  $("shRepsLab").textContent = isReps ? (unitSteps.length>1 ? "Reps per side" : "Reps done") : "Seconds held";
+  $("shRepsLab").textContent = isReps ? "Reps" : "Held"; $("shRepsU").textContent = !isReps ? "seconds" : unitSteps.length>1 ? "each side" : "";
+  $("shTank").hidden=!isReps;
   /* nudge the count: a rep at a time, or 5 seconds for a hold */
   const nudge = isReps ? 1 : 5;
-  $("shRepsDn").dataset.step=-nudge; $("shRepsDn").textContent=`−${nudge}`; $("shRepsDn").setAttribute("aria-label", isReps ? "One rep less" : "5 seconds less");
-  $("shRepsUp").dataset.step=nudge;  $("shRepsUp").textContent=`+${nudge}`;  $("shRepsUp").setAttribute("aria-label", isReps ? "One rep more" : "5 seconds more");
-  $("shNotDone").hidden=false; $("shNotDone").textContent="I didn't do this set"; $("shNotDone").onclick=()=>setSkipped(!S.skipped);
-  /* Done tapped before rep 1 (lead, above): probably a skip, so say where the skip is */
+  $("shRepsDn").dataset.step=-nudge; $("shRepsUp").dataset.step=nudge;
   $("shRepsIn").value = isReps ? cur.reps : (held ?? cur.secs ?? "");
-  $("shRepsIn").oninput = e=>{ const v=parseInt(e.target.value); rows.forEach(r=>r.reps_or_seconds = v>=0 ? v : ""); save(); renderSum(); };
-  if (cur.track) $("shTrackIn").oninput=$("shTrackIn").onchange=e=>{ logW(cur.track, e.target.value); const v=parseFloat(e.target.value); rows.forEach(r=>r.load = v>0 ? v : ""); save(); renderSum(); if (P.feel) $("shAdvice").innerHTML=adviceFor(cur,P.feel); };
-  /* the fields are a pop-up, for when something was different from the plan */
-  $("shChg").onclick=()=>openPop("popSet");
-  $("shPlan").textContent = isReps ? `${PLANNED_RIR} is the plan` : "";
-  renderSum();
+  $("shRepsIn").oninput = e=>{ const v=parseInt(e.target.value); rows.forEach(r=>r.reps_or_seconds = v>=0 ? v : ""); save(); setSkipped(v===0); };
+  if (cur.track) $("shTrackIn").oninput=$("shTrackIn").onchange=e=>{ logW(cur.track, e.target.value); const v=parseFloat(e.target.value); rows.forEach(r=>r.load = v>0 ? v : ""); save(); if (P.feel) $("shAdvice").innerHTML=adviceFor(cur,P.feel); };
   const fe=$("shFeel"); fe.innerHTML="";
   [0,1,2,3,4].forEach(n=>{
     const b=document.createElement("button"); b.type="button"; b.textContent = n===4 ? "4+" : String(n); b.setAttribute("aria-pressed","false");
@@ -159,7 +100,7 @@ function openSetSheet(){
       const prev=st.sets.filter(r=>r.session_id===P.sid && r.exercise===cur.name && r.set_no===(cur.set||1)-1 && r.RIR!=="").pop();
       const load=rows[0]&&rows[0].load;
       if (prev && Math.abs(prev.RIR-n)>=3 && String(prev.load)===String(load) && P.confirmRir!==n){
-        P.confirmRir=n; $("shAdvice").innerHTML=`Last set was RIR ${prev.RIR===4?"4+":prev.RIR} at the same weight. <b>Tap ${n===4?"4+":n} again</b> if that's right.`;
+        P.confirmRir=n; $("shAdvice").innerHTML=`Last set you had ${prev.RIR===4?"4+":prev.RIR} left. <b>Tap ${n===4?"4+":n} again</b> if that's right.`;
         b.setAttribute("aria-pressed","false"); return; }
       P.confirmRir=null;
       rows.forEach(r=>r.RIR=n); save();
@@ -168,8 +109,9 @@ function openSetSheet(){
   });
   /* a hold to failure, against its goal */
   if (cur.up && held!==null){ const goal=Math.round(cur.dur-lead), d=held-goal;
-    $("shAdvice").innerHTML=`<b>${held} s</b> against a goal of ${goal} s: ${d>0 ? `<b>${d} s past it</b>.` : d===0 ? "right on it." : `${-d} s short.`}`; }
-  if (P.t < lead) $("shAdvice").innerHTML="You tapped before the set started.";
+    $("shAdvice").innerHTML=`Goal ${goal} s: ${d>0 ? `<b>${d} s past it</b>` : d===0 ? "<b>right on it</b>" : `${-d} s short`}.`; }
+  /* tapped on before rep 1: a skip. Not on a second side, since the first was done. */
+  if (P.t < lead && unitSteps.length===1){ $("shRepsIn").value=0; rows.forEach(r=>r.reps_or_seconds=0); setSkipped(true); }
   renderNext(cur);
   sheetShow(true); CUE.setEnd(); say("Set done. How many reps were left?");
 }

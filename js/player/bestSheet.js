@@ -9,7 +9,7 @@ import { setRow } from "../log/rows.js";
 import { P } from "./state.js";
 import { decision } from "./decisions.js";
 import { CUE, say } from "./audio.js";
-import { sheetShow, sheetParts, sheetHead, clearNext, nextBtn, continueTo } from "./sheet.js";
+import { sheetShow, sheetParts, sheetHead, nextBtn, continueTo } from "./sheet.js";
 
 /* this phase's test for the hold, in seconds, if it has one ("Crow held 5 seconds") */
 function testFor(name){
@@ -18,18 +18,16 @@ function testFor(name){
 }
 function openBest(){
   const s=P.steps[P.i], name=s.logAs||s.name, best=holdBest(name), test=testFor(name);
-  sheetParts({best:true}); clearNext();
-  sheetHead(`${s.name} done`, "Your best hold", "");
+  sheetParts({best:true}); sheetHead("", s.name);
   $("shBestIn").value="";
-  $("shBestNote").textContent = [best ? `Best so far: ${best} s.` : "", test ? `Phase ${st.phase} test: ${test} s.` : ""].filter(Boolean).join(" ");
+  $("shBestNote").textContent = [best ? `Best: ${best} s.` : "", test ? `Goal: ${test} s.` : ""].filter(Boolean).join(" ");
   const done = () => { s.logged=true; continueTo(P.i+1); };
   const log = secs => { if (P.sid){ st.sets.push(setRow(P, {...s, name}, {amount:secs, measure:"seconds"})); touch(P.sid); save(); } done(); };
+  nextBtn("Didn't try today", "", false, done);
   nextBtn("Log it", "", true, ()=>{
     const v=parseFloat($("shBestIn").value);
-    if (!(v>=0)){ $("shBestNote").textContent="Type your best hold in seconds, or pick one of the options below."; $("shBestIn").focus(); return; }
+    if (!(v>=0)){ $("shBestNote").textContent="Set your best hold. 0 if your feet never left the floor."; $("shBestIn").focus(); return; }
     log(Math.round(v*10)/10); });
-  nextBtn("Feet never left the floor", "Logs 0 seconds", false, ()=>log(0));
-  nextBtn("Didn't try today", "Nothing logged", false, done);
   sheetShow(true); CUE.setEnd(); say("What was your best hold?");
 }
 export function initBestSheet(){

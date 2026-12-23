@@ -1,46 +1,43 @@
-/* The sheet that slides up over the player. */
-.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,14,12,.45)}
-.sheetin{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--bg);border-radius:var(--r) var(--r) 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
-.shkick{margin:0;font-size:14px;font-weight:500;color:var(--ink-2)}
-.sheetin h3{font-family:var(--display);font-weight:500;font-size:28px;letter-spacing:-.02em;margin:2px 0 14px;line-height:1.05}
-.sheetin h4{font-family:var(--display);font-weight:500;font-size:17px;margin:18px 0 8px}
-.shadvice{margin:10px 0 0;font-size:15px;min-height:1.4em}
-.shadvice b{color:var(--accent)}
-.shlist{display:grid;gap:8px}
-.shlist button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--card);border:0;border-radius:var(--r);padding:13px 16px;font-weight:500}
-.shlist button small{font-weight:400;color:var(--ink-2);font-size:13px}
-.shlist button.primary{background:var(--ink);color:var(--bg)}
-.shlist button.primary small{color:var(--bg);opacity:.75}
-.restck{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
-.restck input{width:20px;height:20px;accent-color:var(--accent)}
-.shlink{background:none;border:0;padding:12px 0 0;color:var(--ink-2);text-decoration:underline;font-size:14px}
-#shCardio select{border:0;background:var(--bg);border-radius:var(--r-s);padding:6px 4px;font-size:16px;color:var(--ink)}
-#cEff button{padding:10px 0;font-size:15px}
-.shfields{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.shfields .track{margin-top:0}
-/* asking for reps in reserve: the planned answer is marked */
-.feel.ask button:nth-child(3){border:2px dashed var(--accent)}
-.shfields .xname{flex:1 1 100%}
-.shfields .xname input{flex:1;min-width:0;text-align:left}
-#shNextH:empty{display:none}
-/* after a set: what was logged in one line, the reps in reserve big, one big button for what's next */
-.shsum{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;border-radius:var(--r);background:var(--card)}
-.shsum b{font-family:var(--display);font-weight:500;font-size:21px}
-.shchg{background:none;border:0;min-height:44px;padding:0 2px;font-weight:500;font-size:15px;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
-.shtank{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.shtank small{font-family:var(--body);font-weight:400;font-size:14px;color:var(--ink-2)}
-#shRate .feel button{min-height:58px;font-family:var(--display);font-weight:500;font-size:22px}
-#shNext button.primary{min-height:68px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;border-radius:var(--r)}
-#shNext button.primary span{font-family:var(--display);font-weight:500;font-size:20px}
-#shNext button.primary small{font-size:14px;font-weight:500}
-.shalt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.shalt button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:52px;background:none;border:2px solid var(--line);
-  border-radius:var(--r);padding:8px 10px;font-weight:500;font-size:15px;color:var(--ink);text-align:center}
-.shalt button small{font-weight:400;font-size:12px;color:var(--ink-2)}
-.shmore{margin-top:8px}
+/* The sheet that slides up over the player (player/sheet.js): a title, rows to set, one green button last. */
+/* the big shadows carry the dimming and the sheet's color past the edges: on an iPhone home-screen app the page's
+   own area stops short of the top and the bottom of the screen */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,5,10,.62);box-shadow:0 -80px 0 rgba(3,5,10,.62)}
+.sheetin{--bg:#0a0f1c;--card:#0f1628;position:relative;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;background:var(--card);border-radius:14px 14px 0 0;
+  padding:22px 20px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 80px 0 var(--card)}
+.shkick{margin:0;font-size:16px;line-height:1.3;color:var(--ink-2)}
+.sheetin h3{font-weight:500;font-size:28px;letter-spacing:-.02em;margin:0 44px 16px 0;line-height:1.1}
+.sheetin h4{font-weight:400;font-size:16px;color:var(--ink-2);margin:18px 0 8px}
+.shkick:empty,.shadvice:empty,.shlist:empty{display:none}
+.shx{position:absolute;right:8px;top:10px;width:48px;height:48px;border:0;background:none;color:var(--ink-2);font-size:30px;line-height:1}
 
-#sheet .sheetin{--bg:#0f1424;--card:#1b2338}
-#sheet .shlist button.primary{background:var(--accent);color:var(--accent-ink)}
-#sheet .shlist button.primary small{color:var(--accent-ink);opacity:.8}
-#sheet .feel button{background:var(--card);color:var(--ink);border-color:var(--line)}
-#sheet .feel button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 30%,var(--bg));border-color:var(--accent);color:var(--ink)}
+/* a number to set: its name, less, the number, more. The pop-up over the player uses the same row. */
+.shfields{display:grid}
+.sheetin .track,.popin .track{display:flex;align-items:center;gap:8px;margin:0;padding:8px 0;background:none;border-radius:0;font-size:18px;color:var(--ink)}
+.shfields .track + .track{border-top:1px solid var(--line)}
+.track .lab{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:6px;line-height:1.2}
+.track .lab small{font-size:15px;color:var(--ink-2)}
+.track .lab small:empty{display:none}
+.sheetin .track input,.popin .track input{flex:none;width:88px;height:48px;padding:0;background:none;box-shadow:none;border:0;font-size:28px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
+.sheetin .track .stp,.popin .track .stp{flex:none;width:52px;min-width:0;height:48px;padding:0;border:0;border-radius:var(--r);font-size:24px;font-weight:400;line-height:1;background:var(--key)}
+.sheetin .track input::-webkit-inner-spin-button,.popin .track input::-webkit-inner-spin-button{appearance:none}
+.sheetin .track input::placeholder{color:var(--ink-2)}
+.sheetin .xname input{flex:1;width:auto;text-align:left;font-size:20px;border-bottom:1px solid var(--ink-2);border-radius:0}
+.sheetin select{border:0;background:var(--key);border-radius:var(--r);height:48px;padding:0 8px;font-size:17px;color:var(--ink)}
+
+.sheetin .feel{gap:8px}
+.sheetin .feel button{min-height:48px;padding:0;border:0;font-size:20px;font-weight:500;border-radius:var(--r)}
+/* asked again for the reps left: the plan is outlined */
+.feel.ask button:nth-child(3){outline:2px solid var(--accent);outline-offset:2px}
+.sheetin .chiprow{margin-top:10px}
+.sheetin .chiprow button{border:0;padding:0 12px;min-height:46px;font-size:16px}
+
+.shadvice{margin:14px 0 0;font-size:17px;line-height:1.35;color:var(--ink-2)}
+#cLast,#shNextH{margin:0 0 6px}
+.shadvice b{color:var(--ink)}
+/* the choices, in plain rows, and the green button after them */
+.shlist{display:grid;gap:8px;margin-top:18px}
+.shlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:8px 16px;border:0;border-radius:var(--r);text-align:left;font-size:18px;font-weight:500;line-height:1.2;color:var(--ink)}
+.shlist button small{flex:none;font-weight:400;font-size:15px;color:var(--ink-2)}
+.shlist button.gap{margin-top:14px}
+.shlist button.primary{min-height:56px;background:var(--accent);color:var(--accent-ink);font-size:19px}
+.shlist button.primary small{color:inherit;opacity:.8}

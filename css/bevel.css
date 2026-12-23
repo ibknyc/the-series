@@ -1,10 +1,10 @@
-/* The bevel: what you can press stands up off the page, and goes down when you press it. Cards stand up less.
-   What you type in, and tracks things slide along, are cut in. Loaded last, so it's one place for all of it. */
-.swapbtn,.stp,.chiprow button,.feel button,.shlist button,.shalt button,.popok,#player .controls button,.pick,.startbar button,
+/* The bevel: what you can press stands up off the page, and goes down when you press it. Cards you only
+   read are flat (v86). What you type in, and tracks things slide along, are cut in. Loaded last, so it's one place for all of it. */
+.swapbtn,.linkbtn,.stp,.chiprow button,.feel button,.shlist button,.popok,#player .controls button,.pick,.startbar button,
 .bigbtns button,.recbtn,.gatebtn,.manual button,.invchips button,.gtest button,.glink,.pills label,.checkin button,.wiadd,.wiacts button,
 .rpegrid button,#doneBtn,.pguide .stg button,.resume button{border-width:0;box-shadow:var(--up)}
 .seg button[aria-pressed="true"]{box-shadow:var(--up)}
-.swapbtn,.stp,.chiprow button:not([aria-pressed="true"]),.feel button:not([aria-pressed="true"]),.shalt button,.manual button,.recbtn,
+.swapbtn,.stp,.chiprow button:not([aria-pressed="true"]),.feel button:not([aria-pressed="true"]),.manual button,.recbtn,
 .invchips button:not([aria-pressed="true"]),.pills label:not(:has(input:checked)),.rpegrid button:not([aria-pressed="true"]),.wiadd,
 .pguide .stg button:not([aria-pressed="true"]){background-color:var(--key)}
 #player .controls button:not(#pSkip),.popin .track .stp,.pick:not([aria-pressed="true"]),.bigbtns button,#sheet .shlist button:not(.primary),#sheet .feel button:not([aria-pressed="true"]){background-color:var(--key)}
@@ -12,10 +12,9 @@
 .feel button[aria-pressed="true"],#sheet .feel button[aria-pressed="true"],.recbtn[aria-pressed="true"],.invchips button[aria-pressed="true"],
 .rpegrid button[aria-pressed="true"],#doneSetList .feel.rir button[aria-pressed="true"],.pguide .stg button[aria-pressed="true"],
 .pills label:has(input:checked){background-color:var(--pick);color:var(--pick-ink)}
-:is(.swapbtn,.stp,.chiprow button,.feel button,.shlist button,.shalt button,.popok,#player .controls button,.pick,.startbar button,
+:is(.swapbtn,.stp,.chiprow button,.feel button,.shlist button,.popok,#player .controls button,.pick,.startbar button,
 .bigbtns button,.pills label,.manual button,.wiadd,.wiacts button,#doneBtn,.rpegrid button):active{box-shadow:var(--in);transform:translateY(1.5px)}
 
-.pcard,.lv-cue,.lv-cues,.lv-round,.rv-row,.rv-tip,.plannote,.nudge,.secondbox,.abrow,.popin,.dcard,.drir,.shsum,.wi,.resume{box-shadow:var(--up-card)}
-
-.seg,.track input,.inwrap,.manual select,.manual input,#shCardio select,.hardbar,.pprog,.gtest input,#doneNotes{box-shadow:var(--in)}
+.lv-cue,.drir{box-shadow:var(--up-card)}
+.seg,.track:not(.sheetin *,.popin *) input,.inwrap,.manual select,.manual input,.hardbar,.pprog,.gtest input,#doneNotes{box-shadow:var(--in)}
 .hardbar i{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.25)}

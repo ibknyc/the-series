@@ -266,7 +266,7 @@
   <div class="liftview" id="liftView">
     <div class="lv-head">
       <div><span class="lv-tag" id="lvTagT"></span><h2 class="lv-name" id="lvName"></h2></div>
-      <button class="swapbtn" id="lvSwap">Swap</button><button class="swapbtn" id="lvAdd">+ Exercise</button>
+      <button class="swapbtn" id="lvSwap">Swap</button>
     </div>
     <!-- the set: the move and its reps in the ring, which fills as the time runs; the other numbers at its corners -->
     <div class="lv-now" id="lvNow">
@@ -296,67 +296,57 @@
 </section>
 
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <!-- every sheet: a title, only what there is to set, one green button last. The × is there when you can just go back -->
   <div class="sheetin">
+    <button type="button" class="shx" id="shX" aria-label="Close" hidden>×</button>
     <p class="shkick" id="shKick"></p>
     <h3 id="shTitle"></h3>
     <div id="shCardio" hidden>
-      <p class="shadvice" id="cLast" style="margin:0 0 10px"></p>
+      <p class="shadvice" id="cLast"></p>
       <div class="shfields">
-        <label class="track"><span>Screen says</span><input id="cMetric" type="number" inputmode="decimal" min="0" step="any" aria-label="Distance or output"><select id="cUnit" aria-label="Unit"></select></label>
-        <label class="track"><span id="cLevelLab">Level</span><input id="cLevel" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label class="track"><span class="lab">Screen says</span><input id="cMetric" placeholder="–" type="number" inputmode="decimal" min="0" step="any" aria-label="Distance or output"><select id="cUnit" aria-label="Unit"></select></label>
+        <label class="track"><span class="lab" id="cLevelLab">Level</span><input id="cLevel" placeholder="–" type="number" inputmode="decimal" min="0" step="any"></label>
       </div>
-      <h4>How hard was that block? <small style="font-weight:400;color:var(--ink-2)">optional</small></h4>
-      <div class="feel rir" id="cEff" style="grid-template-columns:repeat(10,1fr)"></div>
+      <h4>How hard, out of 10?</h4>
+      <div class="feel rir" id="cEff"></div>
     </div>
-    <div id="shRate">
-      <div class="shsum"><b id="shSumT"></b><button type="button" class="shchg" id="shChg">Change</button></div>
-      <h4 class="shtank">Reps left in the tank <small id="shPlan"></small></h4>
-      <div class="feel rir" id="shFeel"></div>
-      <p class="shadvice" id="shAdvice"></p>
+    <div id="shRate" hidden>
+      <div class="shfields">
+        <label class="track" id="shReps" for="shRepsIn"><span class="lab"><span id="shRepsLab">Reps</span><small id="shRepsU"></small></span><button type="button" class="stp" id="shRepsDn" data-for="shRepsIn" data-step="-1" aria-label="Less">−</button><input id="shRepsIn" placeholder="–" type="number" inputmode="numeric" min="0" max="300"><button type="button" class="stp" id="shRepsUp" data-for="shRepsIn" data-step="1" aria-label="More">+</button></label>
+        <label class="track" id="shTrack" for="shTrackIn" hidden><span class="lab"><span>Weight</span><small id="shTrackU">lb</small></span><button type="button" class="stp" data-for="shTrackIn" data-step="-5" aria-label="Less">−</button><input id="shTrackIn" placeholder="–" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="shTrackIn" data-step="5" aria-label="More">+</button></label>
+      </div>
+      <div id="shTank"><h4>Reps left in the tank</h4><div class="feel rir" id="shFeel"></div></div>
+      <p class="shadvice" id="shAdvice" role="status"></p>
     </div>
-    <p class="shadvice" id="shNotNote" hidden>Not logged. Pick what's next.</p>
-    <button class="shlink" id="shNotDone" hidden></button>
     <div id="shBest" hidden>
       <div class="shfields">
-        <label class="track" for="shBestIn"><span>Best hold</span><button type="button" class="stp" data-for="shBestIn" data-step="-1" aria-label="One second less">−1</button><input id="shBestIn" type="number" inputmode="decimal" min="0" max="600" step="0.5"><button type="button" class="stp" data-for="shBestIn" data-step="1" aria-label="One second more">+1</button><span>sec</span></label>
+        <label class="track" for="shBestIn"><span class="lab"><span>Best</span><small>seconds</small></span><button type="button" class="stp" data-for="shBestIn" data-step="-1" aria-label="Less">−</button><input id="shBestIn" placeholder="–" type="number" inputmode="decimal" min="0" max="600" step="0.5"><button type="button" class="stp" data-for="shBestIn" data-step="1" aria-label="More">+</button></label>
       </div>
       <p class="shadvice" id="shBestNote"></p>
     </div>
     <div id="shExtra" hidden>
       <div class="shfields">
-        <label class="track xname" for="xName"><span>Exercise</span><input id="xName" type="text" list="xNames" autocomplete="off" autocapitalize="sentences" placeholder="e.g. Dead hang"></label>
+        <label class="track xname" for="xName"><input id="xName" type="text" list="xNames" autocomplete="off" autocapitalize="sentences" placeholder="Exercise" aria-label="Exercise"></label>
         <datalist id="xNames"></datalist>
+        <label class="track" for="xSets"><span class="lab"><span>Sets</span></span><button type="button" class="stp" data-for="xSets" data-step="-1" aria-label="Less">−</button><input id="xSets" placeholder="–" type="number" inputmode="numeric" min="1" max="10"><button type="button" class="stp" data-for="xSets" data-step="1" aria-label="More">+</button></label>
+        <label class="track" for="xAmt"><span class="lab"><span id="xAmtLab">Reps</span></span><button type="button" class="stp" id="xAmtDn" data-for="xAmt" data-step="-1" aria-label="Less">−</button><input id="xAmt" placeholder="–" type="number" inputmode="numeric" min="0" max="600"><button type="button" class="stp" id="xAmtUp" data-for="xAmt" data-step="1" aria-label="More">+</button></label>
       </div>
-      <div class="chiprow" id="xMeasure" style="margin-top:10px"></div>
-      <div class="shfields">
-        <label class="track" for="xSets"><span>Sets</span><button type="button" class="stp" data-for="xSets" data-step="-1" aria-label="One set less">−1</button><input id="xSets" type="number" inputmode="numeric" min="1" max="10"><button type="button" class="stp" data-for="xSets" data-step="1" aria-label="One set more">+1</button></label>
-        <label class="track" for="xAmt"><span id="xAmtLab">Reps</span><button type="button" class="stp" id="xAmtDn" data-for="xAmt" data-step="-1" aria-label="Less">−1</button><input id="xAmt" type="number" inputmode="numeric" min="0" max="600"><button type="button" class="stp" id="xAmtUp" data-for="xAmt" data-step="1" aria-label="More">+1</button></label>
-      </div>
-      <div class="chiprow" id="xLoadType" style="margin-top:10px"></div>
+      <div class="chiprow" id="xMeasure"></div>
+      <div class="chiprow" id="xLoadType"></div>
       <div class="shfields" id="xLoadWrap" hidden>
-        <label class="track" for="xLoad"><span>Weight</span><button type="button" class="stp" data-for="xLoad" data-step="-5" aria-label="5 pounds less">−5</button><input id="xLoad" type="number" inputmode="decimal" min="0" step="2.5"><button type="button" class="stp" data-for="xLoad" data-step="5" aria-label="5 pounds more">+5</button><span id="xLoadU">lb</span></label>
+        <label class="track" for="xLoad"><span class="lab"><span>Weight</span><small id="xLoadU">lb</small></span><button type="button" class="stp" data-for="xLoad" data-step="-5" aria-label="Less">−</button><input id="xLoad" placeholder="–" type="number" inputmode="decimal" min="0" step="2.5"><button type="button" class="stp" data-for="xLoad" data-step="5" aria-label="More">+</button></label>
       </div>
-      <div id="xRirWrap"><h4>Reps left in the tank <small style="font-weight:400;color:var(--ink-2)">optional</small></h4><div class="chiprow" id="xRir"></div></div>
-      <p class="shadvice" id="xNote"></p>
+      <div id="xRirWrap"><h4>Reps left in the tank</h4><div class="feel rir" id="xRir"></div></div>
+      <p class="shadvice" id="xNote" role="status"></p>
     </div>
-    <h4 id="shNextH">What's next?</h4>
+    <p class="shadvice" id="shNextH"></p>
     <div class="shlist" id="shNext"></div>
-    <div class="shalt" id="shAlt" hidden></div>
-    <div class="shlist shmore" id="shMore" hidden></div>
-    <button class="shlink" id="shDrop"></button>
   </div>
 </div>
 
-<!-- small pop-ups over the player: what you did on the set just finished, and the weight during one (player/pop.js) -->
-<div class="pop" id="popSet" hidden role="dialog" aria-modal="true" aria-label="What you did"><div class="popin">
-      <h3>What you did</h3>
-      <label class="track" id="shReps" for="shRepsIn"><span id="shRepsLab">Reps done</span><button type="button" class="stp" id="shRepsDn" data-for="shRepsIn" data-step="-1" aria-label="One rep less">−1</button><input id="shRepsIn" type="number" inputmode="numeric" min="0" max="300"><button type="button" class="stp" id="shRepsUp" data-for="shRepsIn" data-step="1" aria-label="One rep more">+1</button></label>
-      <label class="track" id="shTrack" for="shTrackIn" hidden><span>Weight</span><button type="button" class="stp" data-for="shTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="shTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="shTrackIn" data-step="5" aria-label="5 pounds more">+5</button><span id="shTrackU">lb</span></label>
-      <button type="button" class="popok">Done</button>
-</div></div>
+<!-- a small pop-up over the player: the weight during a set (player/pop.js) -->
 <div class="pop" id="popW" hidden role="dialog" aria-modal="true" aria-label="Weight"><div class="popin">
-      <h3>Weight</h3>
-      <label class="track" id="lvTrack" for="lvTrackIn"><span>Weight</span><button type="button" class="stp" data-for="lvTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="lvTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="lvTrackIn" data-step="5" aria-label="5 pounds more">+5</button><span id="lvTrackU">lb</span></label>
+      <label class="track" id="lvTrack" for="lvTrackIn"><span class="lab"><span>Weight</span><small id="lvTrackU">lb</small></span><button type="button" class="stp" data-for="lvTrackIn" data-step="-5" aria-label="Less">−</button><input id="lvTrackIn" placeholder="–" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="lvTrackIn" data-step="5" aria-label="More">+</button></label>
       <button type="button" class="popok">Done</button>
 </div></div>
 

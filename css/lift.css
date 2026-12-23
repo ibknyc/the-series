@@ -31,9 +31,9 @@
 .cnr b{font-family:var(--display);font-weight:500;font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .cnr span{font-size:15px;font-weight:500;color:var(--ink-2);margin-top:3px}
 .cnr.tl{left:4px;top:0} .cnr.tr{right:4px;top:0;text-align:right} .cnr.br{right:4px;bottom:0;text-align:right}
-.cnr.bl{left:0;bottom:-4px;text-align:left;padding:8px 10px 4px 4px;min-height:52px}
-.cnr.bl:not(:disabled) b{color:var(--accent);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
-.cnr.bl:not(:disabled) span{margin-top:8px}
+.cnr.bl{left:4px;bottom:0;text-align:left}
+.cnr.bl:not(:disabled){left:0;padding:12px 14px 0 4px}
+.cnr.bl:not(:disabled) b{color:var(--accent)} /* green: tap to change it */
 
 /* the form cue: the thing to fix on this set */
 .lv-cue{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:var(--r);background:var(--card);color:var(--ink);

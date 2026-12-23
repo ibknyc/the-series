@@ -27,7 +27,7 @@ export function initControls(){
   $("pPlus").onclick=plusRound;
   $("pSwap").onclick=()=>openSwap();
   $("pExit").onclick=()=>openExit();
-  $("pAdd").onclick=$("rvAdd").onclick=$("lvAdd").onclick=()=>openExtra(P.sid, true);
+  $("pAdd").onclick=$("rvAdd").onclick=()=>openExtra(P.sid, true);
   $("rvSwap").onclick=$("lvSwap").onclick=()=>openSwap();
   initLiftView();
   $("rvPlus").onclick=plusRound;

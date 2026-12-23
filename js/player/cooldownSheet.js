@@ -5,15 +5,13 @@ import { P } from "./state.js";
 import { decision } from "./decisions.js";
 import { say } from "./audio.js";
 import { finish } from "./session.js";
-import { sheetShow, sheetDismiss, sheetParts, sheetHead, clearNext, nextBtn, continueTo } from "./sheet.js";
+import { sheetShow, sheetDismiss, sheetParts, sheetHead, nextBtn, continueTo } from "./sheet.js";
 
 function offerCooldown(){
   const rest=P.steps.slice(P.i).filter(s=>s.optional), mins=Math.max(1, Math.round(total(rest)/60)), areas=P.steps[P.i].coolFor||[];
-  const names=[...new Set(rest.map(s=>s.name))].filter(n=>n!=="Savasana");
-  sheetParts(); clearNext();
-  sheetHead("The work is done", `${mins}-minute cool-down`, areas.length ? `For your ${areas.join(", ")}` : "Optional");
-  nextBtn("Stretch it out", `${names.length} stretches, skip any with Next`, true, ()=>continueTo(P.i));
-  nextBtn("Finish here", "Your session is already logged as complete", false, ()=>{ sheetDismiss(); finish(); });
+  sheetParts(); sheetHead("Work done and logged", `${mins}-minute cool-down?`, areas.length ? `For your ${areas.join(", ")}` : "");
+  nextBtn("Finish here", "", false, ()=>{ sheetDismiss(); finish(); });
+  nextBtn("Stretch", "", true, ()=>continueTo(P.i));
   sheetShow(true);
   say("The work is done. The cool-down is optional.");
 }

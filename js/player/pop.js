@@ -2,7 +2,7 @@
 import { $ } from "../util/dom.js";
 import { on } from "../util/bus.js";
 
-const ALL=["popSet","popW"];
+const ALL=["popW"];
 export const openPop = id => { $(id).hidden=false; };
 export const closePops = () => ALL.forEach(id=>{ $(id).hidden=true; });
 export function initPop(){

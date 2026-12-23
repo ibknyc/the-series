@@ -54,8 +54,7 @@ export function showLift(s){
   corner("lvW", w ? (isEst(n) && !st.aim[n.track] ? "~" : "")+w : (!rest && s.track ? "Add" : ""), w ? (n.db==="AB" ? "lb each" : "lb") : "weight");
   $("lvW").disabled = rest || !s.track; $("lvTrackU").textContent = s.db==="AB" ? "lb each" : "lb";
   if (s.track) $("lvTrackIn").value = $("pTrackIn").value;
-  $("lvSwap").hidden=!s.unit; $("lvAdd").hidden=!!s.unit;
-  /* the cue for this set, or for the set the rest leads to */
+    /* the cue for this set, or for the set the rest leads to */
   const cs=cuesFor(n), k = cs ? ((n.set||1)-1) % cs.length : 0;
   $("lvCue").hidden=!cs;
   if (cs){

@@ -10,21 +10,19 @@ import { P } from "./state.js";
 import { decision } from "./decisions.js";
 import { say } from "./audio.js";
 import { edit } from "./session.js";
-import { sheetShow, sheetParts, sheetHead, clearNext, nextBtn, continueTo } from "./sheet.js";
+import { sheetShow, sheetParts, sheetHead, nextBtn, continueTo } from "./sheet.js";
 
-/* "About 12 min, with the easy jog to the front stairs" */
-const howLong = steps => `About ${Math.max(1, Math.round(total(steps)/60))} min${steps[1] ? `, with the ${steps[1].name.toLowerCase()}` : ""}`;
+const howLong = steps => `${Math.max(1, Math.round(total(steps)/60))} min`;
 
-/* ride or jog: last time's pick first. Picking saves it as the default for next time. */
+/* ride or jog: last time's pick is the green one. Picking saves it as the default for next time. */
 function openChoose(i){
   const s=P.steps[i], c=s.choose, cur=c.opts.find(o=>!!o.v===!!st[c.key]) || c.opts[0];
-  sheetParts(); clearNext();
-  sheetHead(s.part==="cooldown" ? "Done at the park" : "Off to the park", c.ask, "");
+  sheetParts(); sheetHead("", c.ask);
   const pick = o => { st[c.key]=o.v; save();
     if (o===cur) s.asked=true; else edit({op:"choose", at:i, v:o.v});
     continueTo(i); };
-  [cur, ...c.opts.filter(o=>o!==cur)].forEach((o,k)=>{ const steps = o===cur ? P.steps.filter(x=>x.group===s.group) : s.pick(o.v);
-    nextBtn(o.label, howLong(steps), k===0, ()=>pick(o)); });
+  [...c.opts.filter(o=>o!==cur), cur].forEach(o=>{ const steps = o===cur ? P.steps.filter(x=>x.group===s.group) : s.pick(o.v);
+    nextBtn(o.label, howLong(steps), o===cur, ()=>pick(o)); });
   sheetShow(true); say(c.ask);
 }
 
@@ -37,23 +35,21 @@ function againAt(i){
     cost: total(s.again()), lastWalk });
 }
 function openAgain(i){
-  const s=P.steps[i], off=againAt(i), nx=P.steps.slice(i+1).find(x=>x.climb && x.name!=="Small stairs");
-  sheetParts(); clearNext();
-  sheetHead(`${s.name}: ${fmtSecs(P.t)}`, "Again?", `With one more, the loop ends around ${Math.round(off.end/60)} min (aim ${STAIR_LOOP.min/60}–${STAIR_LOOP.max/60}).`);
+  const s=P.steps[i], off=againAt(i); sheetParts();
+  sheetHead(`${s.name}: ${fmtSecs(P.t)}`, "Again?", `One more makes the loop ${Math.round(off.end/60)} min. Aim for ${STAIR_LOOP.min/60}–${STAIR_LOOP.max/60}.`);
   const again = () => { edit({op:"again", at:i}); continueTo(i+1); };
   const on = () => continueTo(i+1);
-  const A = ["Again", "Walk down the stairs, climb once more", again], M = ["Move on", nx ? `On to the ${nx.name.toLowerCase()}` : "On with the loop", on];
-  (off.push ? [A, M] : [M, A]).forEach(([l, sub, fn], k)=>nextBtn(l, sub, k===0, fn));
+  const A = ["Again", again], M = ["Move on", on];
+  (off.push ? [M, A] : [A, M]).forEach(([l, fn], k)=>nextBtn(l, "", k===1, fn));
   sheetShow(true); say("Again, or move on?");
 }
 
 /* the stair 4×4: the back stairs took over 85 s last round */
 function openStop(i){
-  const split=P.steps[i-1].splitAt, s=P.steps[i];
-  sheetParts(); clearNext();
-  sheetHead(`Back stairs ${clock(Math.round(split))} last round`, "End here?", "Over 85 seconds: the rounds have stopped doing their job.");
-  nextBtn("End here", "Walk it off, then home", true, ()=>{ edit({op:"endLoop", at:i}); continueTo(i+1); });
-  nextBtn(`One more round`, `Round ${s.round+1}`, false, ()=>continueTo(i+1));
+  const split=P.steps[i-1].splitAt;
+  sheetParts(); sheetHead("", "End here?", `Back stairs took ${clock(Math.round(split))} last round. Over 1:25 means you're done.`);
+  nextBtn("One more round", "", false, ()=>continueTo(i+1));
+  nextBtn("End here", "", true, ()=>{ edit({op:"endLoop", at:i}); continueTo(i+1); });
   sheetShow(true); say("The back stairs slowed down. End here?");
 }
 
