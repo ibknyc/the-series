@@ -156,7 +156,7 @@ function persist(){
   P.savedAt=Date.now();
   const cs=P.steps[P.i], now=Date.now();
   live.write({sid:P.sid, i:P.i, t:P.t, gap:P.gap||0, name:cs.name, run:P.run && !P.sheet,
-    at:now, type:P.type, loc:P.loc, rec:P.rec||st.rec, startedAt:P.startedAt, edits:P.edits, loopAt:P.loopAt||0, swaps:P.swaps||null, finisher:P.finisher||null,
+    at:now, type:P.type, quick:P.quick||null, loc:P.loc, rec:P.rec||st.rec, startedAt:P.startedAt, edits:P.edits, loopAt:P.loopAt||0, swaps:P.swaps||null, finisher:P.finisher||null,
     /* where the step in progress would end: how long the session ran, if it's never reopened */
     ends: now + Math.max(0, cs.dur-P.t)*1000,
     /* a leg or a ride in progress logs nothing until you leave it. If this session is never picked back up,
@@ -250,11 +250,13 @@ export function setRun(r){ P.run=r; $("pPlay").textContent=r?"Pause":"Resume"; i
 export async function wake(on){ try{ if (on && "wakeLock" in navigator) P.lock=await navigator.wakeLock.request("screen"); else if (!on && P.lock){ await P.lock.release(); P.lock=null; } }catch(e){} }
 function run(){ cancelFrame(); nextFrame(false); }
 
-export function start(){
+/* quick = {kind, mins}: a quick session, whatever today's is set to */
+export function start(quick=null){
   /* a session still open from before (the phone killed the app) is kept as it stood, not left hanging */
   settleLive();
-  P.steps=sessionFor(st.rec); P.whoop=whoopFor(st.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.type=st.type; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; P.edits=[]; P.swaps=st.swaps||null; P.finisher=finisherPick(); P.tip=null; P.loopAt=0; $("pAway").hidden=true;
-  P.sid = newEntry({d:today(), start:hhmm(new Date()), end:"", m:0, done:"partial", live:true}).id;
+  P.quick=quick; P.type=quick ? "quick" : st.type;
+  P.steps=sessionFor(st.rec, quick ? {type:"quick", quick} : null); P.whoop=whoopFor(P.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; P.edits=[]; P.swaps=st.swaps||null; P.finisher=finisherPick(); P.tip=null; P.loopAt=0; $("pAway").hidden=true;
+  P.sid = newEntry({d:today(), start:hhmm(new Date()), end:"", m:0, done:"partial", live:true, t:P.type, quick}).id;
   show("player");
   renderSound(); snapPose(P.steps[0].seq[0].pose);
   setRun(true); go(0); wake(true);
@@ -268,7 +270,7 @@ export function resume(r){
   /* with the standing swaps and finisher it started with, even if you changed them since */
   P.swaps = "swaps" in r ? r.swaps : st.swaps||null;
   P.finisher = "finisher" in r ? r.finisher : finisherPick();
-  P.steps=sessionFor(r.rec, {swaps:P.swaps, finisher:P.finisher});
+  P.steps=sessionFor(r.rec, {swaps:P.swaps, finisher:P.finisher, quick:r.quick||null});
   st.type=keep.type; st.loc=keep.loc; st.log.push(e); sortLog();
   /* the changes made while it ran, made again */
   P.edits=(r.edits||[]).slice(); P.edits.forEach(x=>{ P.steps=applyEdit(P.steps, x); }); P.tip=null; P.loopAt=r.loopAt||0;
@@ -277,7 +279,7 @@ export function resume(r){
   if (i<0) i=Math.min(r.i, P.steps.length-1);
   /* steps already done were logged when you left them; don't log them twice */
   P.steps.slice(0,i).forEach(x=>x.logged=true);
-  P.total=total(P.steps); P.type=r.type; P.loc=r.loc; P.rec=r.rec; P.startedAt=r.startedAt; P.sid=r.sid; P.last=0; P.lastWall=0; P.cooled=false; P.workDone=false;
+  P.total=total(P.steps); P.type=r.type; P.quick=r.quick||null; P.loc=r.loc; P.rec=r.rec; P.startedAt=r.startedAt; P.sid=r.sid; P.last=0; P.lastWall=0; P.cooled=false; P.workDone=false;
   show("player");
   renderSound(); snapPose(P.steps[i].seq[0].pose);
   P.catching=true; go(i); P.catching=false; P.t=r.t; P.gap=r.gap;

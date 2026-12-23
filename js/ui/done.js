@@ -104,7 +104,8 @@ async function lookUpWhoop(id){
   if (k==="filled") renderEffort(e);
 }
 function renderDone(ses){
-  const {entry, partial, whoop, type, tracks} = ses;
+  const {entry, partial, whoop, type, tracks} = ses, quick = type==="quick";
+  $("done").classList.toggle("brief", quick);   /* a quick one: what you did, and out (css/done.css) */
   doneId = entry && entry.id;
   $("doneKick").textContent=kick(entry, type);
   $("doneStats").textContent=stats(ses);
@@ -119,7 +120,7 @@ function renderDone(ses){
   if (entry) hint.textContent = `In WHOOP: one ${whoop} activity, ${entry.start}–${entry.end}. If WHOOP split it or picked it up on its own, merge or edit it to match.`;
   show("done");
   document.querySelector("#done h1").textContent = partial ? "Logged." : "Practice done.";
-  lookUpWhoop(doneId);
+  if (!quick) lookUpWhoop(doneId);
 }
 export function initDone(){
   on("session:finished", renderDone);

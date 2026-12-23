@@ -17,6 +17,9 @@ export const changed = () => emit("state:changed");
 export const commit = () => { save(); changed(); };
 /* sessions that count: everything but logged skips */
 export const realLog = () => st.log.filter(l=>l.done!=="skipped");
+/* and those that are a day's workout: a quick five or ten minutes is logged, but it doesn't turn the rotations,
+   make the next session the day's second, or count as the last one you did */
+export const workouts = () => realLog().filter(l=>l.t!=="quick");
 
 export function load(){
   try { const s = JSON.parse(localStorage.getItem(KEY)||"null"); if (s) Object.assign(st, {...s, gates:{...st.gates, ...(s.gates||{})}, eq:{...st.eq, ...(s.eq||{})}, lifts:{...(s.lifts||{})}, aim:{...(s.aim||{})}}); } catch(e){}

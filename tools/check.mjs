@@ -63,6 +63,9 @@ function* matrix(){
       yield {...base, cMode:"peloton", pel:{kind:"x4",mins:43}, ftp:ab?200:undefined, x4Tip:second?"Last 4×4: 9.9 minutes in zones 4 to 5, target 12 to 14. Hold it all 4 minutes.":null};
     }
   }
+  /* the quick ones */
+  for (const phase of [1,2,3,4]) for (const rec of ["green","yellow","red"]) for (const kind of ["circuit","capoeira","loosen"]) for (const mins of [5,10])
+    yield {phase,rec,type:"quick",loc:"home",eq:{},W:{heavy:30,light:25},quick:{kind,mins}};
 }
 const { build } = await import(pathToFileURL(path.join(root, "js/engine/build.js")));
 const h = crypto.createHash("sha256"); let n = 0;

@@ -4,7 +4,7 @@ import { T, step, hold, reps, repeat, SL, circuit, collector, tag } from "./step
 import { arrive, wrists, catcow, downdog, child, sunA, sunB, standing, core, closing, inversions } from "./yoga.js";
 import { ginga, cocorinha, esquiva, esquivaBaixa, negativa, role, auPrep, au, queda, legSwings, meiaLua, queixada, armada } from "./capoeira.js";
 import { wallBlock } from "./isometrics.js";
-import { machineEasy, steady, ivFor, pelotonRide } from "./cardio.js";
+import { machineEasy, steady, ivFor, pelotonRide, quickCircuit } from "./cardio.js";
 import { stairPark, stair4x4 } from "./stairs.js";
 import { cooldown } from "./cooldown.js";
 import { MNAME, X4 } from "../data/cardio.js";
@@ -174,5 +174,24 @@ function fullAtHome(d){
     add(R ? child() : inversions(4));
     add(cooldown(out, d));
   }
+  return out;
+}
+
+/* Five or ten minutes to get the blood moving: o.quick = {kind, mins} (data/options.js QUICK). No warm-up, no
+   cool-down, no gear, nothing that jumps; it starts easy and that's the warm-up. */
+export function quickSession(d){
+  const {o, phase, R} = d, {kind, mins} = o.quick, long = mins>=10, {out, add} = collector();
+  if (kind==="capoeira"){
+    add(ginga(60), legSwings(), cocorinha(), esquivaBaixa(), ginga(60));
+    if (long) add(meiaLua(), queixada(), ginga(60), R ? cocorinha() : [...negativa(), ...role()]);
+    add(phase>=3 ? esquiva() : esquivaBaixa(), ginga(60));
+  }
+  else if (kind==="loosen"){
+    const [, , ...lunges]=standing(false), warriors=standing(true).slice(0,2);
+    add(catcow(), downdog(), sunA(2,null));
+    if (long) add(warriors, R ? [...sunA(1,null), child()] : sunB(1));
+    add(lunges);
+  }
+  else add(quickCircuit(mins, d));
   return out;
 }

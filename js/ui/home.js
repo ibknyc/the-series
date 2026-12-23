@@ -12,6 +12,7 @@ import { renderStairs } from "./stairsBox.js";
 import { renderLiftPick } from "./liftPick.js";
 import { renderBalance } from "./balance.js";
 import { renderWeights } from "./weightsBox.js";
+import { renderQuick } from "./quick.js";
 import { renderPlan } from "./plan.js";
 import { renderGates } from "./gates.js";
 import { renderWeek } from "./week.js";
@@ -27,6 +28,7 @@ export function renderHome(){
   renderStairs();
   renderLiftPick();
   renderWeights();
+  renderQuick();
   renderPlan();
   renderBalance();
   renderGates();

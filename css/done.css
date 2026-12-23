@@ -42,3 +42,5 @@
 #doneBtn{margin-top:6px;width:100%;min-height:58px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r);font-family:var(--display);font-weight:500;font-size:19px}
 .dlinks{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dlinks .linkbtn{flex:1 1 auto}
+/* after a quick one: no numbers to fill in */
+#done.brief :is(#doneWh,.rpeh,#rpeGrid,#doneRir,.dnotes,.dlinks){display:none}

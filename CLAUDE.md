@@ -32,6 +32,7 @@ Where things go:
 - A new rule about what to do next: `js/progress/`. It reads `st`; the engine gets the result as an option.
 - The home screen has three tabs (`ui/tabs.js`): Today, Progress, Settings. A new section: markup inside the tab it belongs to in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`. Today is picks, the week, then the session in folds: what's only for today goes in its "Change today" fold (`#adjBody`), a setting in Settings, history in Progress. Few words, nothing under 15px: it's read from 5 feet away.
 - Something you can pick for today (a tile): an entry in `data/options.js`. How it ranks as a suggestion, and its reason: `progress/suggest.js`.
+- A quick session (5 or 10 minutes, started from Today's Quick row): an entry in `QUICK` in `data/options.js`, what it holds in `quickSession()`. It's logged as type `quick` and `workouts()` in `store.js` leaves it out, so use that, not `realLog()`, for anything that counts the day's workouts.
 - A movement pattern the week should include: `data/patterns.js`; the exercises that cover it in `engine/balance.js`.
 - Every sheet works the same way: a title, only what there is to set, one green button, last. An × when you can just go back (`closer()`), no "never mind", no text links, no explaining. Anything that changes the plan is in Swap (`player/swapSheet.js`), not on another sheet.
 - A new sheet in the player: markup inside `#sheet` in `index.html`, a part in `sheetParts()` (`player/sheet.js`), and its own file in `js/player/`.

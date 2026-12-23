@@ -3,6 +3,7 @@ import { WHOOP_NAME } from "../data/cardio.js";
 
 export function whoopFor(type, loc, steps){
   if (type==="yoga") return "Yoga";
+  if (type==="quick") return steps.some(x=>x.block==="capoeira") ? "Martial Arts" : steps.some(x=>x.block==="flow") ? "Yoga" : "HIIT";
   if (type==="mix") return "Martial Arts";
   if (type==="cardio"){
     if (steps && steps.some(x=>x.climb || x.mod==="stairs")) return "Stadium Steps";

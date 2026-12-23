@@ -111,6 +111,11 @@ section{margin-bottom:34px}
 .pick[aria-pressed="true"] :is(.mn,.held){color:inherit}
 .pick.off{opacity:.55}
 .moreopt{grid-column:1/-1;justify-self:center;min-height:44px;padding:0 20px;font-size:17px;color:var(--ink)}
+/* quick: the same tiles, lower */
+.quickhd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.quickhd h2{margin:0}
+.quickhd .seg{min-width:160px}
+.quick .pick{min-height:84px}
 /* this week: what each day held, then the hard minutes */
 .wk h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px}
 .wk h2 small{font-family:var(--body);font-size:16px;font-weight:500;color:var(--ink-2)}
@@ -118,6 +123,7 @@ section{margin-bottom:34px}
 .week .day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;font-weight:500;color:var(--ink-2)}
 .week .pip{position:relative;width:min(100%,44px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line)}
 .week .on .pip{background:var(--pick);border-color:var(--pick);color:var(--pick-ink)}
+.week .lite .pip{border-color:var(--pick);color:var(--ink)} /* only a quick one that day: outlined, not filled */
 .week .istoday{color:var(--ink)}
 .week .istoday .pip{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--accent)}
 .week .pip b{position:absolute;right:-4px;top:-4px;background:var(--accent);color:var(--accent-ink);font-size:13px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}

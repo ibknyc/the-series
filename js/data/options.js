@@ -26,6 +26,14 @@ export const OPTIONS = {
     {id:"mix",      name:"Flow + capoeira", icon:"ginga", type:"mix",   easy:true}
   ]
 };
+/* Quick: five or ten minutes to get the blood moving, on top of whatever today's session is. Tapping one starts
+   it (ui/quick.js). What each holds: quickSession() in engine/sessions.js. */
+export const QUICK = [
+  {id:"circuit",  name:"Circuit",   icon:"pulse"},
+  {id:"capoeira", name:"Capoeira",  icon:"ginga"},
+  {id:"loosen",   name:"Loosen up", icon:"yoga"}
+];
+export const QUICK_MINS = [5, 10];
 /* line icons, 24×24, drawn with a 2px round stroke */
 export const ICONS = {
   hill:   '<path d="M2 20l6-9 4 5 3-4 7 8z"/><path d="M15 6l2-2 2 2"/>',
@@ -40,6 +48,7 @@ export const ICONS = {
   rope:   '<path d="M5 4c-3 8 0 16 7 16s10-8 7-16"/><path d="M5 4v4M19 4v4"/>',
   pulse:  '<path d="M2 12h4l3-7 4 14 3-7h6"/>',
   wave:   '<path d="M2 14c3-6 6-6 9 0s6 6 9 0"/>',
+  quick:  '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
   today:  '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   chart:  '<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',
   sliders:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'

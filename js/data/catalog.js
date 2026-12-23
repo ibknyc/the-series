@@ -37,6 +37,6 @@ export const EQ_GYM = [{id:"trx",name:"TRX"},{id:"machines",name:"Cables and mac
 export const LIFT_GEAR = ["machines","aircable","bench","smith","barbell","bar","trx"];
 export const EQ_HOME = [{id:"bar",name:"Pull-up bar"},{id:"run",name:"Running"},{id:"stairs",name:"Park stairs"},{id:"peloton",name:"Peloton"},{id:"outbike",name:"Bike ride"},{id:"rope",name:"Jump rope"}];
 
-export const TYPE_NAME = {full:"full series", yoga:"yoga", strength:"strength", cardio:"cardio", mix:"flow + capoeira"};
-export const TEMPLATE = {full:"Full", yoga:"Yoga", strength:"Strength", cardio:"Cardio", mix:"Flow + capoeira"};
+export const TYPE_NAME = {full:"full series", yoga:"yoga", strength:"strength", cardio:"cardio", mix:"flow + capoeira", quick:"quick"};
+export const TEMPLATE = {full:"Full", yoga:"Yoga", strength:"Strength", cardio:"Cardio", mix:"Flow + capoeira", quick:"Quick"};
 export const LOCATIONS = [{id:"home",name:"Home"},{id:"gym",name:"Work gym"}];

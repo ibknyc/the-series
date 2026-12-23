@@ -1,5 +1,5 @@
 /* Cardio steps: easy and steady blocks, intervals, tapped laps, Peloton classes. */
-import { T, step } from "./steps.js";
+import { T, step, repeat } from "./steps.js";
 import { fmtSecs } from "../util/format.js";
 import { CARDIO, MNAME, IVL, PCLASS, PZ_PCT } from "../data/cardio.js";
 
@@ -8,6 +8,24 @@ export function cardioSeq(m, secs, tempoMul, label, beepFirst){
   const s=[]; let t=0, i=0;
   while (t < secs-0.01){ const d=Math.min(tempo/2, secs-t); s.push(T(i%2?C.b:C.a, d, label, false, beepFirst && i===0)); t+=d; i++; }
   return s;
+}
+/* A quick circuit: a minute a move, part work and part breath, by the day's color. Nothing jumps, so it's
+   quiet underfoot. mins = how many minutes, so how many moves. */
+export function quickCircuit(mins, {R, G}){
+  const work = R ? 30 : G ? 45 : 40;
+  const go = (name, a, b, tempo, cue, alt) => { const n=Math.round(work/tempo), t=work/n/2;
+    return step(name, "cardio", cue, repeat(n, i=>[T(a, t, "Down", alt && i%2===1), T(b, t, "Up", alt && i%2===1)]), {chips:[fmtSecs(work)]}); };
+  const moves=[
+    () => go("Air squats", "squat", "mountain", 2.2, "Quick but controlled. Heels down."),
+    () => go("Push-ups", "chaturanga", "plank", 2.8, "Body in one line. Knees down once form breaks."),
+    () => go("Reverse lunge, knee drive", "splitsquat", "kneeUp", 2.8, "Step back, then drive that knee up as you stand. Switch legs each rep.", true),
+    () => go("Mountain climbers", "chaturanga", "plank", 1.4, "Plank, knees in one at a time. Light feet, hips level."),
+    () => go("Lateral lunge", "latB", "mountain", 2.8, "Big step to the side, sit back, push off. Switch sides each rep.", true)
+  ];
+  const out=[];
+  for (let i=0;i<mins;i++){ out.push(moves[i%moves.length]());
+    if (i<mins-1) out.push(Object.assign(step("Breathe","cardio","Stand tall. In through the nose.",[T("mountain",60-work,"Breathe")],{chips:[fmtSecs(60-work)]}), {noGap:true})); }
+  return out;
 }
 export function machineEasy(m, secs, name, cue){ const s=step(name,"cardio",cue,cardioSeq(m,secs,1,"Easy pace"),{chips:[MNAME(m), fmtSecs(secs)]}); s.mach=m; s.zone="Z1"; return s; }
 export function steady(m, secs, name, cue){ const s=step(name,"cardio",cue,cardioSeq(m,secs,.85,"Steady"),{chips:[MNAME(m), fmtSecs(secs)]}); s.mach=m; s.zone="Z2"; return s; }

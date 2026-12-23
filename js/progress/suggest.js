@@ -1,7 +1,7 @@
 /* What to do today. The options you have where you are, which one is picked, and how the app ranks
    them for you with a reason each: what the week still needs (hard minutes, lifting, an easy day) against
    what yesterday did to you and, at home, the weather. */
-import { st, realLog } from "../store.js";
+import { st, realLog, workouts } from "../store.js";
 import { today, daysAgo, daysSince } from "../util/time.js";
 import { OPTIONS } from "../data/options.js";
 import { gymMode, setGymMode } from "./cardioChoice.js";
@@ -37,7 +37,7 @@ export function suggestions({wet=null}={}){
   const need=Math.max(0, Math.round(HARD_GOAL-hardMinutes())), legs=legsLoaded(), lifted=liftedRecently(), stairs=stairsRecently();
   /* lifting = sessions that logged lifting sets: a red day's strength session ran as easy work */
   const lifts=liftSessions(), sinceLift = lifts.length ? daysSince(lifts.at(-1).d) : null;
-  const last=realLog().at(-1), recent = last && last.d>=daysAgo(1) ? last : null;
+  const last=workouts().at(-1), recent = last && last.d>=daysAgo(1) ? last : null;
   /* any session since yesterday, not just the last: yoga after a hard session doesn't make the day easy */
   const hardRecent = realLog().some(l=>l.d>=daysAgo(1) && ((l.z45||0)>=5 || (l.strain||0)>=14));
   const gaps = st.loc==="home" ? missingPatterns().length : 0;

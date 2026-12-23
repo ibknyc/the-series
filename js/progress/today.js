@@ -1,6 +1,6 @@
 /* Today's session: turns saved state (phase, history, equipment, what you picked) into the
    options the engine builds from. */
-import { st, realLog } from "../store.js";
+import { st, realLog, workouts } from "../store.js";
 import { today } from "../util/time.js";
 import { build } from "../engine/build.js";
 import { ROTATION } from "../data/cardio.js";
@@ -13,10 +13,10 @@ import { x4Coach, x4Today } from "./coach.js";
 import { eqToday } from "./gear.js";
 import { finisherPick } from "./swaps.js";
 
-export const loggedToday = () => realLog().filter(l=>l.d===today());
+export const loggedToday = () => workouts().filter(l=>l.d===today());
 export const isSecond = () => (st.secOv && st.secOv.d===today()) ? st.secOv.v : loggedToday().length>0;
 /* A/B alternates per gym lifting day; for cardio it turns the machine rotation */
-const gymCount = () => st.type==="cardio" ? realLog().filter(l=>l.t==="cardio").length : realLog().filter(l=>l.l==="gym" && l.t!=="yoga" && l.t!=="mix").length;
+const gymCount = () => st.type==="cardio" ? realLog().filter(l=>l.t==="cardio").length : workouts().filter(l=>l.l==="gym" && l.t!=="yoga" && l.t!=="mix").length;
 export const abNext = () => (st.abOv!==null && st.abOv!==undefined) ? st.abOv : (gymCount() % 2);
 /* the cardio you've ticked for where you are, in rotation order */
 export const cardioAvailable = () => ROTATION[st.loc==="gym" ? "gym" : "home"].filter(k=>eqToday()[k]);
@@ -32,9 +32,9 @@ export function optionsFor(rec){
     phase:st.phase, rec, type:st.type, loc:st.loc, eq:eqToday(), dbOn:st.dbOn, second:isSecond(),
     W:{heavy:inv.at(-1), light:inv.length>1?inv.at(-2):inv[0], gymHeavy:st.gymHeavy||0, gymLight:st.gymLight||0},
     /* rotation counters */
-    coolN: realLog().length,
+    coolN: workouts().length,
     ab:abNext(),
-    gymN: realLog().filter(l=>l.l==="gym").length,
+    gymN: workouts().filter(l=>l.l==="gym").length,
     homeAb: realLog().filter(l=>l.l==="home" && (l.t==="strength"||l.t==="full")).length,
     mixN: realLog().filter(l=>l.t==="mix").length,
     hangT: hangTarget(),

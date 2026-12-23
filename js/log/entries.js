@@ -11,9 +11,9 @@ export function newEntry(o){
   let id=base, n=2; while (st.log.some(l=>l.id===id)) id=`${base}_${n++}`;
   /* type, place and recovery color are today's unless given (a session added from WHOOP has its own) */
   const e={id, d, start:o.start||"", end:o.end||"", tz:TZ, p:st.phase, r:o.r!==undefined ? o.r : st.rec, m:o.m||0, t:o.t||st.type, l:o.l||st.loc,
-    rpe:"", notes:"", done:o.done, partial:o.done==="partial", live:!!o.live, manual:!!o.manual};
+    rpe:"", notes:"", done:o.done, partial:o.done==="partial", live:!!o.live, manual:!!o.manual, ...(o.quick ? {quick:o.quick} : {})};
   st.log.push(e); sortLog();
-  if (!o.live){ if (d===today()) st.secOv=null; st.abOv=null; }
+  if (!o.live && e.t!=="quick"){ if (d===today()) st.secOv=null; st.abOv=null; }
   save(); return e;
 }
 /* the session ends where its last step would have, so a phone left on the bench doesn't add an hour */
@@ -22,7 +22,8 @@ export function closeEntry(sid, steps, startedAt, partial){
   const ls=[...steps].reverse().find(x=>x.startedAt), endAt = ls ? Math.min(Date.now(), ls.startedAt + ls.dur*1000 + 60000) : Date.now();
   e.end=hhmm(new Date(endAt)); e.m=Math.max(1, Math.round((endAt-startedAt)/60000));
   e.done=partial?"partial":"full"; e.partial=!!partial; e.live=false;
-  if (e.d===today()) st.secOv=null; st.abOv=null;
+  /* the day's switches were for the workout this was; a quick one leaves them for it */
+  if (e.t!=="quick"){ if (e.d===today()) st.secOv=null; st.abOv=null; }
   save(); return e;
 }
 export function touch(sid){ const e=entryById(sid); if (e) e.lastAt=hhmm(new Date()); }

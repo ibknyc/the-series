@@ -8,19 +8,20 @@ import { newEntry } from "../log/entries.js";
 import { hardMinutes, HARD_GOAL } from "../progress/effort.js";
 
 /* what each day held, by the icon its type has on the picks */
-const ICON_OF={full:"full", strength:"lift", yoga:"yoga", mix:"ginga", cardio:"pulse"};
+const ICON_OF={full:"full", strength:"lift", yoga:"yoga", mix:"ginga", cardio:"pulse", quick:"quick"};
 export function renderWeek(){
   const wk=$("week"); wk.innerHTML="";
-  const letters=["S","M","T","W","T","F","S"]; let sessions=0;
+  const letters=["S","M","T","W","T","F","S"]; let sessions=0, quick=0;
   for(let i=6;i>=0;i--){
     const d=new Date(); d.setDate(d.getDate()-i); const key=dkey(d);
-    const es=realLog().filter(l=>l.d===key), last=es[es.length-1]; sessions+=es.length;
-    const el=document.createElement("div"); el.className="day"+(i===0?" istoday":"")+(last?" on":"");
+    const es=realLog().filter(l=>l.d===key), last=es.filter(l=>l.t!=="quick").at(-1)||es.at(-1);
+    sessions+=es.filter(l=>l.t!=="quick").length; quick+=es.filter(l=>l.t==="quick").length;
+    const el=document.createElement("div"); el.className="day"+(i===0?" istoday":"")+(last ? last.t==="quick" ? " lite" : " on" : "");
     el.innerHTML=`<span class="pip">${last ? icon(ICONS[ICON_OF[last.t]||"pulse"], 24) : ""}${es.length>1?`<b>${es.length}</b>`:""}</span><span>${letters[d.getDay()]}</span>`;
     el.setAttribute("role","img"); el.setAttribute("aria-label", `${d.toLocaleDateString(undefined,{weekday:"long"})}: ${es.length ? es.map(e=>`${TYPE_NAME[e.t]||"session"}, ${e.m} min`).join("; ") : "nothing"}`);
     wk.appendChild(el);
   }
-  $("wkH").innerHTML=`This week <small>${sessions} ${sessions===1?"workout":"workouts"}</small>`;
+  $("wkH").innerHTML=`This week <small>${sessions} ${sessions===1?"workout":"workouts"}${quick ? ` · ${quick} quick` : ""}</small>`;
   fillManDay();
   $("manNote").textContent = `Logs as ${TYPE_NAME[st.type]} at ${st.loc==="gym"?"the gym":"home"}, like Today is set.`;
   /* minutes in zone 4-5 this week, against the goal */
