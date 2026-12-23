@@ -5,7 +5,7 @@ import { fmtSecs } from "../util/format.js";
 import { BLOCKS } from "../data/catalog.js";
 import { GUIDE, cuesFor } from "../data/guide.js";
 import { curW, isEst } from "../progress/weights.js";
-import { stageOf, setStage, factFor } from "../progress/stages.js";
+import { stageOf, setStage } from "../progress/stages.js";
 import { P } from "./state.js";
 import { say } from "./audio.js";
 import { isRunStep, showRun } from "./runView.js";
@@ -57,9 +57,9 @@ export function showStep(){
 /* the form cue on a pose: the short one, big, if the move has them (the second side gets the second), else how to do it */
 function tellCue(s){
   const cs=cuesFor(s), prev=P.steps[P.i-1], again = prev && prev.name===s.name ? 1 : 0;
-  $("pCue").textContent = cs ? cs[again % cs.length].c : s.cue; $("pCue").classList.toggle("big", !!cs);
+  $("pCue").textContent = cs ? cs[again % cs.length].c : s.cue; $("pCue").classList.toggle("big", !!cs || s.cue.length<=45);
 }
-/* stages: pick 1-3 on the player. facts: one per session for moves that don't scale. */
+/* stages: pick 1-3 on the player */
 function renderGuide(s){
   const g=GUIDE[s.name]; if (!g) return;
   const box=document.createElement("div"); box.className="pguide";
@@ -73,8 +73,6 @@ function renderGuide(s){
     const tx=document.createElement("div"); tx.className="stx";
     tx.textContent = g.s[cur-1] + (cur===1 ? " (easier)" : cur===3 ? " (harder)" : "");
     box.append(row, tx);
-  } else if (g.f){
-    const tx=document.createElement("div"); tx.className="fact"; tx.textContent=factFor(s.name); box.append(tx);
   }
   $("pCue").appendChild(box);
 }

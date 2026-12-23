@@ -17,14 +17,14 @@
 .lv-fig svg{height:100%;width:100%}
 .lv-fig .ground{stroke:#262d2a}
 .lv-big{display:flex;align-items:baseline;justify-content:center;gap:8px;font-family:var(--display);font-weight:800}
-.lv-big b{font-size:clamp(64px,20vw,92px);line-height:.86;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.lv-big b{font-size:clamp(48px,29cqw,84px);line-height:.86;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .lv-big span{font-size:24px;font-weight:700}
 .lv-word{font-weight:800;font-size:20px;line-height:1.2;color:var(--ink-2)}
 .lv-word:empty{display:none}
 .lv-now.go .lv-big b{color:var(--go)} .lv-now.met .lv-big b{color:var(--easy)} .lv-now.rest .lv-word{color:var(--rest)}
 /* 3 2 1: the number takes the ring */
 .lv-now.near .lv-fig,.lv-now.near .lv-word{display:none}
-.lv-now.near .lv-big b{font-size:clamp(150px,52vw,230px);line-height:.8}
+.lv-now.near .lv-big b{font-size:clamp(110px,76cqw,230px);line-height:.8}
 
 /* the numbers around it */
 .cnr{position:absolute;display:flex;flex-direction:column;border:0;background:none;padding:0;color:var(--ink);line-height:1}

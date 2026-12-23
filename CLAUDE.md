@@ -15,7 +15,7 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | Layer | What lives there |
 |---|---|
 | `js/util/` | Dates, formatting, DOM helpers, the event bus, which screen is showing. |
-| `js/data/` | Fixed content: poses, phases and gates, cardio machines and the stair route, exercise stages and facts. |
+| `js/data/` | Fixed content: poses, phases and gates, cardio machines and the stair route, exercise stages and form cues. |
 | `js/engine/` | Builds a session from options. Pure: no saved state, no screen. `build.js` is the entry; `sessions.js` has one function per session type; `exercises.js` is the exercise library; `plan-edit.js` changes a running session (swap, drop, reorder). |
 | `js/store.js` | Saved state (`st`), load/save, migrations, the in-progress session. |
 | `js/progress/` | Rules that read history to decide what's next: today's options, weights and estimates, set advice, stages, hold targets, recovery, Peloton class, end-of-session review. |
@@ -27,7 +27,7 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | `css/` | `tokens`, `controls`, then one file per screen (`ring.css` is the clock the player's views share). The colors and type are in `tokens`; the player is dark and sets its own at the top of `player.css`. |
 
 Where things go:
-- A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages, facts or form cues for it: `data/guide.js` (`GUIDE`, `CUES`). Its weight ratio: `progress/weights.js`. The muscles it works: `data/muscles.js`, which lights them on the figure (`check.mjs` fails without it).
+- A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages or form cues for it: `data/guide.js` (`GUIDE`, `CUES`). Its weight ratio: `progress/weights.js`. The muscles it works: `data/muscles.js`, which lights them on the figure (`check.mjs` fails without it).
 - A new session type: a function in `engine/sessions.js`, registered in `engine/build.js`, listed in `data/catalog.js`.
 - A new rule about what to do next: `js/progress/`. It reads `st`; the engine gets the result as an option.
 - The home screen has three tabs (`ui/tabs.js`): Today, Progress, Settings. A new section: markup inside the tab it belongs to in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`. Today is picks, the week, then the session in folds: what's only for today goes in its "Change today" fold (`#adjBody`), a setting in Settings, history in Progress. Few words, nothing under 15px: it's read from 5 feet away.

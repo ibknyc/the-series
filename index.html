@@ -225,9 +225,9 @@
   </div>
   <!-- yoga, capoeira, core and stretches: the move inside the ring, its time under it -->
   <div class="pbody" id="poseView">
-    <div class="pinfo">
-      <div class="blocktag" id="pBlock"></div>
-      <h2 class="pname" id="pName"></h2>
+    <div class="lv-head">
+      <div><div class="blocktag" id="pBlock"></div><h2 class="pname" id="pName"></h2></div>
+      <button class="swapbtn" id="pSwap" hidden>Swap</button><button class="swapbtn" id="pAdd" aria-label="Log an extra exercise">+</button>
     </div>
     <div class="ring" id="pRing"><div class="ring-in"><div class="stage"><svg id="fig" viewBox="0 0 200 186" role="img" aria-label="Pose illustration"></svg></div><div class="clock" id="pTime" aria-live="off"></div></div></div>
     <div class="pinfo">
@@ -235,7 +235,7 @@
       <div class="chips" id="pChips"></div>
       <label class="track" id="pTrack" for="pTrackIn" hidden><span>Weight used</span><button type="button" class="stp" data-for="pTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="pTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="pTrackIn" data-step="5" aria-label="5 pounds more">+5</button><span id="pTrackU">lb</span></label>
       <p class="pcue" id="pCue"></p>
-      <div class="rv-acts"><button class="swapbtn" id="pSwap" hidden>Swap</button><button class="swapbtn" id="pPlus" hidden>+1 round</button><button class="swapbtn" id="pAdd">+ Exercise</button></div>
+      <div class="rv-acts"><button class="swapbtn" id="pPlus" hidden>+1 round</button></div>
     </div>
   </div>
   <div class="runview" id="runView">

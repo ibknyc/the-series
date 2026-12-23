@@ -187,7 +187,7 @@ function frame(now){
   const cs=P.steps[P.i], over=cs.mach && P.t>=cs.dur, j=subAt(cs, (cs.lap||over) ? P.t % cs.dur : P.t);
   const slow = cs.block==="flow" || cs.block==="standing" || cs.block==="close" || cs.block==="arrive";
   if (j!==P.sub){
-    const prev=P.sub; P.sub=j; const q=cs.seq[j]; setPose(q.pose);
+    const prev=P.sub; P.sub=j; const q=cs.seq[j]; setPose(q.pose, q.flip);
     $("pSub").textContent = (cs.seq.length>1 || q.label!=="Hold") && q.label!==cs.name ? q.label : "";
     if (q.b && prev!==-1 && P.run){ q.label.includes("hard") ? CUE.hard() : CUE.easy(); }
     /* every pose change in the flow gets a cue you can follow with your eyes shut. Capoeira moves are quiet

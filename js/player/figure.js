@@ -42,6 +42,7 @@ const over = LIT.length; lit(F.nearSide, "thigh", 0); const OVER=LIT.slice(over)
 
 /* the part of the drawing in view: it eases to a new step's as the body does, so nothing is cut off on the way */
 let view=[0,0,200,186], viewFrom=view, viewTo=view, viewAt=0;
+let roam=false;
 /* a new step: which muscles to light, and the view closed in on the move (every pose of it, and its equipment) */
 export function dressFigure(step){
   const M=musclesOf(step.name), one = M && ONE_LEG[M.name];
@@ -51,7 +52,8 @@ export function dressFigure(step){
     s.el.style.display = s.on ? "" : "none";
     s.el.setAttribute("class", `mus ${main ? (M.stretch ? "str" : "main") : "help"}${s.side===0 && isLeg && one===undefined || s.side===0 && ["upper","fore"].includes(s.part) ? " far" : ""}`);
   });
-  frameOn(step.seq);
+  /* a flow goes from standing to the floor, so it's framed pose by pose; a lift is framed once, so it holds still */
+  roam = !step.unit && new Set(step.seq.map(q=>q.pose)).size>3; frameOn(roam ? step.seq.slice(0,1) : step.seq);
 }
 /* a prop's own extent, from its markup; none for one that runs off to an anchor (a strap, a cable) */
 function propPoints(key){
@@ -71,12 +73,14 @@ function frameOn(seq){
   if (y1>150) y1=176;   /* on the floor: keep the floor in view */
   const pad=13, grow=(a,b,min)=>{ const more=Math.max(0, min-(b-a))/2; return [a-more, b+more]; };
   [x0,x1]=grow(x0-pad, x1+pad, 110); y0=Math.min(y0-pad, y1+8-80); y1+=8;
+  if (viewTo.join()===[x0,y0,x1-x0,y1-y0].join()) return;
   viewFrom=view.slice(); viewTo=[x0,y0,x1-x0,y1-y0]; viewAt=performance.now();
 }
 
 let cur=POSE.mountain.map(p=>p.slice()), from=cur, to=cur, tw0=0, curKey="mountain", curProp="", drawn="";
 const putProp = key => { const pr=PROP_OF[key]||""; if (pr!==curProp){ curProp=pr; F.prop.innerHTML = pr?PROPS[pr]:""; } };
-export function setPose(key){
+export function setPose(key, flip){
+  if (roam) frameOn([{pose:key, flip}]);
   if (key===curKey) return;
   curKey=key; from=cur.map(p=>p.slice()); to=POSE[key]||POSE.mountain; tw0=performance.now(); putProp(key);
 }
