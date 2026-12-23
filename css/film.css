@@ -1,0 +1,31 @@
+/* The camera test page (film.html). */
+.film{max-width:560px;margin:0 auto;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:14px 16px 28px;display:flex;flex-direction:column;gap:16px;font-size:18px;line-height:1.4}
+.film header a{color:var(--ink-2);text-decoration:none;font-size:16px}
+.film h1{margin:4px 0 0;font-size:34px;line-height:1.05}
+.film h2{margin:18px 0 10px;font-size:20px}
+.film p{margin:0}
+.fpick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.fpick button{min-height:58px;border:0;border-radius:var(--r);background:var(--key);color:var(--ink);font-size:18px;font-weight:500;box-shadow:var(--up)}
+.fpick button[aria-pressed="true"]{background:var(--pick);color:var(--pick-ink)}
+.fgo{width:100%;min-height:62px;margin-top:24px;border:0;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font-size:21px;font-weight:500;box-shadow:var(--up)}
+.film .swapbtn{width:100%;min-height:52px;font-size:18px}
+.fgo:disabled{opacity:.4}
+.fstage{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+.fstage .ring{margin:auto auto 0} /* clear of the video box, top right */
+.fnum{font-size:clamp(90px,34cqw,150px);font-weight:500;line-height:.95;font-variant-numeric:tabular-nums}
+.fbox{position:absolute;right:0;top:0;width:34%;margin:0;border-radius:var(--r);overflow:hidden;background:var(--card);box-shadow:0 0 0 2px var(--line),0 6px 16px rgba(0,0,0,.7)}
+.fbox video{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.fbox.mirror video{transform:scaleX(-1)}
+.fbox.on{box-shadow:0 0 0 3px var(--red),0 6px 16px rgba(0,0,0,.7)}
+.fbox figcaption{padding:5px 8px;font-size:15px;font-weight:500;text-align:center}
+.fbox.on figcaption{background:var(--red);color:#1c0005}
+/* before it starts the picture is big, to frame yourself */
+.fstage.aim .ring{display:none}
+.fstage.aim .fbox{position:static;width:100%;flex:1;min-height:0;display:flex;flex-direction:column}
+.fstage.aim .fbox video{flex:1;min-height:0;aspect-ratio:auto;object-fit:contain}
+.fclips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fclip{display:flex;flex-direction:column;gap:8px}
+.fclip video{width:100%;aspect-ratio:3/4;object-fit:contain;background:#000;border-radius:var(--r)}
+.fclip .fpick{grid-auto-flow:row}
+.fnote:empty{display:none}
+.fnote{color:var(--ink-2)}

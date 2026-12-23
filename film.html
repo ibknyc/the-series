@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Camera test · The Series</title>
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="icon-192.png">
+<link href="local-fonts.css" rel="stylesheet">
+<link href="css/tokens.css" rel="stylesheet">
+<link href="css/controls.css" rel="stylesheet">
+<link href="css/ring.css" rel="stylesheet">
+<link href="css/film.css" rel="stylesheet">
+<link href="css/bevel.css" rel="stylesheet">
+</head>
+<body>
+<!-- A test, before filming goes into the workout: does the camera run inside the home-screen app with the ring and
+     the sounds going, does the clip come out the right way up, and does it save to Photos? -->
+<main class="film" id="film">
+  <header><a href="./">‹ The Series</a><h1>Camera test</h1></header>
+
+  <section id="fSetup">
+    <p>Prop the phone up and step back. It records twice, 10 seconds each, while the ring and sounds run. Then you check the clips.</p>
+    <h2>Which camera</h2>
+    <div class="fpick" id="fFacing"></div>
+    <h2>Filming you from</h2>
+    <div class="fpick" id="fAngle"></div>
+    <button class="fgo" id="fGo">Open the camera</button>
+  </section>
+
+  <section class="fstage" id="fStage" hidden>
+    <div class="ring" id="fRing"><div class="ring-in"><div class="fnum" id="fNum"></div><p id="fWord"></p></div></div>
+    <figure class="fbox" id="fBox"><video id="fVid" playsinline muted autoplay></video><figcaption id="fTag"></figcaption></figure>
+    <button class="fgo" id="fStart">Start</button>
+  </section>
+
+  <section id="fDone" hidden>
+    <h2>Which clip is the right way up?</h2>
+    <div class="fclips" id="fClips"></div>
+    <h2>The countdown sounds were</h2>
+    <div class="fpick" id="fSound"></div>
+    <h2>Did it save to Photos?</h2>
+    <div class="fpick" id="fSaved"></div>
+    <button class="fgo" id="fShare">Send the results</button>
+    <button id="fRetry" class="swapbtn">Run it again</button>
+  </section>
+  <p class="fnote" id="fNote" role="status"></p>
+</main>
+<script type="module" src="js/filmtest.js"></script>
+</body>
+</html>

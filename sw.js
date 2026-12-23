@@ -3,11 +3,12 @@
    install downloads every file fresh, and only then does the new version take over.
    Everything is served from that cache. Bump CACHE (and APP_VER in js/version.js) with every release;
    ASSETS must list every file the app loads. tools/check.mjs verifies both. */
-const CACHE = "series-v84";
+const CACHE = "series-v85";
 const ASSETS = [
   "./",
   "./index.html",
   "./hr.html",
+  "./film.html",
   "./manifest.webmanifest",
   "./local-fonts.css",
   "./icon-192.png",
@@ -24,6 +25,7 @@ const ASSETS = [
   "./css/run.css",
   "./css/lift.css",
   "./css/hr.css",
+  "./css/film.css",
   "./css/sheet.css",
   "./css/done.css",
   "./css/bevel.css",
@@ -59,6 +61,7 @@ const ASSETS = [
   "./js/log/rows.js",
   "./js/main.js",
   "./js/hrtest.js",
+  "./js/filmtest.js",
   "./js/player/audio.js",
   "./js/player/cardioSheet.js",
   "./js/player/controls.js",
@@ -73,6 +76,7 @@ const ASSETS = [
   "./js/player/liftView.js",
   "./js/player/stairSheet.js",
   "./js/player/body.js",
+  "./js/player/camera.js",
   "./js/player/figure.js",
   "./js/player/session.js",
   "./js/player/setSheet.js",

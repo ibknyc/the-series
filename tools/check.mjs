@@ -36,8 +36,8 @@ for (const f of walk("js")) for (const m of read(f).matchAll(/from "(\.[^"]+)"/g
   check(fs.existsSync(path.join(root, path.dirname(f), m[1])), `${f} imports ${m[1]}, which doesn't exist`);
 
 /* 3b. layers: a file may import from its own folder or from a layer below it, never above */
-/* main.js and hrtest.js are pages' entries (index.html, hr.html): the top */
-const LAYER = {util:0, data:1, engine:2, "store.js":2, "version.js":0, progress:3, log:4, export:4, sync:4, player:5, ui:6, "main.js":7, "hrtest.js":7};
+/* main.js, hrtest.js and filmtest.js are pages' entries (index.html, hr.html, film.html): the top */
+const LAYER = {util:0, data:1, engine:2, "store.js":2, "version.js":0, progress:3, log:4, export:4, sync:4, player:5, ui:6, "main.js":7, "hrtest.js":7, "filmtest.js":7};
 const layerOf = f => LAYER[f.split("/")[1]];
 for (const f of walk("js")) for (const m of read(f).matchAll(/from "(\.[^"]+)"/g)){
   const to = path.posix.join(path.posix.dirname(f), m[1]);
