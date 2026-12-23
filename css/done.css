@@ -1,47 +1,47 @@
 /* The screen after a session (ui/done.js): shorter since Dec 17. Cards for what changes next time and
    WHOOP's numbers, effort as two rows of buttons, the reps in reserve as one line until opened. */
 #done{max-width:560px;margin:0 auto;padding:max(48px,8vh) 20px 40px;text-align:left;display:flex;flex-direction:column;gap:12px}
-#done h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,11vw,60px);line-height:.98;letter-spacing:-.03em;margin:0}
+#done h1{font-family:var(--display);font-weight:500;font-size:clamp(38px,11vw,60px);line-height:.98;letter-spacing:-.02em;margin:0}
 #done p{margin:0}
 .dkick{font-size:15px;color:var(--ink-2)}
 .dstats{font-size:16px;color:var(--ink-2)}
-.dcard{background:var(--card);border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
-.dlab{font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0}
+.dcard{background:var(--card);border-radius:var(--r);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.dlab{font-family:var(--body);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .dhead .linkbtn{min-height:44px;font-size:15px}
 .dnext{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.dnext li{font-weight:700;font-size:16px;line-height:1.35}
+.dnext li{font-weight:500;font-size:16px;line-height:1.35}
 .dnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dnums div{display:flex;flex-direction:column}
-.dnums b{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.dnums b{font-family:var(--display);font-weight:500;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
 .dnums span{font-size:13px;color:var(--ink-2);line-height:1.25}
 .dmsg{font-size:14px;color:var(--ink-2);line-height:1.4}
 #doneEffort{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 #doneEffort .track{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 10px;margin:0;background:var(--bg)}
 #doneEffort .track input{width:100%;min-width:0;text-align:center;padding:6px 2px}
 
-.rpeh{font-family:var(--body);font-weight:700;font-size:16px;margin:6px 0 0}
+.rpeh{font-family:var(--body);font-weight:500;font-size:16px;margin:6px 0 0}
 .rpeh small{font-weight:400;font-size:14px;color:var(--ink-2)}
 .rpegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.rpegrid button{background:var(--card);border:2px solid transparent;border-radius:12px;min-height:46px;font-family:var(--display);font-weight:700;font-size:18px;color:var(--ink)}
+.rpegrid button{background:var(--card);border:2px solid transparent;border-radius:var(--r);min-height:46px;font-family:var(--display);font-weight:500;font-size:18px;color:var(--ink)}
 .rpegrid button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 
 /* the reps in reserve, folded into a line */
-.drir{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--card);padding:0 14px;font:inherit;font-size:15px;color:var(--ink);text-align:left}
-.drir em{font-style:normal;font-weight:700;color:var(--accent)}
+.drir{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;border:0;border-radius:var(--r);background:var(--card);padding:0 14px;font:inherit;font-size:15px;color:var(--ink);text-align:left}
+.drir em{font-style:normal;font-weight:500;color:var(--accent)}
 .drir.warn{background:color-mix(in srgb,var(--red,#c33) 12%,var(--card))}
 #doneSetList .dsrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.25))}
 #doneSetList .dsrow b{display:block;font-size:15px}
 #doneSetList .dsrow small{color:var(--ink-2);font-size:13px}
 #doneSetList .dsrow.blank small{color:var(--red,#c33)}
 #doneSetList .feel.rir{grid-template-columns:repeat(5,34px);gap:4px;margin:0}
-#doneSetList .feel.rir button{font-size:15px;padding:6px 0;margin:0!important;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:8px}
+#doneSetList .feel.rir button{font-size:15px;padding:6px 0;margin:0!important;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:var(--r-s)}
 #doneSetList .feel.rir button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 
-.dnotes{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
-#doneNotes{display:block;width:100%;border:0;border-radius:12px;background:var(--card);padding:10px 12px;font:inherit;font-weight:400;font-size:16px;color:var(--ink);resize:vertical}
-#doneBtn{margin-top:6px;width:100%;min-height:58px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;font-family:var(--display);font-weight:700;font-size:19px}
+.dnotes{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:15px}
+#doneNotes{display:block;width:100%;border:0;border-radius:var(--r);background:var(--card);padding:10px 12px;font:inherit;font-weight:400;font-size:16px;color:var(--ink);resize:vertical}
+#doneBtn{margin-top:6px;width:100%;min-height:58px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r);font-family:var(--display);font-weight:500;font-size:19px}
 .dlinks{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dlinks .linkbtn{min-height:44px;font-size:15px;color:var(--ink-2)}
 /* a small text button inside a line of text (done screen: WHOOP "Check again", "Edit manually") */
-.linkbtn{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--accent);text-decoration:underline;cursor:pointer}
+.linkbtn{border:0;background:none;padding:0;font:inherit;font-weight:500;color:var(--accent);text-decoration:underline;cursor:pointer}
