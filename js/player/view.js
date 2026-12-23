@@ -9,18 +9,14 @@ import { stageOf, setStage, factFor } from "../progress/stages.js";
 import { P } from "./state.js";
 import { say } from "./audio.js";
 import { isRunStep, showRun } from "./runView.js";
+import { setRing } from "./ring.js";
 import { isLiftStep, showLift, placeFigure } from "./liftView.js";
 
 const SOUND_LABELS=["Voice on","Beeps only","Silent"];
 export function renderSound(){ $("pSound").textContent=SOUND_LABELS[st.sound]; }
 
-/* the start lights */
-export function lights(n){ /* n = 0..5 lit, -1 = GO (all out), null = hide */
-  const el=$("lights"); if (!el) return;
-  el.hidden = (n===null || n===undefined);
-  el.classList.toggle("go", n===-1);
-  [...el.children].forEach((d,i)=>d.classList.toggle("on", n>0 && i<n));
-}
+/* every frame on a pose: the ring */
+export function paintPose(frac, inner){ setRing($("pRing"), frac, inner); }
 export function announce(){
   const s=P.steps[P.i], extra=s.chips.filter(c=>/side|reps|Round|rounds/.test(c)).join(", ");
   const w=curW(s);

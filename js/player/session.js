@@ -16,7 +16,7 @@ import { setRow, cardioRow } from "../log/rows.js";
 import { P } from "./state.js";
 import { CUE, say, hush } from "./audio.js";
 import { setPose, snapPose, drawFigure } from "./figure.js";
-import { lights, showStep, announce, renderSound } from "./view.js";
+import { showStep, paintPose, announce, renderSound } from "./view.js";
 import { due } from "./decisions.js";
 import { isRunStep, paintRun, REPAINT_MS, earlyTap, armed } from "./runView.js";
 import { isLiftStep, paintLift } from "./liftView.js";
@@ -63,7 +63,7 @@ function needsGap(i){
   if (prev && prev.name===s.name && s.block==="flow") return false;
   return true;
 }
-export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; } P.i=Math.max(0,i); P.t=0; P.lastCue=null; P.tip=null; P.armed=null; lights(null);
+export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; } P.i=Math.max(0,i); P.t=0; P.lastCue=null; P.tip=null; P.armed=null;
   /* the optional part (the cool-down) starts here: the work is done. Log the session as complete now,
      so closing the app from here on can't lose it. */
   if (P.steps[P.i].optional && !P.workDone) closeWork();
@@ -171,7 +171,7 @@ function frame(now){
   else if (wall-(P.savedAt||0)>3000) persist();
   if (P.run && !P.sheet){
     if (dt>1.5){ /* handled by catchUp */ }
-    else if (P.gap>0){ P.gap-=dt; if (P.gap<=0){ P.gap=0; P.lastCue=null; CUE.go(); lights(-1); setTimeout(()=>lights(null), 650); } }
+    else if (P.gap>0){ P.gap-=dt; if (P.gap<=0){ P.gap=0; P.lastCue=null; CUE.go(); } }
     else { const c0=P.steps[P.i]; P.t+=dt;
       if (c0.mach && !c0.lap){ if (P.t>=c0.dur && !c0.chimed){ c0.chimed=true; CUE.finish(); say("Time. Keep going, or tap Next."); $("pSkip").textContent="Next"; } }
       /* a tapped leg with something to say when its target comes round (stair 4×4: recovery's over) */
@@ -188,7 +188,7 @@ function frame(now){
   const slow = cs.block==="flow" || cs.block==="standing" || cs.block==="close" || cs.block==="arrive";
   if (j!==P.sub){
     const prev=P.sub; P.sub=j; const q=cs.seq[j]; setPose(q.pose);
-    $("pSub").textContent = cs.seq.length>1 || q.label!=="Hold" ? q.label : "";
+    $("pSub").textContent = (cs.seq.length>1 || q.label!=="Hold") && q.label!==cs.name ? q.label : "";
     if (q.b && prev!==-1 && P.run){ q.label.includes("hard") ? CUE.hard() : CUE.easy(); }
     /* every pose change in the flow gets a cue you can follow with your eyes shut */
     if (P.run && prev!==-1 && st.breath!==false && cs.seq.length>1 &&
@@ -198,9 +198,9 @@ function frame(now){
       else if (/exhale|lower down/.test(L)) CUE.exhale();
       else CUE.move();
     }
-    /* lights out, GO — the moment the lead-in ends and rep 1 starts */
+    /* GO: the moment the lead-in ends and rep 1 starts */
     if (P.run && prev===0 && j===1 && isLead(cs.seq[0])){
-      CUE.go(); lights(-1); P.lastCue=null; setTimeout(()=>lights(null), 650);
+      CUE.go(); P.lastCue=null;
     }
   }
   const q=cs.seq[P.sub], runMode=isRunStep(cs);
@@ -212,8 +212,7 @@ function frame(now){
   const rem = racing ? Math.max(1,Math.ceil(cdRem)) : cs.lap ? Math.floor(P.t) : cs.up ? Math.max(0, Math.floor(P.t-leadOf(cs))) : over ? Math.floor(P.t-cs.dur) : Math.max(0,Math.ceil(cs.dur-P.t));
   if (racing && P.run){
     const n = Math.ceil(cdRem);
-    if (n!==P.lastCue && n<=3 && n>=1){ P.lastCue=n; CUE.tick(); lights(n===3?2:n===2?4:5); }
-    if (cdRem>3.05) lights(null);
+    if (n!==P.lastCue && n<=3 && n>=1){ P.lastCue=n; CUE.tick(); }
   }
 
   if (rem!==P.lastSec || racing!==P.lastRacing){
@@ -231,6 +230,12 @@ function frame(now){
   }
   if (runMode){ const pr=progressOf(P.steps, P.i, P.t); paintRun(cs, P.t, {racing, countdown:Math.max(1,Math.ceil(cdRem)), left:pr.all-pr.done}); }
   else if (isLiftStep(cs)) paintLift(cs, P.t, {racing, countdown:Math.max(1,Math.ceil(cdRem))});
+  else {
+    /* a pose: the ring is the step, or the countdown into it; the thin one is the pose in a flow */
+    const ld=leadOf(cs), before=cs.seq.slice(0,P.sub).reduce((n,x)=>n+x.t,0);
+    paintPose(P.gap>0 ? 1-P.gap/GAP : racing ? P.t/Math.max(.1,ld) : cs.lap ? P.t/Math.max(1,cs.target) : (P.t-ld)/Math.max(.1,cs.dur-ld),
+      racing || cs.seq.length<3 ? null : (P.t-before)/Math.max(.1,q.t));
+  }
   nextFrame(runMode);
 }
 /* the figure animates every frame; the run view only needs a few repaints a second. Hidden, it waits
@@ -239,7 +244,7 @@ function nextFrame(slow){ slow = slow && !document.hidden; P.raf = slow ? setTim
 function cancelFrame(){ if (P.slowFrame) clearTimeout(P.raf); else cancelAnimationFrame(P.raf); }
 
 /* ---------- start, stop, finish ---------- */
-export function setRun(r){ P.run=r; $("pPlay").textContent=r?"Pause":"Resume"; if (!r){ lights(null); hush(); } }
+export function setRun(r){ P.run=r; $("pPlay").textContent=r?"Pause":"Resume"; if (!r) hush(); }
 export async function wake(on){ try{ if (on && "wakeLock" in navigator) P.lock=await navigator.wakeLock.request("screen"); else if (!on && P.lock){ await P.lock.release(); P.lock=null; } }catch(e){} }
 function run(){ cancelFrame(); nextFrame(false); }
 
@@ -282,7 +287,7 @@ export function resume(r){
   if (!r.run) setRun(false);
   run();
 }
-function stop(){ live.clear(); cancelFrame(); P.run=false; P.sheet=false; P.lastCue=null; lights(null); wake(false); hush(); emit("player:stopped"); }
+function stop(){ live.clear(); cancelFrame(); P.run=false; P.sheet=false; P.lastCue=null; wake(false); hush(); emit("player:stopped"); }
 export function finish(partial){
   if (P.workDone) partial=false;   /* only the optional cool-down was left */
   logLeaving(Infinity); stop();

@@ -16,7 +16,6 @@ import { renderPlan } from "./plan.js";
 import { renderGates } from "./gates.js";
 import { renderWeek } from "./week.js";
 import { renderWhoopImport } from "./whoopImport.js";
-import { renderLook } from "./look.js";
 
 export function renderHome(){
   renderToday();   /* first: it settles today's place and session, which the rest draw from */
@@ -34,7 +33,6 @@ export function renderHome(){
   renderProgress();
   renderWeek();
   renderWhoopImport();
-  renderLook();
 }
 export function initHome(){
   on("state:changed", renderHome);

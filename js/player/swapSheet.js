@@ -6,6 +6,7 @@ import { remainingUnitsInSet } from "../engine/plan-edit.js";
 import { P } from "./state.js";
 import { showStep } from "./view.js";
 import { finish, edit } from "./session.js";
+import { openExtra } from "./extraSheet.js";
 import { sheetShow, sheetParts, sheetHead, clearNext, nextBtn, continueTo } from "./sheet.js";
 
 /* carry on from a change to the plan, made with edit() so it survives the phone killing the app; the
@@ -54,6 +55,7 @@ export function openSwap(){
     const first=P.steps.find((s,k)=>k>P.i && s.unit===u);
     nextBtn(`Do ${first.name.toLowerCase()} first`, "Come back to this one", false, ()=>replan({op:"unitFirst", at:P.i, unit:u}));
   });
+  nextBtn("Log something extra", "An exercise that isn't in the plan", false, ()=>openExtra(P.sid, true));
   nextBtn("Never mind", "", true, ()=>sheetShow(false));
   sheetShow(true);
 }

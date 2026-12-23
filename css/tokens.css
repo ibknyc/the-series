@@ -1,26 +1,14 @@
-/* Colors, type and resets. The Plain skin is these defaults; the other skins override them. */
+/* Colors, type and resets. One look since v76: turmeric, dark brown and vermilion. */
 :root{
-  --bg:#EDF0EB; --card:#F7F9F5; --ink:#1B2420; --ink-2:#5F6A64; --line:#D3D9D2;
-  --accent:#3447B0; --accent-ink:#FFFFFF;
-  --fig:#1B2420; --fig-far:#A7B2AB;
-  --green:#1F9D6B; --yellow:#D9A514; --red:#D0473A;
+  --bg:#E8CE92; --card:#F3E4C2; --ink:#2B1D12; --ink-2:#5F4A30; --line:#CBAE78;
+  --accent:#BC3A1C; --accent-ink:#F7EBD2;
+  --fig:#2B1D12; --fig-far:#A98D5F;
+  --green:#4A7A32; --yellow:#C98A1B; --red:#A52C14;
   --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#111613; --card:#19201C; --ink:#E4EBE6; --ink-2:#9AA69F; --line:#2B342F;
-    --accent:#8C9BF2; --accent-ink:#0F1430;
-    --fig:#E4EBE6; --fig-far:#56625B;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#111613; --card:#19201C; --ink:#E4EBE6; --ink-2:#9AA69F; --line:#2B342F;
-  --accent:#8C9BF2; --accent-ink:#0F1430;
-  --fig:#E4EBE6; --fig-far:#56625B;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}

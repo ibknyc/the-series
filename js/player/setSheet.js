@@ -18,6 +18,7 @@ import { P } from "./state.js";
 import { decision } from "./decisions.js";
 import { CUE, say } from "./audio.js";
 import { edit } from "./session.js";
+import { openPop } from "./pop.js";
 import { sheetShow, sheetParts, nextBtn, confirmBtn, continueTo } from "./sheet.js";
 
 /* the set on the sheet: {cur, rows, isReps, skipped, asked} */
@@ -145,9 +146,8 @@ function openSetSheet(){
   $("shRepsIn").value = isReps ? cur.reps : (held ?? cur.secs ?? "");
   $("shRepsIn").oninput = e=>{ const v=parseInt(e.target.value); rows.forEach(r=>r.reps_or_seconds = v>=0 ? v : ""); save(); renderSum(); };
   if (cur.track) $("shTrackIn").oninput=$("shTrackIn").onchange=e=>{ logW(cur.track, e.target.value); const v=parseFloat(e.target.value); rows.forEach(r=>r.load = v>0 ? v : ""); save(); renderSum(); if (P.feel) $("shAdvice").innerHTML=adviceFor(cur,P.feel); };
-  /* the fields stay shut unless something was different from the plan */
-  $("shEdit").hidden=true; $("shChg").setAttribute("aria-expanded","false");
-  $("shChg").onclick=()=>{ const e=$("shEdit"); e.hidden=!e.hidden; $("shChg").setAttribute("aria-expanded", String(!e.hidden)); };
+  /* the fields are a pop-up, for when something was different from the plan */
+  $("shChg").onclick=()=>openPop("popSet");
   $("shPlan").textContent = isReps ? `${PLANNED_RIR} is the plan` : "";
   renderSum();
   const fe=$("shFeel"); fe.innerHTML="";
@@ -169,7 +169,7 @@ function openSetSheet(){
   /* a hold to failure, against its goal */
   if (cur.up && held!==null){ const goal=Math.round(cur.dur-lead), d=held-goal;
     $("shAdvice").innerHTML=`<b>${held} s</b> against a goal of ${goal} s: ${d>0 ? `<b>${d} s past it</b>.` : d===0 ? "right on it." : `${-d} s short.`}`; }
-  if (P.t < lead) $("shAdvice").innerHTML="Tapped before the set started. If you skipped it, tap <b>I didn't do this set</b>.";
+  if (P.t < lead) $("shAdvice").innerHTML="You tapped before the set started.";
   renderNext(cur);
   sheetShow(true); CUE.setEnd(); say("Set done. How many reps were left?");
 }

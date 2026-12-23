@@ -4,11 +4,11 @@ import { $ } from "../util/dom.js";
 import { on } from "../util/bus.js";
 import { P } from "./state.js";
 import { hush } from "./audio.js";
-import { lights } from "./view.js";
+import { closePops } from "./pop.js";
 import { setRun, retotal, go } from "./session.js";
 
 /* opening pauses the clock; closing starts it again */
-export function sheetShow(isOpen){ P.sheet=isOpen; $("sheet").hidden=!isOpen; if (isOpen){ P.run=false; P.lastCue=null; lights(null); hush(); } else { setRun(true); } }
+export function sheetShow(isOpen){ closePops(); P.sheet=isOpen; $("sheet").hidden=!isOpen; if (isOpen){ P.run=false; P.lastCue=null; hush(); } else { setRun(true); } }
 /* close without restarting the clock (the session is ending) */
 export function sheetDismiss(){ $("sheet").hidden=true; P.sheet=false; }
 /* which parts of the sheet show */

@@ -9,8 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Series">
-<meta name="theme-color" content="#EDF0EB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111613" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E8CE92">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link href="local-fonts.css" rel="stylesheet">
@@ -18,24 +17,11 @@
 <link href="css/controls.css" rel="stylesheet">
 <link href="css/home.css" rel="stylesheet">
 <link href="css/player.css" rel="stylesheet">
+<link href="css/ring.css" rel="stylesheet">
 <link href="css/run.css" rel="stylesheet">
 <link href="css/lift.css" rel="stylesheet">
 <link href="css/sheet.css" rel="stylesheet">
 <link href="css/done.css" rel="stylesheet">
-<link href="css/layout-bleed.css" rel="stylesheet">
-<link href="css/layout-plate.css" rel="stylesheet">
-<link href="css/layout-quiet.css" rel="stylesheet">
-<link href="css/layout-split.css" rel="stylesheet">
-<link href="css/skin-cyano.css" rel="stylesheet">
-<link href="css/skin-mysore.css" rel="stylesheet">
-<link href="css/skin-sodium.css" rel="stylesheet">
-<link href="css/type-editorial.css" rel="stylesheet">
-<link href="css/type-volume.css" rel="stylesheet">
-<script>
-/* first paint in the saved look; js/ui/look.js takes over from here */
-try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.documentElement;
-  h.setAttribute("data-skin",s.skin||"plain"); h.setAttribute("data-layout",s.layout||"split"); h.setAttribute("data-type",s.face||"standard"); }catch(e){}
-</script>
 </head>
 <body>
 <script>
@@ -212,15 +198,6 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <div class="wfield" id="invWrap" style="margin-top:12px"><span>Dumbbells you own at home (lb). Tap to turn on or off.</span><div class="invchips" id="wInv" role="group" aria-label="Home dumbbell weights"></div></div>
     <p class="wnote" id="wNote"></p>
   </section>
-  <section aria-labelledby="skH">
-    <h2 id="skH">Look</h2>
-    <div class="seg" id="laySeg" style="--n:4;margin-bottom:12px"></div>
-    <p class="segnote" id="layNote" style="margin:0 0 16px"></p>
-    <div class="types" id="typeSet"></div>
-    <p class="segnote" id="typNote" style="margin:0 0 16px"></p>
-    <div class="skins" id="skins"></div>
-    <p class="segnote" id="skNote"></p>
-  </section>
     <section class="log">
       <h2>Sound, WHOOP and your data</h2>
     <div class="manual" style="margin-top:16px">
@@ -266,18 +243,19 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <div class="pprog"><div id="pBar"></div></div>
     <span class="pleft" id="pLeft"></span>
   </div>
-  <div class="pbody">
-    <div class="stage"><svg id="fig" viewBox="0 0 200 186" role="img" aria-label="Pose illustration"></svg></div>
+  <!-- yoga, capoeira, core and stretches: the move inside the ring, its time under it -->
+  <div class="pbody" id="poseView">
     <div class="pinfo">
       <div class="blocktag" id="pBlock"></div>
       <h2 class="pname" id="pName"></h2>
+    </div>
+    <div class="ring" id="pRing"><div class="ring-in"><div class="stage"><svg id="fig" viewBox="0 0 200 186" role="img" aria-label="Pose illustration"></svg></div><div class="clock" id="pTime" aria-live="off"></div></div></div>
+    <div class="pinfo">
       <p class="psub" id="pSub"></p>
       <div class="chips" id="pChips"></div>
-      <button class="swapbtn" id="pSwap" hidden>Swap or skip</button> <button class="swapbtn" id="pPlus" hidden>+1 round</button> <button class="swapbtn" id="pAdd">+ Exercise</button><br>
       <label class="track" id="pTrack" for="pTrackIn" hidden><span>Weight used</span><button type="button" class="stp" data-for="pTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="pTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="pTrackIn" data-step="5" aria-label="5 pounds more">+5</button><span id="pTrackU">lb</span></label>
-      <div class="lights" id="lights" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="clock" id="pTime" aria-live="off"></div>
       <p class="pcue" id="pCue"></p>
+      <div class="rv-acts"><button class="swapbtn" id="pSwap" hidden>Swap</button><button class="swapbtn" id="pPlus" hidden>+1 round</button><button class="swapbtn" id="pAdd">+ Exercise</button></div>
     </div>
   </div>
   <div class="runview" id="runView">
@@ -302,23 +280,26 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
   </div>
   <!-- the lift view (player/liftView.js): sets and the rests between rounds -->
   <div class="liftview" id="liftView">
-    <div class="lv-fig" id="lvFig"></div>
     <div class="lv-head">
-      <span class="lv-tag"><i id="lvTagI"></i><span id="lvTagT"></span></span>
-      <h2 class="lv-name" id="lvName"></h2>
+      <div><span class="lv-tag" id="lvTagT"></span><h2 class="lv-name" id="lvName"></h2></div>
+      <button class="swapbtn" id="lvSwap">Swap</button><button class="swapbtn" id="lvAdd">+ Exercise</button>
     </div>
+    <!-- the set: the move and its reps in the ring, which fills as the time runs; the other numbers at its corners -->
     <div class="lv-now" id="lvNow">
-      <i class="lv-fill" id="lvFill"></i>
-      <div class="lv-word"><span id="lvWord"></span><span class="t" id="lvLeft"></span></div>
-      <div class="lv-big"><b id="lvAmt"></b><span id="lvUnit"></span><span class="lv-sub" id="lvSub" hidden></span></div>
-      <button class="lv-w" id="lvW" hidden><b id="lvWt"></b><span id="lvWc">Change</span></button>
-      <label class="track" id="lvTrack" for="lvTrackIn" hidden><span>Weight</span><button type="button" class="stp" data-for="lvTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="lvTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="lvTrackIn" data-step="5" aria-label="5 pounds more">+5</button></label>
+      <div class="ring" id="lvRing"><div class="ring-in">
+        <div class="lv-fig" id="lvFig"></div>
+        <div class="lv-big"><b id="lvAmt"></b><span id="lvUnit"></span></div>
+        <div class="lv-word" id="lvWord"></div>
+      </div></div>
+      <div class="cnr tl" id="lvSet"><b></b><span></span></div>
+      <div class="cnr tr" id="lvLeft"><b></b><span></span></div>
+      <button class="cnr bl" id="lvW" hidden><b></b><span></span></button>
+      <div class="cnr br" id="lvSide"><b></b><span></span></div>
     </div>
     <button class="lv-cue" id="lvCue" aria-expanded="false" hidden><b id="lvCueN"></b><span id="lvCueT"></span></button>
     <ol class="lv-cues" id="lvCues" hidden></ol>
     <div class="rv-row" id="lvThen"><span class="k">Then</span><span class="n"></span><span class="l"></span></div>
     <ul class="lv-round" id="lvRound" hidden></ul>
-    <div class="rv-acts"><button class="swapbtn" id="lvSwap">Swap or skip</button> <button class="swapbtn" id="lvAdd">+ Exercise</button></div>
   </div>
   <p class="paway" id="pAway" hidden></p>
   <div class="pnext" id="pNextWrap">Next: <b id="pNext"></b></div>
@@ -344,13 +325,9 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
       <div class="feel rir" id="cEff" style="grid-template-columns:repeat(10,1fr)"></div>
     </div>
     <div id="shRate">
-      <div class="shsum"><b id="shSumT"></b><button type="button" class="shchg" id="shChg" aria-expanded="false">Change</button></div>
+      <div class="shsum"><b id="shSumT"></b><button type="button" class="shchg" id="shChg">Change</button></div>
       <h4 class="shtank">Reps left in the tank <small id="shPlan"></small></h4>
       <div class="feel rir" id="shFeel"></div>
-      <div class="shfields" id="shEdit" hidden>
-        <label class="track" id="shReps" for="shRepsIn"><span id="shRepsLab">Reps done</span><button type="button" class="stp" id="shRepsDn" data-for="shRepsIn" data-step="-1" aria-label="One rep less">−1</button><input id="shRepsIn" type="number" inputmode="numeric" min="0" max="300"><button type="button" class="stp" id="shRepsUp" data-for="shRepsIn" data-step="1" aria-label="One rep more">+1</button></label>
-        <label class="track" id="shTrack" for="shTrackIn" hidden><span>Weight</span><button type="button" class="stp" data-for="shTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="shTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="shTrackIn" data-step="5" aria-label="5 pounds more">+5</button><span id="shTrackU">lb</span></label>
-      </div>
       <p class="shadvice" id="shAdvice"></p>
     </div>
     <p class="shadvice" id="shNotNote" hidden>Not logged. Pick what's next.</p>
@@ -385,6 +362,19 @@ try{ var s=JSON.parse(localStorage.getItem("the-series-v1")||"{}"), h=document.d
     <button class="shlink" id="shDrop"></button>
   </div>
 </div>
+
+<!-- small pop-ups over the player: what you did on the set just finished, and the weight during one (player/pop.js) -->
+<div class="pop" id="popSet" hidden role="dialog" aria-modal="true" aria-label="What you did"><div class="popin">
+      <h3>What you did</h3>
+      <label class="track" id="shReps" for="shRepsIn"><span id="shRepsLab">Reps done</span><button type="button" class="stp" id="shRepsDn" data-for="shRepsIn" data-step="-1" aria-label="One rep less">−1</button><input id="shRepsIn" type="number" inputmode="numeric" min="0" max="300"><button type="button" class="stp" id="shRepsUp" data-for="shRepsIn" data-step="1" aria-label="One rep more">+1</button></label>
+      <label class="track" id="shTrack" for="shTrackIn" hidden><span>Weight</span><button type="button" class="stp" data-for="shTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="shTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="shTrackIn" data-step="5" aria-label="5 pounds more">+5</button><span id="shTrackU">lb</span></label>
+      <button type="button" class="popok">Done</button>
+</div></div>
+<div class="pop" id="popW" hidden role="dialog" aria-modal="true" aria-label="Weight"><div class="popin">
+      <h3>Weight</h3>
+      <label class="track" id="lvTrack" for="lvTrackIn"><span>Weight</span><button type="button" class="stp" data-for="lvTrackIn" data-step="-5" aria-label="5 pounds less">−5</button><input id="lvTrackIn" type="number" inputmode="decimal" step="2.5" min="0"><button type="button" class="stp" data-for="lvTrackIn" data-step="5" aria-label="5 pounds more">+5</button><span id="lvTrackU">lb</span></label>
+      <button type="button" class="popok">Done</button>
+</div></div>
 
 <section id="done" hidden>
   <!-- the screen after a session (ui/done.js): shorter since Dec 17. What changes next time, WHOOP's numbers

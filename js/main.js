@@ -5,12 +5,12 @@ import { load } from "./store.js";
 import { initSession } from "./player/session.js";
 import { initControls } from "./player/controls.js";
 import { initSheet } from "./player/sheet.js";
+import { initPop } from "./player/pop.js";
 import { initSetSheet } from "./player/setSheet.js";
 import { initCardioSheet } from "./player/cardioSheet.js";
 import { initCooldownSheet } from "./player/cooldownSheet.js";
 import { initBestSheet } from "./player/bestSheet.js";
 import { initStairSheet } from "./player/stairSheet.js";
-import { applyLook } from "./ui/look.js";
 import { initHome, renderHome } from "./ui/home.js";
 import { initToday } from "./ui/today.js";
 import { initCardioPick } from "./ui/cardioPick.js";
@@ -31,8 +31,7 @@ import { initProgress } from "./ui/progress.js";
 import { initSaveWarn } from "./ui/saveWarn.js";
 
 load();
-applyLook();
-[initSession, initControls, initSheet, initSetSheet, initCardioSheet, initCooldownSheet, initBestSheet, initStairSheet,
+[initSession, initControls, initSheet, initPop, initSetSheet, initCardioSheet, initCooldownSheet, initBestSheet, initStairSheet,
  initHome, initToday, initCardioPick, initStairs, initLiftPick, initWeights, initPlan, initBalance, initWeek, initWhoopImport, initNudge, initResume, initDone, initSettings, initWhoop, initTabs, initProgress, initSaveWarn].forEach(init=>init());
 initSteppers();
 renderHome();

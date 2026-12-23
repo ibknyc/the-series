@@ -15,7 +15,7 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | Layer | What lives there |
 |---|---|
 | `js/util/` | Dates, formatting, DOM helpers, the event bus, which screen is showing. |
-| `js/data/` | Fixed content: poses, phases and gates, cardio machines and the stair route, exercise stages and facts, looks. |
+| `js/data/` | Fixed content: poses, phases and gates, cardio machines and the stair route, exercise stages and facts. |
 | `js/engine/` | Builds a session from options. Pure: no saved state, no screen. `build.js` is the entry; `sessions.js` has one function per session type; `exercises.js` is the exercise library; `plan-edit.js` changes a running session (swap, drop, reorder). |
 | `js/store.js` | Saved state (`st`), load/save, migrations, the in-progress session. |
 | `js/progress/` | Rules that read history to decide what's next: today's options, weights and estimates, set advice, stages, hold targets, recovery, Peloton class, end-of-session review. |
@@ -24,7 +24,7 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | `js/sync/` | Data from outside services: WHOOP's numbers onto your sessions, through the sync server in `worker/`; the weather at the park. |
 | `js/player/` | The running session: the clock and step-to-step flow (`session.js`), figure, sound, what the step shows (`view.js`, `runView.js` for cardio steps, `liftView.js` for sets and the rests between rounds), the sheets, the buttons. |
 | `js/ui/` | The home screen, one file per section, and the done screen. `home.js` redraws all of it on `state:changed`. |
-| `css/` | `tokens`, `controls`, then one file per screen, then one file per look (`layout-*`, `skin-*`, `type-*`). Link order in `index.html` matters: looks come last. |
+| `css/` | `tokens`, `controls`, then one file per screen (`ring.css` is the clock the player's views share). The colors and type are in `tokens`; the player is dark and sets its own at the top of `player.css`. |
 
 Where things go:
 - A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages, facts or form cues for it: `data/guide.js` (`GUIDE`, `CUES`). Its weight ratio: `progress/weights.js`.
@@ -32,7 +32,6 @@ Where things go:
 - A new rule about what to do next: `js/progress/`. It reads `st`; the engine gets the result as an option.
 - The home screen has three tabs (`ui/tabs.js`): Today, Progress, Settings. A new section: markup inside the tab it belongs to in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`. Today stays one screen: a setting goes in Settings, history in Progress.
 - Something you can pick for today (a tile): an entry in `data/options.js`. How it ranks as a suggestion, and its reason: `progress/suggest.js`.
-- A new look: an entry in `data/looks.js` and a stylesheet in `css/` linked from `index.html`.
 - A movement pattern the week should include: `data/patterns.js`; the exercises that cover it in `engine/balance.js`.
 - A new sheet in the player: markup inside `#sheet` in `index.html`, a part in `sheetParts()` (`player/sheet.js`), and its own file in `js/player/`.
 - A place where the running session stops to ask (before a step starts, or as one ends): `decision()` in that sheet's file (`player/decisions.js`). Whether to ask, if it reads history: `js/progress/`.

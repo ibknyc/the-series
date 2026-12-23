@@ -1,7 +1,6 @@
 /* Saved state: one object in localStorage, mutated in place and saved after each change.
    Its shape is the user's history. Don't change it without a migration here. */
 import { emit } from "./util/bus.js";
-import { FALLBACK, KEPT } from "./data/looks.js";
 import { hhmm } from "./util/time.js";
 
 export const KEY = "the-series-v1";
@@ -9,7 +8,7 @@ const LIVE = KEY+"-live";
 const LIVE_MAX_AGE = 3*3600*1000;
 
 export const st = { phase:1, rec:"yellow", type:"full", loc:"home", eq:{machines:true,aircable:true,bench:true,smith:true,barbell:false,bar:true,rower:true,elliptical:true,gymbike:true,climber:true,tread:true,run:true,stairs:true,peloton:true,outbike:true,rope:true},
-  dbOn:false, skin:"plain", layout:"split", face:"standard", breath:true, heavy:30, light:20, gymHeavy:40, gymLight:30, gates:{1:[],2:[],3:[],4:[]}, log:[], sound:0, lifts:{}, aim:{}, abOv:null, secOv:null, sets:[], cardio:[], gateLog:[], daily:{} };
+  dbOn:false, breath:true, heavy:30, light:20, gymHeavy:40, gymLight:30, gates:{1:[],2:[],3:[],4:[]}, log:[], sound:0, lifts:{}, aim:{}, abOv:null, secOv:null, sets:[], cardio:[], gateLog:[], daily:{} };
 
 /* A save that fails (the phone's storage full, or private browsing) says so: the screens warn you to export a
    backup, rather than sessions quietly not being kept. */
@@ -90,7 +89,8 @@ function migrate(){
   if (st.stage && st.stage["Front-rack squat"]!==undefined && st.stage["Front-rack DB squat"]===undefined) st.stage["Front-rack DB squat"]=st.stage["Front-rack squat"];
   /* v44 kept an easy gym day as a bare date; it's now one of several choices for the day */
   if (st.gymEasy){ st.gymCardio={d:st.gymEasy, mode:"easy"}; delete st.gymEasy; }
-  Object.keys(KEPT).forEach(k=>{ if (!KEPT[k].includes(st[k])) st[k]=FALLBACK[k]; });
+  /* v76: there is one look now, so the saved choice of layout, colors and type goes */
+  ["skin","layout","face"].forEach(k=>{ if (k in st){ delete st[k]; dirty=true; } });
   if (fixDec9()) dirty=true;
   if (fixDec17()) dirty=true;
   if (dirty) save();
