@@ -85,7 +85,7 @@ export function snapPose(key){ curKey=key; cur=(POSE[key]||POSE.mountain).map(p=
 export function drawFigure(now, flip, db, plate, slow){
   const d=reduced?0:(slow?900:450), k=d?Math.min(1,(now-tw0)/d):1, e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
   cur=from.map((p,i)=>[p[0]+(to[i][0]-p[0])*e, p[1]+(to[i][1]-p[1])*e]);
-  if (view!==viewTo){ const v=d?Math.min(1,(now-viewAt)/d):1; w = viewTo[3]>viewFrom[3] ? 1-(1-v)**4 : v*v;   /* opens up ahead of the body, closes in behind it */
+  if (view!==viewTo){ const v=d?Math.min(1,(now-viewAt)/d):1, w = viewTo[3]>viewFrom[3] ? 1-(1-v)**4 : v*v;   /* opens up ahead of the body, closes in behind it */
     view = v>=1 ? viewTo : viewFrom.map((a,i)=>a+(viewTo[i]-a)*w);
     svg.setAttribute("viewBox", view.map(n=>n.toFixed(1)).join(" ")); }
   /* a pose that isn't moving isn't redrawn */
