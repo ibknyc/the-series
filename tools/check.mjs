@@ -3,6 +3,7 @@
    2. APP_VER (js/version.js) matches CACHE (sw.js).
    3. Every import points at a file that exists.
    4. No file imports from a layer above it.
+   4b. Every move with a figure has its muscles (data/muscles.js).
    5. The session engine still builds the same sessions (tools/engine.hash).
       If you changed sessions on purpose, re-run with --accept to record the new hash. */
 import fs from "node:fs";
@@ -65,7 +66,16 @@ function* matrix(){
 }
 const { build } = await import(pathToFileURL(path.join(root, "js/engine/build.js")));
 const h = crypto.createHash("sha256"); let n = 0;
-for (const o of matrix()){ h.update(JSON.stringify(build(o))); n++; }
+const { musclesOf } = await import(pathToFileURL(path.join(root, "js/data/muscles.js"))), dark = new Set();
+/* cardio on a machine or a route shows no figure; the rest of these work nothing */
+const RESTING = /^(Rest|Breathe|Box breathing|Savasana)$/;
+for (const o of matrix()){ const steps=build(o); h.update(JSON.stringify(steps)); n++;
+  steps.forEach(s=>{ if (!(s.block==="cardio" && (s.mach || s.mod)) && !RESTING.test(s.name) && !musclesOf(s.name)) dark.add(s.name); }); }
+/* and every lifted set, or one you can swap to, has a form cue */
+const { cuesFor } = await import(pathToFileURL(path.join(root, "js/data/guide.js"))), mute = new Set();
+for (const o of matrix()) build(o).forEach(s=>{ if (s.unit) [s.name, ...(s.vnames||[])].forEach(name=>{ if (!cuesFor({name})) mute.add(name); if (!musclesOf(name)) dark.add(name); }); });
+mute.forEach(x=>check(false, `${x} has no form cue in js/data/guide.js (CUES)`));
+dark.forEach(x=>check(false, `${x} has no muscles in js/data/muscles.js, so its figure stays dark`));
 const got = h.digest("hex"), hashFile = path.join(root, "tools/engine.hash");
 if (process.argv.includes("--accept")){ fs.writeFileSync(hashFile, got+"\n"); console.log(`Recorded the engine hash over ${n} sessions.`); }
 else check(fs.existsSync(hashFile) && fs.readFileSync(hashFile, "utf8").trim()===got, `The engine builds different sessions than it did (${n} checked). If that's intended: node tools/check.mjs --accept`);

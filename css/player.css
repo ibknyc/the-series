@@ -22,6 +22,8 @@
 .chip.w{color:var(--accent)}
 .clock{font-family:var(--display);font-weight:800;font-size:clamp(56px,17vw,76px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .psub:empty{display:none}
+.pcue.big{font-weight:800;font-size:24px;line-height:1.2;color:var(--accent)}
+.pcue.big .pguide{font-weight:400}
 .pcue{margin:8px 0 0;color:var(--ink);font-size:18px;line-height:1.35;text-align:center}
 .pnext{text-align:center;font-size:14px;color:var(--ink-2);padding:8px 20px 0}
 .pnext b{color:var(--ink)}
@@ -31,13 +33,6 @@
   font:700 15px/1.15 var(--body,inherit);letter-spacing:0;text-transform:none;text-decoration:none}
 #player .controls #pSkip{background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-size:19px;font-weight:800;padding:18px 12px}
 #player .controls .snd{font-size:13px;color:var(--ink-2)}
-.near,.far{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.near{stroke:var(--fig)}
-.far{stroke:var(--fig-far)}
-.head{fill:var(--fig)}
-.ground{stroke:var(--line);stroke-width:2.5;stroke-linecap:round}
-.wall{stroke:var(--ink-2);stroke-width:3;stroke-dasharray:3 6;stroke-linecap:round}
-.db rect{fill:var(--accent)}
 .clock.cd{color:var(--accent)}
 .clock.ot{color:var(--green)}
 .paway{margin:0 auto;max-width:44ch;text-align:center;font-size:14px;color:var(--accent);font-weight:700;padding:0 20px}
@@ -49,6 +44,3 @@
 .pguide .stg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pguide .stx{color:var(--ink)}
 .pguide .fact{font-style:italic}
-.prop line,.prop rect,.prop circle,.prop path{stroke:var(--ink-2);stroke-width:3;fill:none;stroke-linecap:round;opacity:.55}
-.plate circle{fill:var(--accent)}
-.plate circle.hub{fill:var(--bg)}

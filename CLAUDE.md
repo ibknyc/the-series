@@ -22,12 +22,12 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | `js/log/` | Session entries and the set/cardio rows that get exported. |
 | `js/export/` | CSV, zip, the export tables, backup. |
 | `js/sync/` | Data from outside services: WHOOP's numbers onto your sessions, through the sync server in `worker/`; the weather at the park. |
-| `js/player/` | The running session: the clock and step-to-step flow (`session.js`), figure, sound, what the step shows (`view.js`, `runView.js` for cardio steps, `liftView.js` for sets and the rests between rounds), the sheets, the buttons. |
+| `js/player/` | The running session: the clock and step-to-step flow (`session.js`), the figure (`figure.js` draws it, `body.js` is its shapes), sound, what the step shows (`view.js`, `runView.js` for cardio steps, `liftView.js` for sets and the rests between rounds), the sheets, the buttons. |
 | `js/ui/` | The home screen, one file per section, and the done screen. `home.js` redraws all of it on `state:changed`. |
 | `css/` | `tokens`, `controls`, then one file per screen (`ring.css` is the clock the player's views share). The colors and type are in `tokens`; the player is dark and sets its own at the top of `player.css`. |
 
 Where things go:
-- A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages, facts or form cues for it: `data/guide.js` (`GUIDE`, `CUES`). Its weight ratio: `progress/weights.js`.
+- A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages, facts or form cues for it: `data/guide.js` (`GUIDE`, `CUES`). Its weight ratio: `progress/weights.js`. The muscles it works: `data/muscles.js`, which lights them on the figure (`check.mjs` fails without it).
 - A new session type: a function in `engine/sessions.js`, registered in `engine/build.js`, listed in `data/catalog.js`.
 - A new rule about what to do next: `js/progress/`. It reads `st`; the engine gets the result as an option.
 - The home screen has three tabs (`ui/tabs.js`): Today, Progress, Settings. A new section: markup inside the tab it belongs to in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`. Today is picks, the week, then the session in folds: what's only for today goes in its "Change today" fold (`#adjBody`), a setting in Settings, history in Progress. Few words, nothing under 15px: it's read from 5 feet away.

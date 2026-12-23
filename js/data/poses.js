@@ -1,4 +1,4 @@
-/* Stick-figure poses: 11 joints each (head, shoulder, hip, far elbow, far hand, near elbow, near hand,
+/* The figure's poses: 11 joints each (head, shoulder, hip, far elbow, far hand, near elbow, near hand,
    far knee, far foot, near knee, near foot) in a 200 x 186 box. Props are the equipment drawn behind. */
 const RAW = {
   mountain:     "100,40 100,55 100,105 98,80 98,104 102,80 102,104 98,141 98,177 102,141 102,177",
@@ -122,6 +122,10 @@ const RAW = {
 };
 export const POSE = {};
 for (const k in RAW) POSE[k] = RAW[k].trim().split(/\s+/).map(s => s.split(',').map(Number));
+/* every pose faces right but these (upside down, the front is on the other side) */
+export const FACES_LEFT = ["headtuck","headstand","lhandstand","handstand","queda"];
+/* stretches that work one leg: 0 the far one, 1 the near */
+export const ONE_LEG = {"Low lunge":0, "Lunge and reach":0, "Calf stretch at the wall":0, "Half split":1, "Standing quad stretch":1};
 export const WALL = { legsupwall:153, headtuck:78, lhandstand:151, wallsit:76, calfwall:152 };
 export const PROP_OF = { rowcatch:"rower", rowfinish:"rower", climbA:"climber", climbB:"climber", latup:"lat", latdown:"lat",
   crowout:"cable", crowin:"cable", lpdown:"legpress", lpup:"legpress", legcurlOut:"legcurl", legcurlIn:"legcurl", dipUp:"dipbars", dipDown:"dipbars", benchdown:"bench", benchup:"bench",

@@ -3,12 +3,13 @@ import { $ } from "../util/dom.js";
 import { st } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS } from "../data/catalog.js";
-import { GUIDE } from "../data/guide.js";
+import { GUIDE, cuesFor } from "../data/guide.js";
 import { curW, isEst } from "../progress/weights.js";
 import { stageOf, setStage, factFor } from "../progress/stages.js";
 import { P } from "./state.js";
 import { say } from "./audio.js";
 import { isRunStep, showRun } from "./runView.js";
+import { dressFigure } from "./figure.js";
 import { setRing } from "./ring.js";
 import { isLiftStep, showLift, placeFigure } from "./liftView.js";
 
@@ -30,8 +31,9 @@ export function showStep(){
   /* sets and the rests between rounds get the lift view, which takes the figure with it */
   const lift=!run && isLiftStep(s); $("player").classList.toggle("lift", lift); placeFigure(lift);
   if (!lift) $("player").classList.remove("lvrest");
+  dressFigure(s);
   $("pBlock").innerHTML=`<i style="background:${b.color}"></i>${b.name}`;
-  $("pName").textContent=s.name; $("pCue").textContent=s.cue; renderGuide(s);
+  $("pName").textContent=s.name; tellCue(s); renderGuide(s);
   const ch=$("pChips"); ch.innerHTML="";
   s.chips.forEach(c=>{ const e=document.createElement("span"); e.className="chip"; e.textContent=c; ch.appendChild(e); });
   const w=curW(s);
@@ -52,6 +54,11 @@ export function showStep(){
   if (lift) showLift(s);
   P.sub=-1; P.lastSec=-1;
 }
+/* the form cue on a pose: the short one, big, if the move has them (the second side gets the second), else how to do it */
+function tellCue(s){
+  const cs=cuesFor(s), prev=P.steps[P.i-1], again = prev && prev.name===s.name ? 1 : 0;
+  $("pCue").textContent = cs ? cs[again % cs.length].c : s.cue; $("pCue").classList.toggle("big", !!cs);
+}
 /* stages: pick 1-3 on the player. facts: one per session for moves that don't scale. */
 function renderGuide(s){
   const g=GUIDE[s.name]; if (!g) return;
@@ -61,7 +68,7 @@ function renderGuide(s){
     row.innerHTML="<b>Stage</b>";
     [1,2,3].forEach(n=>{ const b=document.createElement("button"); b.type="button"; b.textContent=n;
       b.setAttribute("aria-pressed",String(n===cur)); b.setAttribute("aria-label",`Stage ${n}: ${g.s[n-1]}`);
-      b.onclick=()=>{ setStage(s.name, n); $("pCue").textContent=s.cue; renderGuide(s); };
+      b.onclick=()=>{ setStage(s.name, n); tellCue(s); renderGuide(s); };
       row.appendChild(b); });
     const tx=document.createElement("div"); tx.className="stx";
     tx.textContent = g.s[cur-1] + (cur===1 ? " (easier)" : cur===3 ? " (harder)" : "");
