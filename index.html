@@ -51,7 +51,7 @@
 })();
 </script>
 <main id="home">
-  <!-- Today: where you are, how recovered, two suggested sessions, and the week. Everything else is a tab away. -->
+  <!-- Today: what to do, the week, and what the session holds. Everything else is a tab away. -->
   <div class="tab" id="tabToday">
   <div class="resume" id="resumeBox" hidden>
     <p id="resumeText"></p>
@@ -59,27 +59,39 @@
   </div>
   <div id="todayMain">
     <header class="tday">
-      <div><p class="tdate" id="todayDate"></p><h1>Today</h1></div>
+      <h1 id="todayDate">Today</h1>
+      <button type="button" class="recpill" id="recPill" aria-expanded="false" aria-controls="rec"></button>
       <div class="seg" id="locSeg" style="--n:2" role="group" aria-label="Where you're training today"></div>
     </header>
-    <div class="recrow"><span class="recpct" id="recPct" role="img"></span><div class="seg" id="rec" style="--n:3" role="group" aria-label="Recovery today"></div></div>
+    <div class="seg" id="rec" style="--n:3" role="group" aria-label="Recovery today" hidden></div>
     <p class="recnote" id="recNote" hidden></p>
     <div class="nudge" id="nudge" hidden><p id="nudgeText"></p><button type="button" class="linkbtn" id="nudgeGo"></button><button type="button" class="linkbtn no" id="nudgeNo">Not now</button></div>
-    <div class="sug" id="sugRow"></div>
-    <!-- the kind of today's pick (which Peloton class, hard or easy at the gym), where the pick is made -->
+    <!-- the suggestion, three others beside it, and the rest under More, all on this page -->
+    <div class="picks" id="picks"></div>
+    <p class="plannote" id="planNote" hidden></p>
+    <!-- a cardio pick's kind (which Peloton class) sits here; on a lifting day it's in "Change today" -->
+    <div id="kindSpot"></div>
+    <section class="wk" aria-labelledby="wkH">
+      <h2 id="wkH">This week</h2>
+      <div class="week" id="week"></div>
+      <div class="hard" id="hardRow"><div class="hardbar" id="hardBar" role="img"><i></i></div><p class="hardnum" id="hardNum"></p></div>
+    </section>
+    <!-- today's session by type of work, each one folded; the last fold is what you can change for today -->
+    <section class="pblocks" aria-labelledby="pbH"><h2 id="pbH"></h2><div id="planBlocks"></div>
+      <details class="fold" id="adjust"><summary><b>Change today</b></summary><div class="foldin" id="adjBody">
     <div class="secondbox" id="cardBox" hidden>
       <p class="wlab" id="cardLab">Today's cardio</p>
       <div class="chiprow" id="cModeRow"></div>
       <div class="chiprow" id="cEasyRow" hidden style="margin-top:8px"></div>
       <p class="wnote" id="cNote" hidden></p>
-      <div id="pelBox" hidden style="margin-top:14px">
-        <p class="wlab">Peloton class</p>
+      <details class="fold" id="pelBox" hidden><summary><b id="pelNow"></b></summary>
+        <div class="foldin">
         <p class="wnote" id="pelSug"></p>
-        <div class="chiprow" id="pelKind" style="margin-top:10px"></div>
-        <div class="chiprow" id="pelMins" style="margin-top:8px"></div>
-      </div>
+        <div class="chiprow" id="pelKind" style="margin-top:12px"></div>
+        <div class="chiprow" id="pelMins" style="margin-top:12px"></div>
+        </div>
+      </details>
     </div>
-    <!-- a gym lifting day: what's free today and legs off, both for today only, where the pick is made -->
     <div class="secondbox" id="liftBox" hidden>
       <p class="wlab">Free at the gym today</p>
       <div class="chiprow" id="gearRow" role="group" aria-label="Gear you'll use today"></div>
@@ -87,29 +99,6 @@
       <div class="switchrow" style="margin-top:14px"><label for="legsOn">Legs off today</label><input type="checkbox" class="switch" id="legsOn" role="switch"></div>
       <p class="wnote" id="legsNote"></p>
     </div>
-    <button type="button" class="linkbtn allopt" id="optOpen">All options</button>
-    <p class="plannote" id="planNote" hidden></p>
-    <p class="plannote" id="balNote" hidden style="border-left-color:var(--yellow)"></p>
-    <!-- what today's session holds, block by block, with the lifts and their weights: in view before you start -->
-    <section class="pblocks" aria-labelledby="pbH"><h2 id="pbH">Today's session</h2><ul id="planBlocks"></ul></section>
-    <section class="log wk" aria-labelledby="wkH">
-      <h2 id="wkH">This week</h2>
-      <div class="week" id="week"></div>
-      <div class="hard" id="hardRow"><div class="hardblocks" id="hardBlocks" role="img"></div><p class="hardnum" id="hardNum"></p></div>
-      <p class="lognote" id="logNote"></p>
-    </section>
-    <details class="plan" id="planBox">
-      <summary id="planSum">Today's sequence</summary>
-      <ol id="planList"></ol>
-    </details>
-    <p class="lognote" id="whoopHint" style="font-size:14px"></p>
-  </div>
-  <!-- every session you could do here today, and the day's switches -->
-  <div id="optPane" hidden>
-    <header class="tday"><h1 class="h1s">All options</h1><button type="button" class="linkbtn" id="optClose">Done</button></header>
-    <div class="seg" id="optLoc" style="--n:2" role="group" aria-label="Where you're training today"></div>
-    <p class="wx" id="wxLine" hidden></p>
-    <div class="optgrid" id="optGrid"></div>
     <div class="secondbox" id="stairBox" hidden>
       <div class="switchrow"><label for="ldOn">Long day: one more loop</label><input type="checkbox" class="switch" id="ldOn" role="switch"></div>
       <div class="switchrow" style="margin-top:12px"><label for="stOn">Moves at the top of each stair</label><input type="checkbox" class="switch" id="stOn" role="switch"></div>
@@ -124,6 +113,10 @@
       <p class="wnote" id="secNote"></p>
     </div>
     <div class="abrow" id="abRow" hidden><span id="abText"></span><button id="abBtn" class="swapbtn" style="margin:0">Switch</button></div>
+      </div></details>
+      <p class="plannote" id="balNote" hidden></p>
+      <p class="whoopas" id="whoopHint"></p>
+    </section>
   </div>
   </div>
 

@@ -1,39 +1,34 @@
-/* Today's session: the note above it when something's worth saying, the session block by block (always in
-   view: the lifts and their weights before you start), every step under a fold, and the Start button. */
+/* Today's session: the note above it when something's worth saying, the session by type of work (each a fold,
+   with the lifts, their weights and Swap inside), and the Start button. */
 import { $ } from "../util/dom.js";
 import { st, commit, changed, live } from "../store.js";
-import { fmtSecs } from "../util/format.js";
 import { BLOCKS, TYPE_NAME } from "../data/catalog.js";
-import { GUIDE } from "../data/guide.js";
 import { planned } from "../engine/steps.js";
 import { whoopFor } from "../engine/whoop.js";
-import { sessionFor, abNext, legsOffDay, legsOff, setLegsOff } from "../progress/today.js";
+import { sessionFor, legsOffDay, legsOff, setLegsOff } from "../progress/today.js";
 import { liftedRecently } from "../progress/recovery.js";
 import { currentOption } from "../progress/suggest.js";
-import { estW, homeInv, curW } from "../progress/weights.js";
-import { holdBest } from "../progress/holds.js";
+import { homeInv, curW } from "../progress/weights.js";
 import { setSwap, setFinisher, finisherOptions } from "../progress/swaps.js";
-import { stageOf } from "../progress/stages.js";
 import { unlockAudio } from "../player/audio.js";
 import { start, resume } from "../player/session.js";
 
 function renderNote(){
   const pn=$("planNote"), lifting = (st.type==="strength" || (st.type==="full" && st.phase>=2)) && st.rec!=="red";
-  if (st.rec==="red" && st.type==="strength"){ pn.hidden=false; pn.textContent = st.loc==="gym" && (st.eq.rower||st.eq.climber) ? "Red day. Lifting is off. Easy cardio and mobility instead." : "Red day. Lifting is off. This is a mobility session."; }
+  if (st.rec==="red" && st.type==="strength"){ pn.hidden=false; pn.textContent = st.loc==="gym" && (st.eq.rower||st.eq.climber) ? "Red day: easy cardio and mobility instead of lifting." : "Red day: mobility instead of lifting."; }
   else if (liftedRecently() && lifting && !legsOff()){
     const L=liftedRecently(), legs=/legs|hamstrings/.test(L.what) && legsOffDay();
-    pn.hidden=false; pn.style.borderLeftColor="var(--yellow)";
-    pn.innerHTML = `You lifted ${L.when} (${L.what}). The same muscles want about 48 hours. <b>Cardio or yoga is the better call today.</b> If you lift anyway, the gym gives you the other session (${abNext()?"B":"A"}), and expect to stay at last time's weights. <button type="button" class="ghost" id="toCardio" style="margin-top:8px">Make today cardio</button>${legs ? ` <button type="button" class="ghost" id="toLegsOff" style="margin-top:8px">Lift, legs off</button>` : ""}`;
+    pn.hidden=false;
+    pn.innerHTML = `You lifted ${L.when} (${L.what}). <b>Cardio or yoga is the better call.</b><br><button type="button" class="swapbtn" id="toCardio">Make today cardio</button>${legs ? ` <button type="button" class="swapbtn" id="toLegsOff">Lift, legs off</button>` : ""}`;
     $("toCardio").onclick=()=>{ st.type="cardio"; commit(); };
     if (legs) $("toLegsOff").onclick=()=>{ setLegsOff(true); commit(); };
   }
   else if (st.loc==="home" && !st.dbOn && lifting){
-    pn.hidden=false; pn.style.borderLeftColor="var(--yellow)";
-    pn.innerHTML = `<b>Dumbbells are off</b>, so every move is the bodyweight version. <button type="button" class="ghost" id="dbFix" style="margin-top:8px">Use my dumbbells (${homeInv().join(", ")} lb)</button>`;
+    pn.hidden=false;
+    pn.innerHTML = `<b>Dumbbells are off</b>, so it's all bodyweight.<br><button type="button" class="swapbtn" id="dbFix">Use my dumbbells (${homeInv().join(", ")} lb)</button>`;
     $("dbFix").onclick=()=>{ st.dbOn=true; commit(); };
   }
   else pn.hidden=true;
-  if (pn.hidden || st.rec==="red") pn.style.borderLeftColor="";
 }
 /* a Swap button on a line of the session, and under it the choices when it's open. They stick until changed.
    key = what's being swapped; opts = [{name, on, pick}] */
@@ -60,61 +55,53 @@ function finisherLine(what){
   chooser(li, "finisher", "the finisher", finisherOptions().map(f=>({name:f.name, on:f.on, pick:()=>setFinisher(f.v)})), "Your pick stays from now on, until you change it.");
   return li;
 }
-/* the session in blocks: name, minutes, and what's in it. Lifts get a line each with today's weight and the
-   rounds; everything else, its moves on one line. The finisher is named as such (it can be skipped or swapped). */
+/* the session by type of work: a fold with its name and minutes, and inside it a line per move. The finisher is
+   named as such (it can be skipped or swapped). */
+/* the types of work a session is shown as. A few blocks are the same kind of thing: arriving and an easy machine
+   are both the warm-up, sun salutations and standing poses both yoga, and wall sits aren't rounds of lifting */
+const TYPES = {warm:["Warm-up","arrive"], flow:["Yoga","flow"], holds:["Holds","strength"], finisher:["Finisher","cardio"]};
+const typeOf = s => s.part==="finisher" ? "finisher" : s.block==="arrive" || s.name==="Warm-up" ? "warm" : s.block==="standing" ? "flow"
+  : s.iso==="wall" ? "holds" : s.block;
+const unfolded=new Set();   /* the folds you opened */
 const NOT_A_MOVE = /^(Breathe|Rest)$/;
 function renderBlocks(steps){
   const groups=[];
-  steps.forEach(s=>{
-    const key = s.part==="finisher" ? "finisher" : s.block, g=groups.at(-1);
-    if (g && g.key===key) g.steps.push(s); else groups.push({key, steps:[s]});
+  steps.forEach((s,i)=>{
+    /* a rest belongs with what it follows */
+    const key = s.isRest && i ? groups.at(-1).key : typeOf(s), g=groups.find(x=>x.key===key);
+    if (g) g.steps.push(s); else groups.push({key, steps:[s]});
   });
   /* the home finisher can be swapped, and brought back when it's off (its place is after the lifting) */
   const ownFin = st.type!=="cardio" && sessionFor(st.rec, {finisher:null}).some(s=>s.part==="finisher");
   if (ownFin && !groups.some(g=>g.key==="finisher")) groups.splice(groups.findIndex(g=>g.key==="strength")+1, 0, {key:"finisher", steps:[]});
-  const ul=$("planBlocks"); ul.innerHTML="";
+  const box=$("planBlocks"); box.innerHTML="";
   groups.forEach(g=>{
-    const fin = ownFin && g.key==="finisher", B=BLOCKS[g.steps[0] ? g.steps[0].block : "cardio"]||{name:g.key, color:"var(--ink-2)"}, mins=Math.max(1, Math.round(planned(g.steps)/60));
+    const fin = ownFin && g.key==="finisher", lift=g.key==="strength", [tname,tblock]=TYPES[g.key]||[BLOCKS[g.key].name, g.key], mins=Math.max(1, Math.round(planned(g.steps)/60));
     const moves=[]; g.steps.forEach(s=>{ if (!s.isRest && !NOT_A_MOVE.test(s.name) && !moves.some(m=>m.name===s.name)) moves.push(s); });
     if (!moves.length && !fin) return;
-    const li=document.createElement("li");
-    const lift = g.key==="strength";
-    const rounds = lift ? Math.max(...moves.map(s=>s.sets||1)) : 0;
-    const what = lift || fin
-      ? ""
-      : `<small>${moves.slice(0,6).map(s=>s.name.replace(/^Finisher: /,"")).join(" · ")}${moves.length>6?` · and ${moves.length-6} more`:""}</small>`;
-    const name = g.key==="finisher" ? "Finisher" : B.name;
-    li.innerHTML=`<i style="background:${B.color}"></i><div><b>${name}</b>${rounds>1?` · ${rounds} rounds`:""}${what}</div><span class="d">${moves.length ? mins+" min" : ""}</span>`;
-    if (fin){ const l=document.createElement("ul"); l.className="lifts"; l.appendChild(finisherLine(moves.map(s=>s.name.replace(/^Finisher: /,"")).join(", ").replace(/^./,c=>c.toUpperCase()) || "None today")); li.children[1].appendChild(l); }
-    if (lift){ const l=document.createElement("ul"); l.className="lifts"; moves.forEach(m=>l.appendChild(liftLine(m))); li.children[1].appendChild(l); }
-    ul.appendChild(li);
-  });
-}
-function renderList(steps){
-  const ol=$("planList"); ol.innerHTML="";
-  let lastB=null;
-  steps.forEach(s=>{
-    if (s.block!==lastB){ lastB=s.block; const h=document.createElement("li"); h.className="bh"; h.innerHTML=`<i style="background:${BLOCKS[s.block].color}"></i>${BLOCKS[s.block].name}`; ol.appendChild(h); }
-    const li=document.createElement("li"); li.className="it";
-    const extra=[...s.chips.filter(c=>!/^\d+(s| min|:\d+)$/.test(c)), s.track && (st.lifts[s.track] || estW(s.track)) ? "" : s.weight].filter(Boolean).join(", ");
-    const ew = !st.lifts[s.track] && estW(s.track);
-    const hb = s.iso ? holdBest(s.name) : 0;
-    const last = hb ? `<small class="last">Best so far: ${fmtSecs(hb)}${GUIDE[s.name]?` · stage ${stageOf(s.name)}`:""}</small>` : s.track && st.lifts[s.track] ? `<small class="last">Last time: ${st.lifts[s.track]} lb</small>` : ew ? `<small class="last">First time: start around ${ew} lb, from your other lifts</small>` : "";
-    li.innerHTML=`<span>${s.name}${extra?`<small>${extra}</small>`:""}${last}</span><span class="d">${fmtSecs(s.dur)}</span>`;
-    ol.appendChild(li);
+    const rounds = lift ? Math.max(...moves.map(s=>s.sets||1)) : 0, short = s => s.name.replace(/^Finisher: /,"").replace(/^./,c=>c.toUpperCase());
+    /* a fold stays open while the screen redraws under it (a swap inside it) */
+    const d=document.createElement("details"); d.className="fold"; d.open=unfolded.has(g.key);
+    d.ontoggle=()=>{ if (d.open) unfolded.add(g.key); else unfolded.delete(g.key); };
+    d.innerHTML=`<summary><i style="background:${BLOCKS[tblock].color}"></i><b>${tname}</b><span class="d">${moves.length ? mins+" min" : "off"}</span></summary>`;
+    const l=document.createElement("ul"); l.className="foldin lifts";
+    if (rounds>1){ const li=document.createElement("li"); li.className="rounds"; li.textContent=`${rounds} rounds of these`; l.appendChild(li); }
+    if (fin) l.appendChild(finisherLine(moves.map(short).join(", ") || "None today"));
+    else moves.forEach(m=>{ if (lift) l.appendChild(liftLine(m)); else { const li=document.createElement("li"), sp=document.createElement("span"); sp.textContent=short(m); li.appendChild(sp); l.appendChild(li); } });
+    d.appendChild(l); box.appendChild(d);
   });
 }
 export function renderPlan(){
   renderNote();
   const steps=sessionFor(st.rec);
-  renderBlocks(steps); renderList(steps);
-  $("planSum").textContent=`Every step (${steps.filter(s=>!s.isRest).length})`;
+  renderBlocks(steps);
   const opt=currentOption(), r=live.read();
+  $("pbH").textContent = opt ? opt.name : "Today's session";
   /* a session the phone closed is still open: the big button picks it up. Starting fresh from here lost the
      Dec 9 ride; to start over, log the open one first ("Log it as partial" above). */
   $("startBtn").textContent = r ? `Resume ${r.name} · ${Math.round((Date.now()-r.startedAt)/60000)} min in`
     : `Start ${opt ? opt.name : TYPE_NAME[st.type]} · ${Math.round(planned(steps)/60)} min`;
-  $("whoopHint").innerHTML = `Start WHOOP as <b>${whoopFor(st.type, st.loc, steps)}</b> when you tap Start. One activity for the whole session.`;
+  $("whoopHint").innerHTML = `Start WHOOP as <b>${whoopFor(st.type, st.loc, steps)}</b>`;
 }
 export function initPlan(){
   $("startBtn").onclick=()=>{ unlockAudio(); const r=live.read(); if (r) resume(r); else start(); };

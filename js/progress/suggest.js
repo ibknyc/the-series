@@ -1,5 +1,5 @@
-/* What to do today. The options you have where you are, which one is picked, and the two the app would
-   pick for you with a reason each: what the week still needs (hard minutes, lifting, an easy day) against
+/* What to do today. The options you have where you are, which one is picked, and how the app ranks
+   them for you with a reason each: what the week still needs (hard minutes, lifting, an easy day) against
    what yesterday did to you and, at home, the weather. */
 import { st, realLog } from "../store.js";
 import { today, daysAgo, daysSince } from "../util/time.js";
@@ -66,10 +66,13 @@ export function suggestions({wet=null}={}){
   };
   return available().map((o,i)=>({opt:o, i, ...rank(o)})).sort((a,b)=>b.s-a.s || a.i-b.i).map(({opt,why,held})=>({opt, why, held}));
 }
-/* the two to show: the best, and the best of a different kind (lifting, cardio, easy), so it's a real choice */
+/* the four to show: the best, the best of a different kind (lifting, cardio, easy) so it's a real choice, then
+   the next two. The one you picked is always among them. The rest go under More. */
 const family = o => o.lift ? "lift" : o.easy ? "easy" : "cardio";
-export function topTwo(sug){
-  /* a red day has only one kind worth doing */
-  const a=sug[0], b=(st.rec!=="red" && sug.find(x=>family(x.opt)!==family(a.opt))) || sug[1];
-  return b ? [a, b] : [a];
+export function topFour(sug, curId){
+  const a=sug[0], b=st.rec!=="red" && sug.find(x=>family(x.opt)!==family(a.opt));
+  const order=[a, b, ...sug.filter(x=>x!==a && x!==b)].filter(Boolean), four=order.slice(0,4);
+  const cur=order.find(x=>x.opt.id===curId);
+  if (cur && !four.includes(cur)) four[3]=cur;
+  return {four, more:order.filter(x=>!four.includes(x))};
 }

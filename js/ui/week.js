@@ -1,34 +1,34 @@
 /* Last 7 days, and logging a session done without the timer. */
-import { $ } from "../util/dom.js";
+import { $, icon } from "../util/dom.js";
 import { dkey, hhmm } from "../util/time.js";
 import { st, realLog, changed } from "../store.js";
 import { TYPE_NAME } from "../data/catalog.js";
+import { ICONS } from "../data/options.js";
 import { newEntry } from "../log/entries.js";
 import { hardMinutes, HARD_GOAL } from "../progress/effort.js";
 
+/* what each day held, by the icon its type has on the picks */
+const ICON_OF={full:"full", strength:"lift", yoga:"yoga", mix:"ginga", cardio:"pulse"};
 export function renderWeek(){
   const wk=$("week"); wk.innerHTML="";
-  const letters=["Su","Mo","Tu","We","Th","Fr","Sa"]; let days=0, sessions=0;
+  const letters=["S","M","T","W","T","F","S"]; let sessions=0;
   for(let i=6;i>=0;i--){
     const d=new Date(); d.setDate(d.getDate()-i); const key=dkey(d);
-    const es=realLog().filter(l=>l.d===key), last=es[es.length-1];
-    if (es.length){ days++; sessions+=es.length; }
-    const el=document.createElement("div"); el.className="day";
-    if (i===0) el.classList.add("istoday");
-    el.innerHTML=`<span class="pip ${last?"on":""}" style="${last?`background:var(--${last.r})`:""}">${es.length>1?`<b>${es.length}</b>`:""}</span><span>${letters[d.getDay()]}<br><span class="dnum">${d.getDate()}</span></span>`;
-    el.title = es.length ? es.map(e=>`${TYPE_NAME[e.t]||"session"}, ${e.m} min`).join("; ") : key;
+    const es=realLog().filter(l=>l.d===key), last=es[es.length-1]; sessions+=es.length;
+    const el=document.createElement("div"); el.className="day"+(i===0?" istoday":"")+(last?" on":"");
+    el.innerHTML=`<span class="pip">${last ? icon(ICONS[ICON_OF[last.t]||"pulse"], 24) : ""}${es.length>1?`<b>${es.length}</b>`:""}</span><span>${letters[d.getDay()]}</span>`;
+    el.setAttribute("role","img"); el.setAttribute("aria-label", `${d.toLocaleDateString(undefined,{weekday:"long"})}: ${es.length ? es.map(e=>`${TYPE_NAME[e.t]||"session"}, ${e.m} min`).join("; ") : "nothing"}`);
     wk.appendChild(el);
   }
+  $("wkH").innerHTML=`This week <small>${sessions} ${sessions===1?"workout":"workouts"}</small>`;
   fillManDay();
   $("manNote").textContent = `Logs as ${TYPE_NAME[st.type]}, Phase ${st.phase}, ${st.loc==="gym"?"work gym":"home"}: whatever Today is set to.`;
-  $("logNote").textContent = days===0 ? "Nothing logged this week. Today's a good day to start." :
-    `${days} of 7 days, ${sessions} ${sessions===1?"session":"sessions"}.`;
-  /* minutes in zone 4-5 this week, one block a minute up to the goal */
-  const hm=hardMinutes(), full=Math.floor(Math.min(hm, HARD_GOAL));
-  $("hardBlocks").innerHTML=Array.from({length:HARD_GOAL}, (_,i)=>`<i class="${i<full ? "on" : ""}"></i>`).join("");
-  $("hardBlocks").setAttribute("aria-label", `${hm} of ${HARD_GOAL} minutes in zone 4 to 5 this week`);
+  /* minutes in zone 4-5 this week, against the goal */
+  const hm=hardMinutes();
+  $("hardBar").firstElementChild.style.width=`${Math.min(100, 100*hm/HARD_GOAL)}%`;
+  $("hardBar").setAttribute("aria-label", `${hm} of ${HARD_GOAL} minutes in zone 4 to 5 this week`);
   $("hardRow").classList.toggle("met", hm>=HARD_GOAL);
-  $("hardNum").innerHTML=`${hm}<span> / ${HARD_GOAL} hard min</span>`;
+  $("hardNum").innerHTML=`${Math.round(hm)}<span>/${HARD_GOAL} hard min</span>`;
 }
 function fillManDay(){
   const sel=$("manDay"), keep=sel.value; sel.innerHTML="";

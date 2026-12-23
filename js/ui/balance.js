@@ -17,15 +17,15 @@ export function renderBalance(){
   if (!open.length){ box.hidden=true; return; }   /* today's session covers it already */
   box.hidden=false;
   if (balanceOn()){
-    box.innerHTML = `<b>Added:</b> a short ${and(patternNames(open))} block before the cool-down. <button type="button" class="ghost" id="balOff" style="margin-top:8px">Take it out</button>`;
+    box.innerHTML = `<b>Added:</b> a short ${and(patternNames(open))} block before the cool-down. <button type="button" class="swapbtn" id="balOff">Take it out</button>`;
     $("balOff").onclick=()=>{ setBalance(false); commit(); };
     return;
   }
   const mins=Math.max(1, Math.round((planned(sessionFor(st.rec, {balance:gaps}))-planned(plain))/60));
   const fullHelps = st.loc==="home" && st.type!=="full" && open.some(p=>covered(sessionFor(st.rec, {type:"full", balance:null})).has(p));
-  box.innerHTML = `<b>No ${or(patternNames(open))} work in 7 days.</b> It's the base for capoeira, and it slips when the gym carries the week. `
-    + `<button type="button" class="ghost" id="balOn" style="margin-top:8px">Add a ${mins}-minute block</button>`
-    + (fullHelps ? ` <button type="button" class="ghost" id="balFull" style="margin-top:8px">Make today a Full session</button>` : "");
+  box.innerHTML = `<b>No ${or(patternNames(open))} work in 7 days.</b><br>`
+    + `<button type="button" class="swapbtn" id="balOn">Add a ${mins}-minute block</button>`
+    + (fullHelps ? ` <button type="button" class="swapbtn" id="balFull">Make today a Full session</button>` : "");
   $("balOn").onclick=()=>{ setBalance(true); commit(); };
   if (fullHelps) $("balFull").onclick=()=>{ st.type="full"; commit(); };
 }

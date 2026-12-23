@@ -27,6 +27,7 @@ function renderClassPicker(){
     + (PCLASS[st.pel.kind] && PCLASS[st.pel.kind].legDay && legsLoaded() ? ` Climbing on loaded legs: expect about 15% less output.` : "")
     + (ride ? `<br>${ride.line.replace(/^([^:]+:)/, "<b>$1</b>")}` : "")
     + (PCLASS[st.pel.kind].plan && !st.ftp ? `<br>No FTP set, so no watt targets: add it in Settings.` : "");
+  $("pelNow").textContent=`${PCLASS[st.pel.kind].name}, ${st.pel.mins} min`;
   const kr=$("pelKind"); kr.innerHTML="";
   Object.entries(PCLASS).forEach(([k,c])=>{
     /* keep the length you had if this class comes in it; otherwise 45, or the class's own */
@@ -72,6 +73,8 @@ function renderGymPick(){
 }
 export function renderCardioPick(){
   renderFtp();
+  /* a cardio day: right under the pick. A lifting day: with the rest of what you can change today */
+  const spot=$(st.type==="cardio" ? "kindSpot" : "adjBody"), box0=$("cardBox"); if (box0.parentNode!==spot) spot.prepend(box0);
   if (st.loc==="gym"){ renderGymPick(); return; }
   /* at home the tiles choose the kind of cardio; this box holds the Peloton class and the 4×4 note */
   const box=$("cardBox"), show = st.type==="cardio" && (st.cMode==="peloton" || st.cMode===X4);

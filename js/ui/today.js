@@ -1,5 +1,5 @@
-/* Today: where you are, your recovery, two suggested sessions with a reason each, and "All options":
-   every session you could do here, as tiles, with the day's switches under them. */
+/* The top of Today: the day, your recovery, where you are, and what to do: one suggestion with its reason,
+   three others, and the rest under More. Also the day's switches (second session, A or B), under "Change today". */
 import { $, seg, icon } from "../util/dom.js";
 import { today } from "../util/time.js";
 import { st, save, commit } from "../store.js";
@@ -12,11 +12,12 @@ import { sessionFor, loggedToday, isSecond, abNext, cardioAvailable } from "../p
 import { syncLoc, setLocToday } from "../progress/schedule.js";
 import { syncRec, tapRec, whoopToday, recBand } from "../progress/recovery.js";
 import { whoopOn, whoopState } from "../sync/whoop.js";
-import { available, switchedOff, currentOption, applyOption, picked, overFor, suggestions, topTwo } from "../progress/suggest.js";
+import { available, switchedOff, currentOption, applyOption, picked, overFor, suggestions, topFour } from "../progress/suggest.js";
 import { weather, refreshWeather } from "../sync/weather.js";
 
 const PLACES=[{id:"home",name:"Home"},{id:"gym",name:"Gym"}];
-let open=false;   /* is All options showing */
+let open=false;      /* are the options past the first four showing */
+let recOpen=false;   /* are the recovery colors */
 
 const mins = o => { try{ return Math.round(planned(sessionFor(st.rec, overFor(o)))/60); }catch(e){ return 0; } };
 const pick = o => () => { applyOption(o); commit(); };
@@ -31,55 +32,47 @@ function settle(sug){
   if (!cur || cur.id!==top.id || !mine){ applyOption(top, true); save(); }
   return top;
 }
-function card(o, why, on){
-  const b=document.createElement("button"); b.type="button"; b.className="sugcard"; b.setAttribute("aria-pressed", String(on));
-  const m=mins(o);
-  b.innerHTML=`<span class="ic">${icon(ICONS[o.icon])}</span><span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span><span class="why">${why}</span>`;
+/* the suggestion is wide, with its reason; the others are tiles. held = why one was pushed down today */
+function pickBtn(x, cur, lead){
+  const o=x.opt, b=document.createElement("button"), m=mins(o); b.type="button"; b.className="pick"+(lead?" lead":""); b.setAttribute("aria-pressed", String(o.id===cur.id));
+  b.innerHTML = `${icon(ICONS[o.icon], lead?44:32)}<span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span>`
+    + (lead ? `<span class="why">Suggested. ${x.why}</span>` : x.held ? `<span class="held">${x.held}</span>` : "");
   b.onclick=pick(o); return b;
 }
-function renderSuggestions(sug, cur){
-  const two=topTwo(sug), row=$("sugRow"); row.innerHTML="";
-  const show = two.some(x=>x.opt.id===cur.id) ? two : [sug.find(x=>x.opt.id===cur.id), two[0]];
-  show.forEach(x=>row.appendChild(card(x.opt, x.why, x.opt.id===cur.id)));
-}
-function renderOptions(cur, sug){
-  const g=$("optGrid"), held=new Map(sug.map(x=>[x.opt.id, x.held])); g.innerHTML="";
-  available().forEach(o=>{
-    const b=document.createElement("button"); b.type="button"; b.className="opttile"; b.setAttribute("aria-pressed", String(o.id===cur.id));
-    const m=mins(o);
-    const h=held.get(o.id);
-    b.innerHTML=`${icon(ICONS[o.icon], 30)}<span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span>${h ? `<span class="held">${h}</span>` : ""}`;
-    /* a pick goes back to Today: the session, and its kind if it has one (which class), are there */
-    b.onclick=()=>{ open=false; pick(o)(); scrollTo(0,0); }; g.appendChild(b);
-  });
-  switchedOff().forEach(o=>{
-    const b=document.createElement("button"); b.type="button"; b.className="opttile off";
-    b.innerHTML=`${icon(ICONS[o.icon], 30)}<span class="nm">${o.name}</span><span class="held">Off in Settings</span>`;
+function renderPicks(cur, sug){
+  const {four, more}=topFour(sug, cur.id), off=switchedOff(), box=$("picks"); box.innerHTML="";
+  four.forEach((x,i)=>box.appendChild(pickBtn(x, cur, i===0)));
+  if (open) more.forEach(x=>box.appendChild(pickBtn(x, cur)));
+  if (open) off.forEach(o=>{
+    const b=document.createElement("button"); b.type="button"; b.className="pick off";
+    b.innerHTML=`${icon(ICONS[o.icon], 32)}<span class="nm">${o.name}</span><span class="held">Off in Settings</span>`;
     b.onclick=()=>{ emit("tab:show", "tabSettings"); $("eqSeg").scrollIntoView({block:"center"}); };
-    g.appendChild(b);
+    box.appendChild(b);
   });
-  const w = st.loc==="home" ? weather() : null, wx=$("wxLine");
-  wx.hidden=!w; if (w) wx.textContent=`${w.temp}° at the park, ${w.wet ? `wet (${w.chance}% rain)` : "dry"}`;
+  if (!more.length && !off.length) return;
+  const t=document.createElement("button"); t.type="button"; t.className="linkbtn moreopt"; t.textContent = open ? "Fewer" : "More"; t.setAttribute("aria-expanded", String(open));
+  t.onclick=()=>{ open=!open; renderPicks(cur, sug); }; box.appendChild(t);
 }
 function renderHead(){
-  $("todayDate").textContent=`${new Date().toLocaleDateString(undefined,{weekday:"long"})} · Phase ${st.phase}`;
-  const go = id => { setLocToday(id); commit(); };
-  seg($("locSeg"), PLACES, st.loc, go); seg($("optLoc"), PLACES, st.loc, go);
+  $("todayDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"short"});
+  seg($("locSeg"), PLACES, st.loc, id=>{ setLocToday(id); commit(); });
   /* WHOOP's score, colored by its band; a dot in today's color when there's none yet */
   const w=whoopToday(), ws=whoopState();
-  $("recPct").innerHTML = w ? `<i style="background:var(--${recBand(w.score)})"></i>${w.score}%` : `<i style="background:var(--${st.rec})"></i>`;
-  $("recPct").setAttribute("aria-label", w ? `WHOOP recovery ${w.score}%` : "No WHOOP recovery yet today");
-  seg($("rec"), RECS, st.rec, id=>{ tapRec(id); commit(); });
-  const why = !whoopOn() || !ws.connected ? "" : ws.recovery===false ? "Connect WHOOP again in Settings to fill this in from your recovery."
-    : !w && ws.recovery!==undefined ? "WHOOP hasn't scored today's recovery yet. Pick a color, or check back after it has." : "";
+  const color=RECS.find(r=>r.id===st.rec).name, p=$("recPill");
+  p.innerHTML=`<i style="background:var(--${w ? recBand(w.score) : st.rec})"></i>${w ? w.score+"%" : color}`;
+  p.setAttribute("aria-label", `Recovery: ${color}${w ? `, WHOOP ${w.score}%` : ""}. Tap to change.`); p.setAttribute("aria-expanded", String(recOpen));
+  $("rec").hidden=!recOpen;
+  seg($("rec"), RECS, st.rec, id=>{ recOpen=false; tapRec(id); commit(); });
+  const why = !whoopOn() || !ws.connected ? "" : ws.recovery===false ? "WHOOP needs connecting again, in Settings."
+    : !w && ws.recovery!==undefined ? "No WHOOP recovery yet today. Tap the color to set it." : "";
   $("recNote").hidden=!why; $("recNote").textContent=why;
 }
 function renderSecond(){
   const sec = isSecond(), lt = loggedToday();
   $("secOn").checked = sec;
   $("secNote").textContent = sec
-    ? (lt.length ? `You already did ${TYPE_NAME[lt[lt.length-1].t]||"a session"} today, so the warm-up is shorter.` : "Shorter warm-up, and yoga leans restorative.")
-    : "First thing today. Full warm-up.";
+    ? (lt.length ? `You already did ${TYPE_NAME[lt[lt.length-1].t]||"a session"} today, so the warm-up is shorter.` : "Shorter warm-up, gentler yoga.")
+    : "Shortens the warm-up.";
 }
 /* which of the pair is next: Session A or B for lifting, the machine order for cardio */
 function renderRotation(){
@@ -96,16 +89,14 @@ export function renderToday(){
   if (st.loc==="home") refreshWeather();
   const w = st.loc==="home" ? weather() : null;
   const sug=suggestions({wet: w ? w.wet : null}), cur=settle(sug);
-  renderHead(); renderSuggestions(sug, cur); renderOptions(cur, sug); renderSecond(); renderRotation();
-  $("todayMain").hidden=open; $("optPane").hidden=!open;
+  renderHead(); renderPicks(cur, sug); renderSecond(); renderRotation();
 }
-/* leaving the Today tab closes All options */
-export function closeOptions(){ open=false; }
+/* leaving the Today tab folds the extra options away */
+export function closeOptions(){ open=false; recOpen=false; }
 export function initToday(){
   $("secOn").onchange=e=>{ st.secOv={d:today(), v:e.target.checked}; commit(); };
   $("abBtn").onclick=()=>{ st.abOv = abNext() ? 0 : 1; commit(); };
-  const show = v => () => { open=v; $("todayMain").hidden=v; $("optPane").hidden=!v; scrollTo(0,0); };
-  $("optOpen").onclick=show(true); $("optClose").onclick=show(false);
+  $("recPill").onclick=()=>{ recOpen=!recOpen; renderHead(); };
   /* a new day while the app sat open: today's place and suggestions */
   document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && (!st.pick || st.pick.d!==today())) commit(); });
 }

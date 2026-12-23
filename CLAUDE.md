@@ -30,7 +30,7 @@ Where things go:
 - A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages, facts or form cues for it: `data/guide.js` (`GUIDE`, `CUES`). Its weight ratio: `progress/weights.js`.
 - A new session type: a function in `engine/sessions.js`, registered in `engine/build.js`, listed in `data/catalog.js`.
 - A new rule about what to do next: `js/progress/`. It reads `st`; the engine gets the result as an option.
-- The home screen has three tabs (`ui/tabs.js`): Today, Progress, Settings. A new section: markup inside the tab it belongs to in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`. Today stays one screen: a setting goes in Settings, history in Progress.
+- The home screen has three tabs (`ui/tabs.js`): Today, Progress, Settings. A new section: markup inside the tab it belongs to in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`. Today is picks, the week, then the session in folds: what's only for today goes in its "Change today" fold (`#adjBody`), a setting in Settings, history in Progress. Few words, nothing under 15px: it's read from 5 feet away.
 - Something you can pick for today (a tile): an entry in `data/options.js`. How it ranks as a suggestion, and its reason: `progress/suggest.js`.
 - A movement pattern the week should include: `data/patterns.js`; the exercises that cover it in `engine/balance.js`.
 - A new sheet in the player: markup inside `#sheet` in `index.html`, a part in `sheetParts()` (`player/sheet.js`), and its own file in `js/player/`.
