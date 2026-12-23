@@ -7,9 +7,9 @@ import { exportZip, exportBackup } from "../export/index.js";
 
 function testSound(){
   unlockAudio();
-  CUE.tick(); setTimeout(()=>CUE.tick(),420); setTimeout(()=>CUE.tick(),840); setTimeout(()=>CUE.go(),1260);
+  CUE.tick(); setTimeout(()=>CUE.tick(),420); setTimeout(()=>CUE.tick(),840); setTimeout(()=>CUE.go(),1260); setTimeout(()=>CUE.inhale(),2700); setTimeout(()=>CUE.exhale(),5500);
   setTimeout(()=>{
-    $("sndState").textContent = "3 ticks, then GO";
+    $("sndState").textContent = "3 ticks, GO, then a breath in and out";
     $("sndNote").textContent = "Beeps now play like media, so the silent switch shouldn't block them. Still nothing? Turn the media volume up (buttons on the side while this page is open), then tap Test sound again.";
   }, 1500);
 }

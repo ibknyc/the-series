@@ -190,11 +190,13 @@ function frame(now){
     const prev=P.sub; P.sub=j; const q=cs.seq[j]; setPose(q.pose);
     $("pSub").textContent = (cs.seq.length>1 || q.label!=="Hold") && q.label!==cs.name ? q.label : "";
     if (q.b && prev!==-1 && P.run){ q.label.includes("hard") ? CUE.hard() : CUE.easy(); }
-    /* every pose change in the flow gets a cue you can follow with your eyes shut */
+    /* every pose change in the flow gets a cue you can follow with your eyes shut. Capoeira moves are quiet
+       (Dec 22): only the countdown into one and out of it. */
     if (P.run && prev!==-1 && st.breath!==false && cs.seq.length>1 &&
-        ["flow","standing","close","arrive","capoeira"].includes(cs.block)){
+        ["flow","standing","close","arrive"].includes(cs.block)){
       const L=(q.label||"").toLowerCase();
-      if (/inhale/.test(L)) CUE.inhale();
+      if (/breath \d+ of/.test(L)) CUE.breath();
+      else if (/inhale/.test(L)) CUE.inhale();
       else if (/exhale|lower down/.test(L)) CUE.exhale();
       else CUE.move();
     }

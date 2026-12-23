@@ -14,73 +14,72 @@ function ctx(){
 /* any tap is a chance to revive a context iOS put to sleep */
 ["pointerdown","touchend","click"].forEach(ev=>document.addEventListener(ev, ()=>{ if (AC && AC.state!=="running") AC.resume(); }, {passive:true, capture:true}));
 document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && AC && AC.state!=="running") AC.resume(); });
-/* one voice. when = seconds from now. shape: 'blip' hard attack, 'bell' soft */
-function tone(freq, dur, vol, when=0, shape="bell", glideTo=0){
-  if (st.sound===2) return;
-  const a=ctx(); if (!a) return;
-  const t0=a.currentTime+when;
-  const o=a.createOscillator(), g=a.createGain(), f=a.createBiquadFilter();
-  o.type = shape==="blip" ? "square" : "sine";
-  o.frequency.setValueAtTime(freq, t0);
-  if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0+dur);
-  f.type="lowpass"; f.frequency.setValueAtTime(shape==="blip"?2600:1800, t0); f.Q.value=.7;
-  g.gain.setValueAtTime(.0001, t0);
-  g.gain.exponentialRampToValueAtTime(vol, t0 + (shape==="blip"?.004:.02));
-  g.gain.exponentialRampToValueAtTime(.0001, t0+dur);
-  o.connect(f); f.connect(g); g.connect(a.destination);
-  o.start(t0); o.stop(t0+dur+.03);
-}
-const WCUE = {
-  tick:  ()=>{ tone(760,.085,.20,0,"blip"); },            /* 3 .. 2 .. 1 */
-  go:    ()=>{ tone(1180,.50,.26,0,"blip"); tone(1770,.50,.09,.004,"bell"); },  /* beeeeep */
-  setEnd:()=>{ tone(784,.16,.13,0,"bell"); tone(523,.34,.11,.11,"bell"); },     /* soft two-note down */
-  step:  ()=>{ tone(880,.10,.10,0,"bell"); },             /* quiet move-on */
-  hold:  ()=>{ tone(560,.07,.09,0,"bell"); },             /* subtle hold countdown */
-  hard:  ()=>{ tone(990,.14,.18,0,"blip"); },
-  /* flow cues: a rise on the inhale, a fall on the exhale, a neutral tap
-     for every other pose change. Quiet on purpose. */
-  inhale:()=>{ tone(494,.20,.075,0,"bell",659); },
-  exhale:()=>{ tone(587,.26,.075,0,"bell",392); },
-  move:  ()=>{ tone(700,.06,.05,0,"bell"); },
-  easy:  ()=>{ tone(600,.14,.14,0,"bell"); },
-  finish:()=>{ tone(659,.18,.16,0,"bell"); tone(988,.45,.16,.17,"bell"); }
+/* ---- The sounds. Each cue is notes: [voice, frequency, seconds, volume, start]. Voices are struck wood (the
+   countdown), a chime, and breath (air, for the inhale and exhale: no note, just a swell that rises or falls).
+   Every cue is rendered once, here, and both ways of playing it use that. ---- */
+const CUE_SPEC = {
+  tick:  [["wood",587,.30,.50,0]],                                  /* 3 .. 2 .. 1 */
+  go:    [["chime",880,1.1,.34,0],["chime",1319,1.0,.20,.02],["wood",880,.25,.30,0]],
+  setEnd:[["chime",784,.8,.26,0],["chime",587,1.1,.26,.17]],        /* two notes down */
+  step:  [["wood",880,.25,.24,0]],                                  /* quiet move-on */
+  hold:  [["wood",440,.26,.34,0]],                                  /* the last seconds of a hold */
+  hard:  [["wood",784,.25,.42,0],["wood",1047,.30,.42,.13]],
+  easy:  [["wood",784,.25,.32,0],["wood",587,.30,.32,.13]],
+  inhale:[["breath",1,2.6,.62,0]],
+  exhale:[["breath",-1,3.2,.58,0]],
+  breath:[["breath",1,2.1,.55,0],["breath",-1,2.6,.52,2.2]],        /* a pose held for one whole breath */
+  move:  [["wood",523,.18,.14,0]],
+  finish:[["chime",659,1.2,.26,0],["chime",784,1.2,.26,.16],["chime",1047,1.6,.28,.32]]
 };
+const SR=22050;
+/* partials of a struck bar and of a chime: [times the note, loudness, how fast it dies] */
+const PARTIALS = {wood:[[1,1,7],[3.93,.28,22],[9.2,.10,45]], chime:[[1,1,4.2],[2,.34,6],[3.01,.14,9],[5.4,.05,16]]};
+function strike(buf, voice, f, d, v, when){
+  const s0=Math.floor(when*SR), n=Math.floor(d*SR);
+  for (let i=0;i<n && s0+i<buf.length;i++){
+    const t=i/SR; let x=0;
+    for (const [m,a,k] of PARTIALS[voice]) if (f*m<SR/2) x+=a*Math.sin(2*Math.PI*f*m*t)*Math.exp(-k*t);
+    buf[s0+i] += x*v*Math.min(1,t/.003)*Math.min(1,(n-i)/(.03*SR));
+  }
+}
+/* air: noise through two resonances that open on the way in and close on the way out */
+function breathe(buf, dir, d, v, when){
+  const s0=Math.floor(when*SR), n=Math.floor(d*SR); let seed=7, l1=0,b1=0,l2=0,b2=0;
+  for (let i=0;i<n && s0+i<buf.length;i++){
+    const p=i/n; seed=(seed*16807)%2147483647; const w=seed/1073741823-1;
+    const open = dir>0 ? p : 1-p, f1=420+520*open, f2=1100+1300*open;
+    const k1=2*Math.sin(Math.PI*f1/SR), k2=2*Math.sin(Math.PI*f2/SR);
+    l1+=k1*b1; b1+=k1*(w-l1-.42*b1); l2+=k2*b2; b2+=k2*(w-l2-.5*b2);
+    /* in: swells late. out: comes quickly, then trails away */
+    const env = dir>0 ? Math.sin(Math.PI*Math.pow(p,1.35)) : Math.sin(Math.PI*Math.pow(p,.55));
+    buf[s0+i] += (b1*.62+b2*.30)*env*env*v;
+  }
+}
+function render(notes){
+  const buf=new Float32Array(Math.ceil(SR*(Math.max(...notes.map(x=>x[4]+x[2]))+.03)));
+  notes.forEach(([voice,f,d,v,when])=> voice==="breath" ? breathe(buf,f,d,v,when) : strike(buf,voice,f,d,v,when));
+  return buf;
+}
 /* ---- Media-element cues. iOS mutes Web Audio with the ring/silent switch
    and suspends it whenever speech plays; <audio> elements don't have either
-   problem. Each cue is rendered once to a WAV and played from a small pool. ---- */
-const CUE_SPEC = {
-  tick:  [[760,.085,.20,0,"blip"]],
-  go:    [[1180,.50,.26,0,"blip"],[1770,.50,.09,.004,"bell"]],
-  setEnd:[[784,.16,.13,0,"bell"],[523,.34,.11,.11,"bell"]],
-  step:  [[880,.10,.10,0,"bell"]],
-  hold:  [[560,.07,.09,0,"bell"]],
-  hard:  [[990,.14,.18,0,"blip"]],
-  inhale:[[494,.20,.075,0,"bell",659]],
-  exhale:[[587,.26,.075,0,"bell",392]],
-  move:  [[700,.06,.05,0,"bell"]],
-  easy:  [[600,.14,.14,0,"bell"]],
-  finish:[[659,.18,.16,0,"bell"],[988,.45,.16,.17,"bell"]]
-};
-function renderWav(parts){
-  const SR=22050, end=Math.max(...parts.map(p=>p[3]+p[1]))+.04, n=Math.ceil(SR*end), buf=new Float32Array(n);
-  parts.forEach(([f,d,v,when,shape,glide])=>{
-    const s0=Math.floor(when*SR), len=Math.floor(d*SR), att=shape==="blip"?.004:.02; let ph=0;
-    for(let i=0;i<len && s0+i<n;i++){
-      const t=i/SR, fr = glide ? f*Math.pow(glide/f, t/d) : f;
-      ph += 2*Math.PI*fr/SR;
-      const x = shape==="blip" ? Math.sin(ph)+0.3*Math.sin(3*ph)+0.12*Math.sin(5*ph) : Math.sin(ph);
-      const env = t<att ? t/att : Math.exp(-4.6*(t-att)/Math.max(.01,d-att));
-      buf[s0+i] += x*env*v*3.4;
-    }
-  });
-  const ab=new ArrayBuffer(44+n*2), dv=new DataView(ab), w=(o,str)=>{ for(let i=0;i<str.length;i++) dv.setUint8(o+i,str.charCodeAt(i)); };
+   problem. Each cue is a WAV played from a small pool. ---- */
+function wavOf(buf){
+  const n=buf.length, ab=new ArrayBuffer(44+n*2), dv=new DataView(ab), w=(o,str)=>{ for(let i=0;i<str.length;i++) dv.setUint8(o+i,str.charCodeAt(i)); };
   w(0,"RIFF"); dv.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
   dv.setUint32(24,SR,true); dv.setUint32(28,SR*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,"data"); dv.setUint32(40,n*2,true);
   for(let i=0;i<n;i++){ const v=Math.max(-1,Math.min(1,buf[i])); dv.setInt16(44+i*2, v*32767, true); }
   return URL.createObjectURL(new Blob([ab],{type:"audio/wav"}));
 }
+const SOUND={}; Object.keys(CUE_SPEC).forEach(k=>SOUND[k]=render(CUE_SPEC[k]));
+/* the fallback, when a media element won't play: the same sound through Web Audio */
+function playBuffer(k){
+  if (st.sound===2) return;
+  const a=ctx(); if (!a) return;
+  const b=a.createBuffer(1, SOUND[k].length, SR); b.getChannelData(0).set(SOUND[k]);
+  const s=a.createBufferSource(); s.buffer=b; s.connect(a.destination); s.start();
+}
 const POOL={}, POOL_N=3; let poolIx={}, unlocked=false;
-try{ for (const k in CUE_SPEC){ const url=renderWav(CUE_SPEC[k]); POOL[k]=[]; poolIx[k]=0;
+try{ for (const k in SOUND){ const url=wavOf(SOUND[k]); POOL[k]=[]; poolIx[k]=0;
   for(let i=0;i<POOL_N;i++){ const a=new Audio(url); a.preload="auto"; a.setAttribute("playsinline",""); POOL[k].push(a); } } }catch(e){}
 /* must run inside a tap: plays every element once, muted, so iOS lets it play later on its own */
 /* "transient" = short sounds over other audio: your music dips for a beep and comes back.
@@ -93,9 +92,9 @@ export function unlockAudio(){
 }
 function playCue(k){
   if (st.sound===2) return;
-  const list=POOL[k]; if (!list || !list.length){ WCUE[k] && WCUE[k](); return; }
+  const list=POOL[k]; if (!list || !list.length){ playBuffer(k); return; }
   const a=list[poolIx[k]++ % list.length];
-  try{ a.muted=false; a.currentTime=0; const p=a.play(); if (p&&p.catch) p.catch(()=>{ WCUE[k] && WCUE[k](); }); }catch(e){ WCUE[k] && WCUE[k](); }
+  try{ a.muted=false; a.currentTime=0; const p=a.play(); if (p&&p.catch) p.catch(()=>{ playBuffer(k); }); }catch(e){ playBuffer(k); }
 }
 export const CUE = {}; Object.keys(CUE_SPEC).forEach(k=>CUE[k]=()=>playCue(k));
 
