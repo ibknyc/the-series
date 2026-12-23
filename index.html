@@ -120,106 +120,92 @@
   </div>
   </div>
 
+  <!-- Progress: the charts, then a line each for what you log or tick off here -->
   <div class="tab" id="tabProgress" hidden>
     <header class="tday"><h1>Progress</h1><div class="seg" id="prRange" style="--n:3" role="group" aria-label="How far back"></div></header>
-    <section class="pcard"><h2>Hard minutes a week <small>goal 10</small></h2><div id="prHard"></div></section>
-    <section class="pcard"><h2>Recovery <small>weekly average, from WHOOP</small></h2><div id="prRec"></div></section>
-    <section class="pcard"><h2>Body <small>weekly check-in</small></h2><div id="prBody"></div>
+    <section class="pcard"><h2>Hard minutes a week</h2><div id="prHard"></div></section>
+    <section class="pcard"><h2>Strength</h2><div id="prLifts"></div>
+      <details class="fold"><summary><b>Choose lifts</b></summary><div class="foldin chiprow" id="prLiftPick" role="group" aria-label="Lifts to chart"></div></details></section>
+    <section class="pcard"><h2>Body</h2><div id="prBody"></div>
+      <details class="fold" id="ciFold"><summary><b>Check in</b><span class="d" id="ciNote"></span></summary><div class="foldin">
       <div class="checkin">
         <label>Waist<span class="inwrap"><input id="ciWaist" type="number" inputmode="decimal" step="0.1" min="0" max="80" placeholder="—"><span>in</span></span></label>
         <label>Weight<span class="inwrap"><input id="ciWeight" type="number" inputmode="decimal" step="0.1" min="0" max="500" placeholder="—"><span>lb</span></span></label>
         <label class="ciday">Measured on<span class="inwrap"><input id="ciDate" type="date"></span></label>
         <button type="button" id="ciSave">Save</button>
       </div>
-      <p class="wnote" id="ciNote"></p>
+      </div></details>
     </section>
-    <section class="pcard"><h2>Strength <small>best set, most done first</small></h2><div id="prLifts"></div><div class="chiprow" id="prLiftPick" role="group" aria-label="Lifts to chart"></div></section>
-    <section class="pcard"><h2>Stairs and holds <small>best that day</small></h2><div id="prOther"></div></section>
-  <section class="gates">
-    <h2 id="gateTitle"></h2>
-    <div class="gatebar" id="gateBar" role="img"></div>
-    <ul id="gateList"></ul>
-    <p class="gatenote" id="gateNote"></p>
-    <button class="gatebtn" id="gateBtn" hidden></button>
-  </section>
-    <section class="pcard" id="wiBox" hidden aria-labelledby="wiH">
-      <h2 id="wiH">From WHOOP, not in the app <button type="button" class="linkbtn" id="wiAgain">Look again</button></h2>
-      <p class="wnote" style="margin:0 0 8px">A ride, run or class WHOOP recorded without the timer. Add it and it counts toward the week.</p>
+    <section class="pcard"><h2>Recovery</h2><div id="prRec"></div></section>
+    <section class="pcard"><h2>Stairs and holds</h2><div id="prOther"></div></section>
+    <div class="folds">
+    <details class="fold" id="phFold"><summary><b>Phase</b><span class="d" id="phNow"></span></summary><div class="foldin">
+      <div class="phases" id="phases"></div>
+      <section class="gates">
+        <h2 id="gateTitle"></h2>
+        <div class="gatebar" id="gateBar" role="img"></div>
+        <ul id="gateList"></ul>
+        <p class="gatenote" id="gateNote"></p>
+        <button class="gatebtn" id="gateBtn" hidden></button>
+      </section>
+    </div></details>
+    <details class="fold" id="wiBox" hidden><summary><b>From WHOOP</b><span class="d" id="wiNow"></span></summary><div class="foldin">
       <ul class="wilist" id="wiList"></ul>
-      <p class="wnote" id="wiNote" style="margin:8px 0 0"></p>
-    </section>
-    <section class="log" aria-labelledby="manH">
-      <h2 id="manH">Log a session by hand</h2>
-      <div class="manual"><span>Did it without the timer?</span><select id="manDay" aria-label="Day"></select><input id="manTime" type="time" aria-label="Start time" style="width:auto"><input id="manMins" type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Minutes"><button id="manBtn">Log it</button><button id="skipBtn">Log a skipped day</button></div>
-    <p class="lognote" id="manNote" style="font-size:14px"></p>
-    </section>
+      <p class="wnote" id="wiNote"></p>
+      <button type="button" class="linkbtn" id="wiAgain">Look again</button>
+    </div></details>
+    <details class="fold"><summary><b>Log one by hand</b><span class="d"></span></summary><div class="foldin">
+      <div class="manual"><select id="manDay" aria-label="Day"></select><input id="manTime" type="time" aria-label="Start time" style="width:auto"><input id="manMins" type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Minutes"><button id="manBtn">Log it</button><button id="skipBtn">Log a skipped day</button></div>
+      <p class="wnote" id="manNote"></p>
+    </div></details>
+    </div>
   </div>
 
+  <!-- Settings: the four buttons you use, then a line each for what you set once -->
   <div class="tab" id="tabSettings" hidden>
-    <header class="tday"><h1>Settings</h1></header>
-  <section aria-labelledby="phH">
-    <h2 id="phH">Phase</h2>
-    <div class="phases" id="phases"></div>
-  </section>
-    <section aria-labelledby="whH">
-      <h2 id="whH">Where you train</h2>
-      <p class="wlab">Home days</p>
+    <header class="tday"><h1>Settings</h1><span class="ver" id="verNote"></span></header>
+    <div class="bigbtns">
+      <button id="fuBtn">Force update</button><button id="testSnd">Test sound</button>
+      <button id="csvBtn">Export</button><button id="expBtn">Back up</button>
+    </div>
+    <p class="wnote" id="ioNote" aria-live="polite" hidden></p>
+    <div class="folds">
+    <details class="fold"><summary><b>Home days</b><span class="d" id="homeNow"></span></summary><div class="foldin">
       <div class="chiprow" id="homeDays"></div>
-      <p class="segnote">The other days start at the work gym. Either way, the switch on Today changes it for the day.</p>
-      <p class="wlab" style="margin-top:18px">What's there</p>
+      <p class="wnote">Other days start at the gym.</p>
+    </div></details>
+    <details class="fold" id="eqFold"><summary><b>Equipment</b><span class="d"></span></summary><div class="foldin">
       <div class="seg" id="eqSeg" style="--n:2"></div>
       <div class="pills" id="eqPills"></div>
-      <p class="segnote" id="eqNote"></p>
-      <div id="ftpBox" hidden>
-        <p class="wlab" style="margin-top:18px">Peloton</p>
-        <div class="wgrid">
-          <label class="wfield"><span>FTP (watts)</span><div class="inwrap"><input id="ftpIn" type="number" inputmode="numeric" placeholder="—" aria-label="FTP in watts"></div></label>
-          <div class="wfield"><span>Last FTP test</span><p class="wnote" id="ftpDate" style="margin:6px 0 0">Never</p></div>
-        </div>
-        <p class="segnote">Sets the watt targets in Power Zone classes and the 4×4 free ride. An FTP test updates it.</p>
-      </div>
-    </section>
-  <section class="weights" id="weights">
-    <div class="switchrow">
-      <label for="dbOn" id="dbLabel">Dumbbells at home</label>
-      <input type="checkbox" class="switch" id="dbOn" role="switch">
-    </div>
+    </div></details>
+    <details class="fold" id="weights"><summary><b>Dumbbells</b><span class="d" id="dbNow"></span></summary><div class="foldin">
+      <div class="switchrow"><label for="dbOn" id="dbLabel">Dumbbells at home</label><input type="checkbox" class="switch" id="dbOn" role="switch"></div>
     <div class="wgrid">
       <div class="wfield"><span id="lbHeavy">Heavy pair</span><div class="inwrap"><input id="wHeavy" type="number" inputmode="numeric" min="0" max="200" step="5" aria-label="Heavy pair in pounds"><span>lb</span></div></div>
       <div class="wfield"><span id="lbLight">Light pair, for pressing</span><div class="inwrap"><input id="wLight" type="number" inputmode="numeric" min="0" max="200" step="5" aria-label="Light pair in pounds"><span>lb</span></div></div>
     </div>
-    <div class="wfield" id="invWrap" style="margin-top:12px"><span>Dumbbells you own at home (lb). Tap to turn on or off.</span><div class="invchips" id="wInv" role="group" aria-label="Home dumbbell weights"></div></div>
-    <p class="wnote" id="wNote"></p>
-  </section>
-    <section class="log">
-      <h2>Sound, WHOOP and your data</h2>
-    <div class="manual" style="margin-top:16px">
-      <button id="testSnd">Test sound</button>
-      <span id="sndState" style="font-size:13px"></span>
-    </div>
-    <div class="secondbox" style="margin-top:12px">
-      <div class="switchrow">
-        <label for="brOn">Breath and position cues</label>
-        <input type="checkbox" class="switch" id="brOn" role="switch">
+    <div class="wfield" id="invWrap"><span>What you own, in lb</span><div class="invchips" id="wInv" role="group" aria-label="Home dumbbell weights"></div></div>
+    </div></details>
+    <details class="fold" id="ftpBox" hidden><summary><b>Peloton FTP</b><span class="d" id="ftpNow"></span></summary><div class="foldin">
+      <div class="wgrid" style="margin:0">
+        <label class="wfield"><span>FTP (watts)</span><div class="inwrap"><input id="ftpIn" type="number" inputmode="numeric" placeholder="—" aria-label="FTP in watts"></div></label>
+        <div class="wfield"><span>Last test</span><p class="wnote" id="ftpDate" style="margin:6px 0 0">Never</p></div>
       </div>
-      <p class="wnote">A rising tone on each inhale, a falling one on each exhale, a soft tap on every other pose change. Lets you follow a sun salutation with your eyes closed.</p>
+    </div></details>
+    <details class="fold" id="whoopBox" hidden><summary><b>WHOOP</b><span class="d" id="whoopNow"></span></summary><div class="foldin">
+      <p class="wnote" id="whoopNote" style="margin-top:0"></p>
+      <button id="whoopGo" type="button" class="swapbtn">Connect WHOOP</button>
+      <p class="wnote"><a href="hr.html">Heart rate test</a> (needs the Bluefy browser)</p>
+    </div></details>
+    <details class="fold"><summary><b>Breath sounds</b><span class="d" id="brNow"></span></summary><div class="foldin">
+      <div class="switchrow"><label for="brOn">Play them in yoga</label><input type="checkbox" class="switch" id="brOn" role="switch"></div>
+      <p class="wnote">Air in on the inhale, out on the exhale, a soft tap when the pose changes.</p>
+    </div></details>
+    <details class="fold"><summary><b>Restore and other exports</b><span class="d"></span></summary><div class="foldin">
+      <div class="manual" style="margin:0"><button id="lastBtn">Export last session</button><button id="impBtn">Restore a backup</button><input id="impFile" type="file" accept="application/json,.json" hidden></div>
+      <p class="wnote">Export is a zip of everything for matching to WHOOP. Back up is the file you can restore from.</p>
+    </div></details>
     </div>
-    <p class="lognote" id="sndNote" style="font-size:14px">Tap Test sound once after each update. You should hear three ticks and a GO.</p>
-    <div class="secondbox" id="whoopBox" hidden style="margin-top:16px">
-      <div class="switchrow"><label for="whoopGo">WHOOP</label><button id="whoopGo" type="button">Connect WHOOP</button></div>
-      <p class="wnote" id="whoopNote"></p>
-    </div>
-    <div class="manual" style="margin-top:16px">
-      <button id="csvBtn">Export for analysis</button>
-      <button id="lastBtn">Export last session</button>
-      <button id="expBtn">Back up</button>
-      <button id="impBtn">Restore backup</button>
-      <input id="impFile" type="file" accept="application/json,.json" hidden>
-    </div>
-    <p class="lognote" id="ioNote" style="font-size:14px">Export for analysis gives you a .zip of CSVs (sessions, sets, cardio, gates, body) with your full history, for matching to WHOOP. Back up saves one file you can restore from. Everything lives on this device, so back up now and then.</p>
-    <div class="manual" style="margin-top:16px"><span id="verNote" style="font-size:12px;opacity:.7"></span><button id="fuBtn">Force update</button></div>
-    <p class="lognote" style="font-size:14px"><a href="hr.html">Heart rate test</a>: does your WHOOP's heart rate broadcast reach this app? It needs the Bluefy browser on an iPhone.</p>
-    </section>
   </div>
 
   <div class="startbar" id="startBar"><button id="startBtn">Start</button></div>
@@ -227,7 +213,7 @@
 </main>
 
 <div id="saveWarn" class="savewarn" role="alert" hidden>
-  <p>This phone didn't save your last change. Its storage may be full. Tap Back up in Settings (Sound, WHOOP and your data) now, so nothing's lost.</p>
+  <p>This phone didn't save your last change. Its storage may be full. Tap Back up in Settings now, so nothing's lost.</p>
   <button id="saveWarnX" type="button">OK</button>
 </div>
 <section id="player" hidden aria-live="polite">

@@ -9,13 +9,14 @@ const ago = t => { const m=Math.round((Date.now()-t)/60000); return m<1 ? "just 
 export function renderWhoop(){
   const box=$("whoopBox"); box.hidden=!whoopOn(); if (box.hidden) return;
   const d=whoopState();
+  $("whoopNow").textContent = d.connected ? "Connected" : "";
   const rescope = d.connected && d.recovery===false;
   $("whoopGo").textContent = waiting ? "Waiting for WHOOP…" : rescope ? "Connect again" : d.connected ? "Check now" : "Connect WHOOP";
   $("whoopNote").textContent = d.msg || (rescope
-    ? "Connect again to let the app read your recovery too: WHOOP asks once for the new permission. Your sessions keep filling in meanwhile."
+    ? "Connect again so the app can read your recovery."
     : d.connected
-    ? `Connected. Today's recovery color comes from WHOOP, and each session gets its strain, heart rate and zone minutes${d.at ? `; last looked ${ago(d.at)}` : ""}.`
-    : "Connect once: today's recovery color comes from WHOOP, and each session fills in its strain, heart rate and zone minutes. It opens WHOOP's sign-in; come back here when it says connected.");
+    ? `Recovery, strain and heart rate fill in on their own.${d.at ? ` Last looked ${ago(d.at)}.` : ""}`
+    : "Connect once and recovery, strain and heart rate fill in on their own. Come back here when WHOOP says connected.");
 }
 let busy=false;
 /* ask the server whether this device is connected (when it wasn't), then fill in recent sessions */

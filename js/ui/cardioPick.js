@@ -41,7 +41,7 @@ function renderClassPicker(){
 /* in Settings, whenever there's a Peloton to ride */
 function renderFtp(){
   $("ftpBox").hidden = !(st.eq.peloton || st.eq.gympel);
-  $("ftpIn").value=st.ftp||""; $("ftpDate").textContent = st.ftpDate ? `${st.ftpDate} (${daysSince(st.ftpDate)} days ago)` : "Never";
+  $("ftpNow").textContent = st.ftp ? `${st.ftp} W` : "not set"; $("ftpIn").value=st.ftp||""; $("ftpDate").textContent = st.ftpDate ? `${st.ftpDate} (${daysSince(st.ftpDate)} days ago)` : "Never";
 }
 /* the stair 4×4, in a line: what a round is and how many today */
 export const x4Note = () => st.rec==="red" ? "Red day: an easy run on the flat instead, no stairs."

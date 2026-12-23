@@ -1,6 +1,6 @@
 /* One slim reminder at the top of Today: a WHOOP workout to add, a backup that's overdue, or the weekly
    check-in (progress/upkeep.js says when). */
-import { $ } from "../util/dom.js";
+import { $, reveal } from "../util/dom.js";
 import { on, emit } from "../util/bus.js";
 import { commit } from "../store.js";
 import { backupDue, checkInDue, notNow, hidden } from "../progress/upkeep.js";
@@ -14,7 +14,7 @@ function current(){
   if (b) return {id:"backup", go:"Back up", act:()=>{ exportBackup(); commit(); },
     text: b.days===null ? "No backup on record. Your history is only on this phone." : `Last backup was ${b.days} days ago. Your history is only on this phone.`};
   if (checkInDue()) return {id:"body", go:"Check in", text:"Weekly check-in: waist and weight.",
-    act:()=>{ emit("tab:show", "tabProgress"); $("ciWaist").scrollIntoView({block:"center"}); $("ciWaist").focus({preventScroll:true}); }};
+    act:()=>{ emit("tab:show", "tabProgress"); reveal($("ciWaist")); $("ciWaist").focus({preventScroll:true}); }};
   return null;
 }
 export function renderNudge(){

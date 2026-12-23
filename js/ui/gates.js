@@ -29,5 +29,5 @@ export function renderGates(){
   const done=g.every((_,i)=>gs[i]), gb=$("gateBtn");
   if (done && st.phase<4){ $("gateNote").textContent=`Gate cleared. Phase ${st.phase+1} is yours.`; gb.hidden=false; gb.textContent=`Move to Phase ${st.phase+1}`; gb.onclick=()=>{ st.phase++; commit(); window.scrollTo({top:0,behavior:reduced?"auto":"smooth"}); }; }
   else if (done){ $("gateNote").textContent="All four done. The series is yours now. Add to it."; gb.hidden=true; }
-  else { $("gateNote").textContent = st.phase<4 ? "Tick these off when they're true on a normal day, not your best day." : "Open-ended from here. Tick them off as they come."; gb.hidden=true; }
+  else { $("gateNote").textContent = st.phase<4 ? "True on a normal day, not your best day." : "Open-ended from here. Tick them off as they come."; gb.hidden=true; }
 }

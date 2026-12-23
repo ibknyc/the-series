@@ -1,4 +1,4 @@
-/* Settings: your phase, which days you train at home, and what equipment each place has. */
+/* What you set once: your phase (on Progress, with its gate), which days you train at home, what each place has. */
 import { $, seg } from "../util/dom.js";
 import { st, commit } from "../store.js";
 import { PHASES, GATES, LOCATIONS, EQ_GYM, EQ_HOME } from "../data/catalog.js";
@@ -17,11 +17,13 @@ function renderPhases(){
     b.onclick=()=>{ st.phase=p.n; commit(); };
     ph.appendChild(b);
   });
+  $("phNow").textContent=`${st.phase} of ${PHASES.length}`;
 }
 function renderHomeDays(){
   const row=$("homeDays"), on=homeDays(); row.innerHTML="";
   DAYS.forEach(([n,name])=>{ const b=document.createElement("button"); b.type="button"; b.textContent=name;
     b.setAttribute("aria-pressed", String(on.includes(n))); b.onclick=()=>{ toggleHomeDay(n); commit(); }; row.appendChild(b); });
+  $("homeNow").textContent=DAYS.filter(d=>on.includes(d[0])).map(d=>d[1]).join(" ");
 }
 function renderEquipment(){
   const loc=eqLoc||st.loc;
@@ -33,7 +35,5 @@ function renderEquipment(){
     l.querySelector("input").onchange=ev=>{ st.eq[e.id]=ev.target.checked; commit(); };
     pills.appendChild(l);
   });
-  $("eqNote").textContent = loc==="gym" ? "Tick what you can actually get to. Anything busy, hit Swap mid-session and it reshuffles."
-    : "Mat, your dumbbells, a wall, and whatever you've ticked. Unticked things show dimmed on Today, marked off.";
 }
 export function renderSetup(){ renderPhases(); renderHomeDays(); renderEquipment(); }

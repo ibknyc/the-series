@@ -7,19 +7,15 @@ export function renderWeights(){
   const atGym = st.loc==="gym";
   $("dbLabel").textContent = atGym ? "Dumbbells at the gym" : "Dumbbells at home";
   $("dbOn").parentElement.style.display = atGym ? "none" : "";
-  $("lbHeavy").textContent = atGym ? "Heavy pair (rows, RDLs, front-rack squat)" : "Heavy pair";
-  $("lbLight").textContent = atGym ? "Light pair (presses, split squats)" : "Light pair, for pressing";
+  $("lbHeavy").textContent = "Heavy pair";
+  $("lbLight").textContent = "Light pair, for pressing";
   $("dbOn").checked=st.dbOn;
   $("wHeavy").value = atGym ? st.gymHeavy : st.heavy;
   $("wLight").value = atGym ? st.gymLight : st.light;
   $("weights").classList.toggle("off", !atGym && !st.dbOn);
   $("invWrap").hidden = atGym; renderInv();
   document.querySelector("#weights .wgrid").hidden = !atGym;
-  $("wNote").textContent = atGym
-    ? "What you can actually grab at work. These show as a suggestion — log what you really used during the set."
-    : st.phase===1 && st.type!=="strength"
-    ? (st.dbOn ? "Phase 1 full and yoga sessions only load the glute bridge. On purpose." : "Off swaps in bodyweight versions of every loaded move.")
-    : (st.dbOn ? "Heavy pair for squats, rows, deadlifts and holds. Light pair for presses." : "Off swaps in bodyweight versions of every loaded move.");
+  $("dbNow").textContent = atGym ? `${st.gymHeavy} and ${st.gymLight} lb` : st.dbOn ? `${homeInv().join(", ")} lb` : "off";
 }
 /* tap chips instead of typing: the iPhone number pad has no comma, so a typed list was stuck on one pair */
 function renderInv(){

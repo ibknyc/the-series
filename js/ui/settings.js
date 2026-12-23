@@ -1,17 +1,16 @@
-/* The bottom of the home screen: sound, export and backup, version and update. */
+/* Settings' buttons: update, test sound, export and backup; and the breath sounds switch. */
 import { $ } from "../util/dom.js";
 import { st, save, restore, changed, commit } from "../store.js";
 import { APP_VER } from "../version.js";
 import { CUE, unlockAudio } from "../player/audio.js";
 import { exportZip, exportBackup } from "../export/index.js";
 
+/* what a button just did, under the buttons */
+const say = text => { $("ioNote").textContent=text; $("ioNote").hidden=false; };
 function testSound(){
   unlockAudio();
   CUE.tick(); setTimeout(()=>CUE.tick(),420); setTimeout(()=>CUE.tick(),840); setTimeout(()=>CUE.go(),1260); setTimeout(()=>CUE.inhale(),2700); setTimeout(()=>CUE.exhale(),5500);
-  setTimeout(()=>{
-    $("sndState").textContent = "3 ticks, GO, then a breath in and out";
-    $("sndNote").textContent = "Beeps now play like media, so the silent switch shouldn't block them. Still nothing? Turn the media volume up (buttons on the side while this page is open), then tap Test sound again.";
-  }, 1500);
+  say("3 ticks, GO, then a breath in and out. Nothing? Turn the media volume up.");
 }
 function restoreFrom(e){
   const f=e.target.files[0]; if (!f) return;
@@ -21,8 +20,8 @@ function restoreFrom(e){
       const d=JSON.parse(r.result);
       if (!d || typeof d!=="object" || !("phase" in d)) throw new Error("not a Series export");
       if (!confirm("Replace everything on this device with the imported file?")) return;
-      restore(d); $("ioNote").textContent="Imported.";
-    }catch(err){ $("ioNote").textContent="That file didn't look like a Series export. Nothing changed."; }
+      restore(d); say("Imported.");
+    }catch(err){ say("That file didn't look like a Series export. Nothing changed."); }
     e.target.value="";
   };
   r.readAsText(f);
@@ -41,14 +40,15 @@ async function forceUpdate(){
 }
 export function initSettings(){
   $("brOn").checked = st.breath!==false;
-  $("brOn").onchange=e=>{ st.breath=e.target.checked; save(); };
+  const now=()=>{ $("brNow").textContent = st.breath===false ? "off" : "on"; }; now();
+  $("brOn").onchange=e=>{ st.breath=e.target.checked; save(); now(); };
   $("testSnd").onclick=testSound;
   $("csvBtn").onclick=()=>{ const T=exportZip();
-    $("ioNote").textContent=`Exported ${T.sessions.length} sessions, ${T.sets.length} sets, ${T.cardio.length} cardio blocks, ${T.gates.length} gate tests, ${T.body.length} check-ins.`; };
-  $("lastBtn").onclick=()=>{ const l=[...st.log].reverse().find(x=>x.done!=="skipped"); if (l){ exportZip(l.id); $("ioNote").textContent=`Exported ${l.d}${l.start?" "+l.start:""}.`; } };
-  $("expBtn").onclick=()=>{ exportBackup(); commit(); $("ioNote").textContent="Exported. Keep the file somewhere that isn't this phone."; };
+    say(`Exported ${T.sessions.length} sessions, ${T.sets.length} sets, ${T.cardio.length} cardio blocks, ${T.gates.length} gate tests, ${T.body.length} check-ins.`); };
+  $("lastBtn").onclick=()=>{ const l=[...st.log].reverse().find(x=>x.done!=="skipped"); if (l){ exportZip(l.id); say(`Exported ${l.d}${l.start?" "+l.start:""}.`); } };
+  $("expBtn").onclick=()=>{ exportBackup(); commit(); say("Exported. Keep the file somewhere that isn't this phone."); };
   $("impBtn").onclick=()=>$("impFile").click();
   $("impFile").onchange=restoreFrom;
   $("fuBtn").onclick=forceUpdate;
-  $("verNote").textContent = `The Series ${APP_VER} · sound ${["voice + beeps","beeps only","silent"][st.sound||0]}`;
+  $("verNote").textContent = APP_VER;
 }

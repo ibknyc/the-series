@@ -22,7 +22,7 @@ export function renderWeek(){
   }
   $("wkH").innerHTML=`This week <small>${sessions} ${sessions===1?"workout":"workouts"}</small>`;
   fillManDay();
-  $("manNote").textContent = `Logs as ${TYPE_NAME[st.type]}, Phase ${st.phase}, ${st.loc==="gym"?"work gym":"home"}: whatever Today is set to.`;
+  $("manNote").textContent = `Logs as ${TYPE_NAME[st.type]} at ${st.loc==="gym"?"the gym":"home"}, like Today is set.`;
   /* minutes in zone 4-5 this week, against the goal */
   const hm=hardMinutes();
   $("hardBar").firstElementChild.style.width=`${Math.min(100, 100*hm/HARD_GOAL)}%`;

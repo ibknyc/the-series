@@ -1,6 +1,6 @@
 /* The top of Today: the day, your recovery, where you are, and what to do: one suggestion with its reason,
    three others, and the rest under More. Also the day's switches (second session, A or B), under "Change today". */
-import { $, seg, icon } from "../util/dom.js";
+import { $, seg, icon, reveal } from "../util/dom.js";
 import { today } from "../util/time.js";
 import { st, save, commit } from "../store.js";
 import { emit } from "../util/bus.js";
@@ -46,7 +46,7 @@ function renderPicks(cur, sug){
   if (open) off.forEach(o=>{
     const b=document.createElement("button"); b.type="button"; b.className="pick off";
     b.innerHTML=`${icon(ICONS[o.icon], 32)}<span class="nm">${o.name}</span><span class="held">Off in Settings</span>`;
-    b.onclick=()=>{ emit("tab:show", "tabSettings"); $("eqSeg").scrollIntoView({block:"center"}); };
+    b.onclick=()=>{ emit("tab:show", "tabSettings"); reveal($("eqSeg")); };
     box.appendChild(b);
   });
   if (!more.length && !off.length) return;

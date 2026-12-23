@@ -39,21 +39,20 @@ function renderHard(){
   const w=hardByWeek(8), top=Math.max(HARD_GOAL*1.2, ...w);
   $("prHard").innerHTML=`<div class="pbars" role="img" aria-label="Minutes in zone 4 to 5, last 8 weeks: ${w.join(", ")}. Goal ${HARD_GOAL}.">
     <i class="goal" style="bottom:${(HARD_GOAL/top*100).toFixed(1)}%"></i>${w.map((v,i)=>`<span class="${v>=HARD_GOAL?"met":i===7?"now":""}" style="height:${Math.max(3, v/top*100).toFixed(1)}%"><b>${v||""}</b></span>`).join("")}</div>
-    <p class="paxis"><span>8 weeks ago</span><span>this week</span></p>`;
+    <p class="paxis"><span>8 weeks ago</span><span>goal ${HARD_GOAL}</span><span>this week</span></p>`;
 }
 /* under the hard minutes, on the same weeks: how the body is taking them */
 function renderRecovery(){
   const h=recoverySeries("hrv", from()), r=recoverySeries("rhr", from());
   $("prRec").innerHTML = h.length || r.length
     ? row("HRV", h, (v, d)=>d ? `${v}` : `${v} ms`, "up")+row("Resting heart rate", r, (v, d)=>d ? `${v}` : `${v} bpm`, "down")
-    : `<p class="pnone">Needs 3 mornings of WHOOP recovery in a week. Connect WHOOP in Settings to fill this in.</p>`;
+    : `<p class="pnone">Fills in from WHOOP.</p>`;
 }
 function renderBody(){
   $("prBody").innerHTML=row("Waist", bodySeries("waist", from()), inch, "down")+row("Weight", bodySeries("weight", from()), lb, "down");
   /* whole days between the check-in's date and today's, by the calendar */
   const last=lastCheckIn(), ago = last ? Math.round((new Date(today())-new Date(last.d))/864e5) : 0;
-  $("ciNote").textContent = !last ? "Once a week, same time of day: waist at the belly button, and weight."
-    : ago>=7 ? `Last check-in ${ago} days ago. Time for another.` : `Last check-in ${ago===0 ? "today" : ago===1 ? "yesterday" : ago+" days ago"}.`;
+  $("ciNote").textContent = !last ? "" : ago===0 ? "today" : ago===1 ? "yesterday" : `${ago} days ago`;
 }
 /* which lifts to chart: the ones you pinned, else the four you've done most, ever (not just in the range) */
 function shownLifts(ranked){ const pins=(st.chartLifts||[]).filter(n=>ranked.includes(n)); return pins.length ? pins : ranked.slice(0,4); }

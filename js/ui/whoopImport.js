@@ -3,7 +3,7 @@
    (FROM_WHOOP): the session type, and for cardio one row for the whole of it, so it counts toward the week,
    the hard minutes and what Today suggests next. Looked up after the app's WHOOP sync (whoop:synced), at most
    every 10 minutes, or on "Look again". */
-import { $, seg } from "../util/dom.js";
+import { $, seg, reveal } from "../util/dom.js";
 import { on, emit } from "../util/bus.js";
 import { dkey, hhmm, hhmmss } from "../util/time.js";
 import { st, commit } from "../store.js";
@@ -43,7 +43,7 @@ export function waiting(){
 export function showWaiting(){
   emit("tab:show", "tabProgress");
   if (list.length===1) openPick(list[0]);
-  $("wiBox").scrollIntoView({block:"start"});
+  reveal($("wiList"), "start");
 }
 function openPick(w){ const k=kindOf(w); pick={id:w.id, t:(k&&k.t)||"cardio", at:(k&&k.at) || usualLoc(new Date(`${timesOf(w).d}T12:00`))}; renderWhoopImport(); }
 /* one session, ended and complete, with the WHOOP workout's times and numbers */
@@ -91,9 +91,10 @@ function row(w){
 export function renderWhoopImport(){
   const box=$("wiBox"); box.hidden = !whoopOn() || !whoopState().connected; if (box.hidden) return;
   const ul=$("wiList"); ul.innerHTML=""; list.forEach(w=>ul.appendChild(row(w)));
+  $("wiNow").textContent = list.length ? `${list.length} to add` : "";
   $("wiNote").textContent = state==="looking" ? "Looking in WHOOP…" : state==="error" ? "Couldn't reach WHOOP just now."
     : state==="reconnect" ? "WHOOP needs you to connect again, under WHOOP in Settings."
-    : list.length ? "" : lookedAt ? `Nothing missing: every WHOOP workout in the last ${WHOOP_DAYS} days is in the app.` : "";
+    : list.length ? "" : lookedAt ? `Nothing missing from the last ${WHOOP_DAYS} days.` : "";
 }
 export function initWhoopImport(){
   $("wiAgain").onclick=()=>lookUp(true);
