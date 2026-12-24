@@ -8,9 +8,9 @@
 .lv-head>div{flex:1;min-width:0}
 .lv-head .swapbtn{flex:none;margin:2px 0 0;min-height:44px;padding:0 18px;font-size:16px}
 .lv-tag{font-size:16px;font-weight:var(--w-body);color:var(--ink-2)}
-.lv-name{font-family:var(--display);font-weight:var(--w-title);font-size:clamp(28px,8.4vw,40px);line-height:1.02;letter-spacing:-.02em;margin:0}
+.lv-name{font-family:var(--display);font-weight:var(--w-title);font-size:clamp(28px,8.4vw,40px);line-height:36px;white-space:nowrap;letter-spacing:-.02em;margin:0}
 
-.lv-now{position:relative;flex:1 1 0;min-height:210px;max-height:calc(min(95vw,440px) + 24px);margin-block:2px auto;display:flex;flex-direction:column;justify-content:center}
+.lv-now{position:relative;flex:1 1 0;min-height:210px;max-height:calc(min(95vw,440px) + 8px);margin-block:2px auto;display:flex;flex-direction:column;justify-content:flex-start}
 .lv-now.rest .ring{--c:var(--rest)} .lv-now.met .ring{--c:var(--easy)}
 .lv-now .ring{max-height:min(95vw,440px)}
 .lv-fig{flex:1 1 0;min-height:0;width:100%;display:flex;justify-content:center}
@@ -22,7 +22,7 @@
 .lv-word{font-weight:var(--w-body);font-size:20px;line-height:1.2;color:var(--ink-2)}
 .lv-word:empty{display:none}
 .lv-now.go .lv-big b{color:var(--go)} .lv-now.met .lv-big b{color:var(--easy)} .lv-now.rest .lv-word{color:var(--rest)}
-/* 3 2 1: the number takes the ring */
+/* the count in: the number takes the ring (all of a short lead-in, so the figure doesn't come and go) */
 .lv-now.near .lv-fig,.lv-now.near .lv-word{display:none}
 .lv-now.near .lv-big b{font-size:clamp(110px,76cqw,230px);line-height:.8}
 
@@ -47,11 +47,6 @@
 .lv-cues:not([hidden]) ~ #lvThen{display:none}
 #lvThen{--c:var(--work)}
 
-/* a rest: the round coming up, to set up the weights */
-.lv-round{list-style:none;margin:0;padding:2px 14px;border-radius:var(--r-card);background:var(--card);flex:0 1 auto;min-height:0;overflow-y:auto}
-.lv-round li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
-.lv-round li:last-child{border-bottom:0}
-.lv-round li span{color:var(--ink-2);white-space:nowrap}
 /* on a rest the big button is the rest's blue */
 #player.lift.lvrest .controls #pSkip{background:var(--rest)}
 

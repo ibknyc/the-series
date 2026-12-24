@@ -5,7 +5,7 @@ import { emit } from "../util/bus.js";
 import { show, showing } from "../util/screens.js";
 import { today, hhmm } from "../util/time.js";
 import { st, save, live, settleLive } from "../store.js";
-import { total, progressOf, isLead } from "../engine/steps.js";
+import { total, progressOf, isLead, countAt, COUNT_IN } from "../engine/steps.js";
 import { whoopFor } from "../engine/whoop.js";
 import { applyEdit } from "../engine/plan-edit.js";
 import { finisherPick } from "../progress/swaps.js";
@@ -14,9 +14,10 @@ import { learnLap } from "../progress/laps.js";
 import { newEntry, closeEntry, entryById, sortLog, touch, discard } from "../log/entries.js";
 import { setRow, cardioRow } from "../log/rows.js";
 import { P } from "./state.js";
-import { CUE, say, hush } from "./audio.js";
+import { CUE, breathCue, say, hush } from "./audio.js";
 import { setPose, snapPose, drawFigure } from "./figure.js";
 import { showStep, paintPose, announce, renderSound } from "./view.js";
+import { breathAt } from "./breath.js";
 import { due } from "./decisions.js";
 import { isRunStep, paintRun, REPAINT_MS, earlyTap, armed } from "./runView.js";
 import { isLiftStep, paintLift } from "./liftView.js";
@@ -56,7 +57,7 @@ export function logLeaving(target){
 /* ---------- moving through the steps ---------- */
 /* a 3-2-1 before each exercise. Lifts already have it built into "Get set";
    rests don't need one, and back-to-back rounds of the same flow keep moving. */
-const GAP = 3;
+const GAP = COUNT_IN;
 function needsGap(i){
   const s=P.steps[i], prev=P.steps[i-1];
   if (!s || s.isRest || s.noGap || isLead(s.seq[0])) return false;
@@ -194,27 +195,26 @@ function frame(now){
        (Dec 22): only the countdown into one and out of it. */
     if (P.run && prev!==-1 && st.breath!==false && cs.seq.length>1 &&
         ["flow","standing","close","arrive"].includes(cs.block)){
-      const L=(q.label||"").toLowerCase();
-      if (/breath \d+ of/.test(L)) CUE.breath();
-      else if (/inhale/.test(L)) CUE.inhale();
-      else if (/exhale|lower down/.test(L)) CUE.exhale();
-      else CUE.move();
+      if (!breathAt(q, 0)) CUE.move();   /* the breaths themselves: below */
     }
     /* GO: the moment the lead-in ends and rep 1 starts */
     if (P.run && prev===0 && j===1 && isLead(cs.seq[0])){
       CUE.go(); P.lastCue=null;
     }
   }
-  const q=cs.seq[P.sub], runMode=isRunStep(cs);
+  const q=cs.seq[P.sub], runMode=isRunStep(cs), into=cs.seq.slice(0,P.sub).reduce((n,x)=>n+x.t,0);
+  /* the breath: a sound as each half starts, as long as that half */
+  const br = slow && cs.seq.length>1 ? breathAt(q, P.t-into) : null, half = br && !P.gap ? `${P.i}.${P.sub}.${br.n}` : "";
+  if (half!==P.breath){ P.breath=half; if (half && P.run && !P.sheet && st.breath!==false) breathCue(br); }
   if (!runMode) drawFigure(now, q.flip, cs.db, cs.plate, slow);
   /* --- race start: count down the last 3s of the lead-in, GO on the first rep --- */
   /* any lead-in counts down: a set's "Get set", and "Switch sides" before a move's second side */
   const racing = P.gap>0 || (!cs.isRest && P.sub===0 && isLead(cs.seq[0]));
   const cdRem = P.gap>0 ? P.gap : racing ? cs.seq[0].t - P.t : 0;
-  const rem = racing ? Math.max(1,Math.ceil(cdRem)) : cs.lap ? Math.floor(P.t) : cs.up ? Math.max(0, Math.floor(P.t-leadOf(cs))) : over ? Math.floor(P.t-cs.dur) : Math.max(0,Math.ceil(cs.dur-P.t));
+  const rem = racing ? countAt(cdRem) : cs.lap ? Math.floor(P.t) : cs.up ? Math.max(0, Math.floor(P.t-leadOf(cs))) : over ? Math.floor(P.t-cs.dur) : Math.max(0,Math.ceil(cs.dur-P.t));
   if (racing && P.run){
-    const n = Math.ceil(cdRem);
-    if (n!==P.lastCue && n<=3 && n>=1){ P.lastCue=n; CUE.tick(); }
+    const n = countAt(cdRem);
+    if (n!==P.lastCue && n<=3){ P.lastCue=n; CUE.tick(); }
   }
 
   if (rem!==P.lastSec || racing!==P.lastRacing){
@@ -230,13 +230,14 @@ function frame(now){
     $("pBar").style.width=(100*Math.min(pr.done,pr.all)/pr.all).toFixed(2)+"%";
     $("pLeft").textContent = pr.loop && pr.where==="after" ? "Loop done" : Math.max(0,Math.round((pr.all-pr.done)/60))+" min"+(pr.loop?" loop":"");
   }
-  if (runMode){ const pr=progressOf(P.steps, P.i, P.t); paintRun(cs, P.t, {racing, countdown:Math.max(1,Math.ceil(cdRem)), left:pr.all-pr.done}); }
-  else if (isLiftStep(cs)) paintLift(cs, P.t, {racing, countdown:Math.max(1,Math.ceil(cdRem))});
+  if (runMode){ const pr=progressOf(P.steps, P.i, P.t); paintRun(cs, P.t, {racing, countdown:countAt(cdRem), left:pr.all-pr.done}); }
+  else if (isLiftStep(cs)) paintLift(cs, P.t, {racing, countdown:countAt(cdRem)});
   else {
-    /* a pose: the ring is the step, or the countdown into it; the thin one is the pose in a flow */
-    const ld=leadOf(cs), before=cs.seq.slice(0,P.sub).reduce((n,x)=>n+x.t,0);
-    paintPose(P.gap>0 ? 1-P.gap/GAP : racing ? P.t/Math.max(.1,ld) : cs.lap ? P.t/Math.max(1,cs.target) : (P.t-ld)/Math.max(.1,cs.dur-ld),
-      racing || cs.seq.length<3 ? null : (P.t-before)/Math.max(.1,q.t));
+    /* a pose: the ring fills over the step, then empties over the count into the next one, so it never
+       jumps. The thin one is the breath. */
+    const ld=leadOf(cs);
+    paintPose(P.gap>0 ? P.gap/GAP : racing ? 1-P.t/Math.max(.1,ld) : cs.lap ? P.t/Math.max(1,cs.target) : (P.t-ld)/Math.max(.1,cs.dur-ld),
+      racing || !br ? null : br.full);
   }
   nextFrame(runMode);
 }

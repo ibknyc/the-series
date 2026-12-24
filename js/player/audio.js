@@ -14,51 +14,48 @@ function ctx(){
 /* any tap is a chance to revive a context iOS put to sleep */
 ["pointerdown","touchend","click"].forEach(ev=>document.addEventListener(ev, ()=>{ if (AC && AC.state!=="running") AC.resume(); }, {passive:true, capture:true}));
 document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && AC && AC.state!=="running") AC.resume(); });
-/* ---- The sounds. Each cue is notes: [voice, frequency, seconds, volume, start]. Voices are struck wood (the
-   countdown), a chime, and breath (air, for the inhale and exhale: no note, just a swell that rises or falls).
+/* ---- The sounds. The first set's notes, short and clean (they came back on Dec 24, after two days of wood
+   blocks and chimes), with less of the buzz that made them sound like a game. Each cue is notes:
+   [frequency, seconds, volume, start, voice, glides to]. A "blip" hits hard, a "bell" is soft, and a "breath" is
+   the old breath note drawn out to the length of the breath, rising or falling, with some air in it.
    Every cue is rendered once, here, and both ways of playing it use that. ---- */
+const IN=[330,494], OUT=[494,330];
+const breathNote = ([f,to], secs) => [[f, secs, .062, 0, "breath", to]];
 const CUE_SPEC = {
-  tick:  [["wood",587,.30,.50,0]],                                  /* 3 .. 2 .. 1 */
-  go:    [["chime",880,1.1,.34,0],["chime",1319,1.0,.20,.02],["wood",880,.25,.30,0]],
-  setEnd:[["chime",784,.8,.26,0],["chime",587,1.1,.26,.17]],        /* two notes down */
-  step:  [["wood",880,.25,.24,0]],                                  /* quiet move-on */
-  hold:  [["wood",440,.26,.34,0]],                                  /* the last seconds of a hold */
-  hard:  [["wood",784,.25,.42,0],["wood",1047,.30,.42,.13]],
-  easy:  [["wood",784,.25,.32,0],["wood",587,.30,.32,.13]],
-  inhale:[["breath",1,2.6,.62,0]],
-  exhale:[["breath",-1,3.2,.58,0]],
-  breath:[["breath",1,2.1,.55,0],["breath",-1,2.6,.52,2.2]],        /* a pose held for one whole breath */
-  move:  [["wood",523,.18,.14,0]],
-  finish:[["chime",659,1.2,.26,0],["chime",784,1.2,.26,.16],["chime",1047,1.6,.28,.32]]
+  tick:  [[760,.085,.20,0,"blip"]],                                 /* 3 .. 2 .. 1 */
+  go:    [[1180,.50,.24,0,"blip"],[1770,.50,.08,.004,"bell"]],      /* beeeeep */
+  setEnd:[[784,.16,.13,0,"bell"],[523,.34,.11,.11,"bell"]],         /* soft two notes, down */
+  step:  [[880,.10,.10,0,"bell"]],                                  /* quiet move-on */
+  hold:  [[560,.07,.09,0,"bell"]],                                  /* the last seconds of a hold */
+  hard:  [[990,.14,.18,0,"blip"]],
+  easy:  [[600,.14,.14,0,"bell"]],
+  move:  [[700,.06,.05,0,"bell"]],
+  finish:[[659,.18,.16,0,"bell"],[988,.45,.16,.17,"bell"]],
+  /* a breath that's one movement (5 s), and half of a counted one (4 s) */
+  inhale:breathNote(IN,4.7), exhale:breathNote(OUT,4.7), inhale4:breathNote(IN,3.8), exhale4:breathNote(OUT,3.8)
 };
-const SR=22050;
-/* partials of a struck bar and of a chime: [times the note, loudness, how fast it dies] */
-const PARTIALS = {wood:[[1,1,7],[3.93,.28,22],[9.2,.10,45]], chime:[[1,1,4.2],[2,.34,6],[3.01,.14,9],[5.4,.05,16]]};
-function strike(buf, voice, f, d, v, when){
-  const s0=Math.floor(when*SR), n=Math.floor(d*SR);
+const SR=22050, TAU=2*Math.PI;
+function note(buf, [f,d,v,when,voice,to]){
+  const s0=Math.floor(when*SR), n=Math.floor(d*SR), att=voice==="blip"?.004:.02; let ph=0, seed=7, lo=0, bp=0;
   for (let i=0;i<n && s0+i<buf.length;i++){
-    const t=i/SR; let x=0;
-    for (const [m,a,k] of PARTIALS[voice]) if (f*m<SR/2) x+=a*Math.sin(2*Math.PI*f*m*t)*Math.exp(-k*t);
-    buf[s0+i] += x*v*Math.min(1,t/.003)*Math.min(1,(n-i)/(.03*SR));
-  }
-}
-/* air: noise through two resonances that open on the way in and close on the way out */
-function breathe(buf, dir, d, v, when){
-  const s0=Math.floor(when*SR), n=Math.floor(d*SR); let seed=7, l1=0,b1=0,l2=0,b2=0;
-  for (let i=0;i<n && s0+i<buf.length;i++){
-    const p=i/n; seed=(seed*16807)%2147483647; const w=seed/1073741823-1;
-    const open = dir>0 ? p : 1-p, f1=420+520*open, f2=1100+1300*open;
-    const k1=2*Math.sin(Math.PI*f1/SR), k2=2*Math.sin(Math.PI*f2/SR);
-    l1+=k1*b1; b1+=k1*(w-l1-.42*b1); l2+=k2*b2; b2+=k2*(w-l2-.5*b2);
-    /* in: swells late. out: comes quickly, then trails away */
-    const env = dir>0 ? Math.sin(Math.PI*Math.pow(p,1.35)) : Math.sin(Math.PI*Math.pow(p,.55));
-    buf[s0+i] += (b1*.62+b2*.30)*env*env*v;
+    const t=i/SR, p=t/d; ph += TAU*(to ? f*Math.pow(to/f, p) : f)/SR;
+    let x, env;
+    if (voice==="breath"){
+      /* two notes a hair apart, so it moves, an octave over them for a phone's speaker, and air */
+      seed=(seed*16807)%2147483647; const w=seed/1073741823-1, k=2*Math.sin(Math.PI*(700+(to>f ? p : 1-p)*900)/SR);
+      lo+=k*bp; bp+=k*(w-lo-.6*bp);
+      x=.5*Math.sin(ph)+.4*Math.sin(ph*1.004)+.28*Math.sin(2*ph)+.3*bp;
+      env=Math.pow(Math.sin(Math.PI*Math.pow(p, to>f ? 1.15 : .8)), 1.2);
+    } else {
+      x=voice==="blip" ? Math.sin(ph)+.16*Math.sin(2*ph)+.12*Math.sin(3*ph) : Math.sin(ph);
+      env=t<att ? t/att : Math.exp(-4.6*(t-att)/Math.max(.01,d-att));
+    }
+    buf[s0+i]+=x*env*v*3.4*Math.min(1,(n-i)/(.004*SR));
   }
 }
 function render(notes){
-  const buf=new Float32Array(Math.ceil(SR*(Math.max(...notes.map(x=>x[4]+x[2]))+.03)));
-  notes.forEach(([voice,f,d,v,when])=> voice==="breath" ? breathe(buf,f,d,v,when) : strike(buf,voice,f,d,v,when));
-  return buf;
+  const buf=new Float32Array(Math.ceil(SR*(Math.max(...notes.map(x=>x[3]+x[1]))+.04)));
+  notes.forEach(x=>note(buf, x)); return buf;
 }
 /* ---- Media-element cues. iOS mutes Web Audio with the ring/silent switch
    and suspends it whenever speech plays; <audio> elements don't have either
@@ -97,6 +94,8 @@ function playCue(k){
   try{ a.muted=false; a.currentTime=0; const p=a.play(); if (p&&p.catch) p.catch(()=>{ playBuffer(k); }); }catch(e){ playBuffer(k); }
 }
 export const CUE = {}; Object.keys(CUE_SPEC).forEach(k=>CUE[k]=()=>playCue(k));
+/* half a breath (breath.js): the sound that lasts as long as it does */
+export const breathCue = b => CUE[(b.dir>0 ? "inhale" : "exhale")+(b.secs<4.5 ? "4" : "")]();
 
 export function say(text){
   if (st.sound!==0 || !("speechSynthesis" in window)) return;

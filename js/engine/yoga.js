@@ -1,21 +1,22 @@
 /* Yoga: arriving, sun salutations, standing poses, core, inversions, closing. */
 import { T, clean, step, hold, sided, repeat } from "./steps.js";
 
-const BR = 5; /* one breath, in seconds */
-const ddBreaths = n => { const o=[]; for(let i=1;i<=n;i++) o.push(T("downdog",BR,`Down dog, breath ${i} of ${n}`)); return o; };
+const BR = 5; /* one movement: an inhale or an exhale, in seconds */
+const FULL = 8; /* a whole breath in a pose you stay in, in and out (it was 5 until Dec 24: too quick to follow) */
+const ddBreaths = n => { const o=[]; for(let i=1;i<=n;i++) o.push(T("downdog",FULL,`Down dog, breath ${i} of ${n}`)); return o; };
 function sunASeq(add){
   const s=[T("mountain",BR,"Mountain, exhale"),T("upsalute",BR,"Inhale, reach up"),T("forwardfold",BR,"Exhale, fold"),T("halflift",BR,"Inhale, half lift"),T("plank",BR,"Exhale, step back to plank")];
   if (add) for(let i=1;i<=add.pushups;i++) s.push(T("chaturanga",1.5,`Push-up ${i} of ${add.pushups}`),T("plank",1.5,`Push-up ${i} of ${add.pushups}`));
-  s.push(T("chaturanga",BR,"Lower down slowly"),T("updog",BR,"Inhale, upward dog"),...ddBreaths(5),T("halflift",BR,"Step forward, inhale, half lift"),T("forwardfold",BR,"Exhale, fold"),T("upsalute",BR,"Inhale, rise up"),T("mountain",BR,"Exhale, hands to heart"));
+  s.push(T("chaturanga",BR,"Lower down slowly"),T("updog",BR,"Inhale, upward dog"),...ddBreaths(3),T("halflift",BR,"Step forward, inhale, half lift"),T("forwardfold",BR,"Exhale, fold"),T("upsalute",BR,"Inhale, rise up"),T("mountain",BR,"Exhale, hands to heart"));
   if (add) for(let i=1;i<=add.squats;i++) s.push(T("squat",1.5,`Squat ${i} of ${add.squats}`),T("mountain",1.5,`Squat ${i} of ${add.squats}`));
   return s;
 }
 function sunBSeq(){
   const v=()=>[T("plank",BR,"Plank"),T("chaturanga",BR,"Lower down slowly"),T("updog",BR,"Inhale, upward dog"),T("downdog",BR,"Exhale, down dog")];
-  return [T("mountain",BR,"Mountain"),T("chair",BR*2,"Chair, 2 breaths"),T("forwardfold",BR,"Exhale, fold"),T("halflift",BR,"Inhale, half lift"),
-    ...v(),T("warrior1",BR*3,"Warrior I right, 3 breaths"),...v(),T("warrior1",BR*3,"Warrior I left, 3 breaths",true),
-    T("plank",BR,"Plank"),T("chaturanga",BR,"Lower down slowly"),T("updog",BR,"Inhale, upward dog"),...ddBreaths(5),
-    T("halflift",BR,"Step forward, half lift"),T("forwardfold",BR,"Exhale, fold"),T("chair",BR*2,"Chair, 2 breaths"),T("mountain",BR,"Mountain")];
+  return [T("mountain",BR,"Mountain"),T("chair",FULL,"Chair, 1 breath"),T("forwardfold",BR,"Exhale, fold"),T("halflift",BR,"Inhale, half lift"),
+    ...v(),T("warrior1",FULL*2,"Warrior I right, 2 breaths"),...v(),T("warrior1",FULL*2,"Warrior I left, 2 breaths",true),
+    T("plank",BR,"Plank"),T("chaturanga",BR,"Lower down slowly"),T("updog",BR,"Inhale, upward dog"),...ddBreaths(3),
+    T("halflift",BR,"Step forward, half lift"),T("forwardfold",BR,"Exhale, fold"),T("chair",FULL,"Chair, 1 breath"),T("mountain",BR,"Mountain")];
 }
 export function sunA(n, add){
   const out=[];
@@ -55,7 +56,7 @@ export function closing(legsUp, red, short){
 export const arrive = s => hold("Box breathing","seat",s,"arrive","In for 4, hold 4, out for 4, hold 4. Arrive before you move.");
 export const wrists = () => hold("Wrist prep","table",20,"arrive","Circle both ways, then rock gently over the hands. Your wrists carry this whole practice.");
 export const catcow = () => step("Cat and cow","flow","Move with the breath. Five slow rounds.",repeat(5,()=>[T("cow",BR,"Cow, inhale and lift"),T("cat",BR,"Cat, exhale and round")]),{chips:["5 rounds"]});
-export const downdog = () => step("Down dog","flow","Pedal the heels for the first few breaths, then settle. Bend the knees if the hamstrings round your back.",ddBreaths(6),{chips:["6 breaths"]});
+export const downdog = () => step("Down dog","flow","Pedal the heels for the first breath or two, then settle. Bend the knees if the hamstrings round your back.",ddBreaths(4),{chips:["4 breaths"]});
 export const child = () => hold("Child's pose","childs",60,"close","Knees wide, forehead down. A red day practice is still practice.");
 
 /* crow is measured by your best hold: the player asks for it, and logs it as "Crow", in seconds */

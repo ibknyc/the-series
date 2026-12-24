@@ -1,5 +1,5 @@
 /* What the player shows for the step you're on. Reads the session; never moves it. */
-import { $ } from "../util/dom.js";
+import { $, fitLine } from "../util/dom.js";
 import { st } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS } from "../data/catalog.js";
@@ -33,9 +33,10 @@ export function showStep(){
   if (!lift) $("player").classList.remove("lvrest");
   dressFigure(s);
   $("pBlock").innerHTML=`<i style="background:${b.color}"></i>${[b.name, ...s.chips.filter(c=>!/side/i.test(c))].join(" · ")}`;
-  $("pName").textContent=s.name; tellCue(s); renderGuide(s);
+  $("pName").textContent=s.name; $("pSub").hidden = s.seq.every(q=>q.label==="Hold" || q.label==="Switch sides" || q.label===s.name);
+  tellCue(s); renderGuide(s);
   const ch=$("pChips"); ch.innerHTML="";
-  s.chips.filter(c=>/side/i.test(c)).forEach(c=>{ const e=document.createElement("span"); e.className="chip"; e.textContent=c; ch.appendChild(e); });
+  $("pSide").textContent=s.chips.find(c=>/side/i.test(c))||"";
   const w=curW(s);
   if (s.plannedW===undefined){ const sib=P.steps.filter(x=>x.unit && x.unit===s.unit); (sib.length?sib:[s]).forEach(x=>{ if (x.plannedW===undefined) x.plannedW = w||""; }); }
   $("pTrackU").textContent = s.db==="AB" ? "lb each" : "lb";
@@ -49,6 +50,7 @@ export function showStep(){
   if (s.track){ $("pTrackIn").value = curW(s) || ""; $("pTrackIn").placeholder="—"; }
   const n=P.steps[P.i+1];
   $("pNextWrap").style.visibility = n?"visible":"hidden";
+  if (!run && !lift) fitLine($("pName"));   /* once the buttons beside it are settled */
   if (n){ const sd=n.chips.find(c=>/side/.test(c)); $("pNext").textContent = n.name + (sd?`, ${sd.toLowerCase()}`:""); }
   /* after the weight's known (plannedW above) */
   if (lift) showLift(s);
@@ -57,7 +59,7 @@ export function showStep(){
 /* the form cue on a pose: the short one, big, if the move has them (the second side gets the second), else how to do it */
 function tellCue(s){
   const cs=cuesFor(s), prev=P.steps[P.i-1], again = prev && prev.name===s.name ? 1 : 0;
-  $("pCue").textContent = cs ? cs[again % cs.length].c : s.cue; $("pCue").classList.toggle("big", !!cs || s.cue.length<=45);
+  $("pCue").textContent = cs ? cs[again % cs.length].c : s.cue; $("pCue").classList.toggle("big", !!cs || s.cue.length<=45); $("pCue").classList.toggle("tight", !cs && s.cue.length>70);
 }
 /* stages: pick 1-3 on the player */
 function renderGuide(s){
@@ -68,11 +70,10 @@ function renderGuide(s){
     row.innerHTML="<b>Stage</b>";
     [1,2,3].forEach(n=>{ const b=document.createElement("button"); b.type="button"; b.textContent=n;
       b.setAttribute("aria-pressed",String(n===cur)); b.setAttribute("aria-label",`Stage ${n}: ${g.s[n-1]}`);
-      b.onclick=()=>{ setStage(s.name, n); tellCue(s); renderGuide(s); };
+      /* what the stage is takes the cue's place once you tap it */
+      b.onclick=()=>{ setStage(s.name, n); $("pCue").textContent=g.s[n-1]; renderGuide(s); };
       row.appendChild(b); });
-    const tx=document.createElement("div"); tx.className="stx";
-    tx.textContent = g.s[cur-1] + (cur===1 ? " (easier)" : cur===3 ? " (harder)" : "");
-    box.append(row, tx);
+    box.append(row);
   }
   $("pCue").appendChild(box);
 }

@@ -2,6 +2,7 @@
 import { $ } from "../util/dom.js";
 import { st, save, restore, changed, commit } from "../store.js";
 import { APP_VER } from "../version.js";
+import { BEAT, COUNT_IN } from "../engine/steps.js";
 import { CUE, unlockAudio } from "../player/audio.js";
 import { exportZip, exportBackup } from "../export/index.js";
 
@@ -9,7 +10,8 @@ import { exportZip, exportBackup } from "../export/index.js";
 const say = text => { $("ioNote").textContent=text; $("ioNote").hidden=false; };
 function testSound(){
   unlockAudio();
-  CUE.tick(); setTimeout(()=>CUE.tick(),420); setTimeout(()=>CUE.tick(),840); setTimeout(()=>CUE.go(),1260); setTimeout(()=>CUE.inhale(),2700); setTimeout(()=>CUE.exhale(),5500);
+  CUE.tick(); [1,2].forEach(n=>setTimeout(()=>CUE.tick(), n*BEAT*1000)); setTimeout(()=>CUE.go(), COUNT_IN*1000);
+  setTimeout(()=>CUE.inhale(),3200); setTimeout(()=>CUE.exhale(),8200);
   say("3 ticks, GO, then a breath in and out. Nothing? Turn the media volume up.");
 }
 function restoreFrom(e){

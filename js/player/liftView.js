@@ -1,11 +1,11 @@
-/* The lift view: how the player looks on a lifted set and on the rests between rounds and between exercises.
+/* The lift view: how the player looks on a lifted set and on the rests between them.
    A set: a ring that fills as its time runs, with the move and the reps inside it and the other numbers
    (which set, time left, weight, side) at its corners; the form cue for this set under it (data/guide.js
    CUES: set 1 shows cue 1, set 2 cue 2; tap for all of them), and what comes after. A rest: the same ring
-   in blue with the countdown, the next lift and, between rounds, the round's lifts with their weights.
+   in blue with the countdown, and the next lift with its weight and cue.
    A hold to failure (the dead hang) counts up from 0 against its goal, and goes green past it.
    Repaints only what changed; the figure still animates every frame. */
-import { $ } from "../util/dom.js";
+import { $, fitLine } from "../util/dom.js";
 import { st } from "../store.js";
 import { BLOCKS } from "../data/catalog.js";
 import { cuesFor } from "../data/guide.js";
@@ -45,12 +45,12 @@ export function showLift(s){
   lead = !rest && s.seq[0] && /Get set|Switch sides/.test(s.seq[0].label) ? s.seq[0].t : 0;
   $("player").classList.toggle("lvrest", rest);
   $("lvTagT").textContent = rest ? "Up next" : BLOCKS[s.block].name;
-  $("lvName").textContent=n.name;
+  $("lvName").textContent=n.name; fitLine($("lvName"));
   /* the corners: which set, the time (painted), the weight, the side. On a rest they're the next lift's. */
   const m=/^Set (\d+) of (\d+)/.exec(setOf(n)), side=sideOf(n).replace(/ side$/i,"");
   corner("lvSet", m ? `${m[1]}/${m[2]}` : "", "set"); corner("lvSide", side, "side");
   corner("lvLeft", rest ? mss(Math.round(s.dur)) : "", rest ? "rest" : "left");
-  const w = rest && !s.between ? "" : curW(n);
+  const w = curW(n);
   corner("lvW", w ? (isEst(n) && !st.aim[n.track] ? "~" : "")+w : (!rest && s.track ? "Add" : ""), w ? (n.db==="AB" ? "lb each" : "lb") : "weight");
   $("lvW").disabled = rest || !s.track; $("lvTrackU").textContent = s.db==="AB" ? "lb each" : "lb";
   if (s.track) $("lvTrackIn").value = $("pTrackIn").value;
@@ -62,18 +62,10 @@ export function showLift(s){
     const ol=$("lvCues"); ol.innerHTML="";
     cs.forEach((x,j)=>{ const li=row(`${j+1}. ${x.c}`, x.d); if (j===k) li.className="on"; ol.appendChild(li); });
   }
-  /* after a set: the next step in one line. On a rest between rounds: the round coming up, a line per lift.
-     Between two exercises, the next lift is the screen, so neither. */
-  const round = rest && !s.between;
-  const ul=$("lvRound"); ul.innerHTML=""; ul.hidden=!round; $("lvThen").hidden=rest;
-  if (round){
-    for (let k=P.i+1; k<P.steps.length && !P.steps[k].isRest; k++){
-      const x=P.steps[k]; if (!x.unit) break;
-      const y=P.steps[k+1], sided = !!(y && y.unit===x.unit);
-      if (k>P.i+1 && P.steps[k-1].unit===x.unit) continue;   /* a move's second side is the same line */
-      ul.appendChild(row(x.name, lenOf(x, sided)));
-    }
-  } else if (!rest){
+  /* after a set: the next step in one line. On a rest the next lift is the screen, laid out like the set, so
+     the ring doesn't change size (the round's list used to shrink it, until Dec 24). */
+  $("lvThen").hidden=rest;
+  if (!rest){
     const x=P.steps[P.i+1], r=$("lvThen");
     const [name, len] = !x ? ["Finish", ""] : x.isRest ? [x.name, mss(Math.round(x.dur))]
       : x.unit ? [[x.name, sideOf(x).replace(/ side$/i,"").toLowerCase()].filter(Boolean).join(" · "), lenOf(x, false)] : [x.name, ""];
@@ -90,14 +82,14 @@ export function paintLift(s, t, {racing, countdown}){
     put("lvAmt", mss(Math.max(0, Math.ceil(s.dur-t)))); put("lvUnit", ""); frac=t/Math.max(1,s.dur); right=null;
   } else if (racing){
     const a=amountOf(s);
-    word=s.seq[0].label; put("lvAmt", String(countdown)); put("lvUnit", ""); frac=t/Math.max(.1,lead);
+    word=s.seq[0].label; put("lvAmt", String(countdown)); put("lvUnit", ""); frac=1-t/Math.max(.1,lead);
     right = a ? String(a.n) : ""; rlab = a ? a.u : "";
   } else if (s.up){
     /* a hold to failure: seconds held so far, the goal at the corner */
     const held=Math.max(0, Math.floor(t-lead)), goal=Math.round(s.dur-lead);
     word = held>=goal ? "Past the goal" : "Hold"; right=mss(goal); rlab="goal";
     put("lvAmt", held<60 ? String(held) : mss(held)); put("lvUnit", held<60 ? "sec" : "");
-    frac=held/Math.max(1, goal); met = held>=goal;
+    frac=(t-lead)/Math.max(1, goal); met = held>=goal;
   } else {
     const a=amountOf(s);
     right=mss(Math.max(0, Math.ceil(s.dur-t)));
@@ -105,7 +97,7 @@ export function paintLift(s, t, {racing, countdown}){
   }
   put("lvWord", word);
   if (right!==null && (last.right!==right || last.rlab!==rlab)){ last.right=right; last.rlab=rlab; corner("lvLeft", right, rlab); }
-  const cls = "lv-now"+(s.isRest ? " rest" : racing ? " go"+(countdown<=3 ? " near" : "") : met ? " met" : "");
+  const cls = "lv-now"+(s.isRest ? " rest" : racing ? " go"+(countdown<=4 ? " near" : "") : met ? " met" : "");
   if (last.cls!==cls){ last.cls=cls; $("lvNow").className=cls; }
   setRing($("lvRing"), frac);
 }

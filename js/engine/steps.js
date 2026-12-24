@@ -30,6 +30,11 @@ export function sided(make){
   l.dur=l.seq.reduce((a,s)=>a+s.t,0);
   return [r, l];
 }
+/* The count into a move: 3-2-1, quick. A longer lead-in counts its seconds first and speeds up for the last
+   three. left = seconds until GO; the number to show. */
+export const BEAT = .65;
+export const COUNT_IN = 3*BEAT;
+export const countAt = left => Math.max(1, left<=COUNT_IN+.001 ? Math.ceil(left/BEAT-.001) : Math.max(4, Math.ceil(left-COUNT_IN-.25)+3));
 /* mark steps as one part of the session (part:"finisher"): what a mid-session skip or swap acts on */
 export const tag = (steps, o) => steps.map(s=>Object.assign(s, o));
 export function repeat(n, fn){ const o=[]; for(let i=0;i<n;i++) o.push(...fn(i)); return o; }
