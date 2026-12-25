@@ -14,17 +14,18 @@ function ctx(){
 /* any tap is a chance to revive a context iOS put to sleep */
 ["pointerdown","touchend","click"].forEach(ev=>document.addEventListener(ev, ()=>{ if (AC && AC.state!=="running") AC.resume(); }, {passive:true, capture:true}));
 document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && AC && AC.state!=="running") AC.resume(); });
-/* ---- The sounds. The first set's notes, short and clean (they came back on Dec 24, after two days of wood
-   blocks and chimes), with less of the buzz that made them sound like a game. Each cue is notes:
-   [frequency, seconds, volume, start, voice, glides to]. A "blip" hits hard, a "bell" is soft, and a "breath" is
-   the old breath note drawn out to the length of the breath, rising or falling, with some air in it.
+/* ---- The sounds, picked by ear on a test page (Dec 25). Plain notes, each always meaning one thing, and none of
+   them slides or hisses: sirens and waves were both tried for the breath. Each cue is notes: [frequency, seconds,
+   volume, start, voice]. A "blip" hits hard, a "bell" is soft, a "soft" a little fuller, and "deep" is the long
+   low bell for the breath: its overtones carry it, as a phone's speaker can hardly play the note itself.
    Every cue is rendered once, here, and both ways of playing it use that. ---- */
-const IN=[330,494], OUT=[494,330];
-const breathNote = ([f,to], secs) => [[f, secs, .062, 0, "breath", to]];
+const IN=131, OUT=98;
+const breathNote = (f, secs) => [[f, secs, .0914, 0, "deep"]];
 const CUE_SPEC = {
   tick:  [[760,.085,.20,0,"blip"]],                                 /* 3 .. 2 .. 1 */
   go:    [[1180,.50,.24,0,"blip"],[1770,.50,.08,.004,"bell"]],      /* beeeeep */
-  setEnd:[[784,.16,.13,0,"bell"],[523,.34,.11,.11,"bell"]],         /* soft two notes, down */
+  half:  [[440,.30,.10,0,"soft"],[330,.45,.10,.20,"soft"]],         /* halfway: two, higher then lower */
+  setEnd:[[330,.35,.112,0,"soft"],[294,.40,.112,.20,"soft"],[262,1.3,.112,.45,"soft"]],   /* three small steps down, home */
   step:  [[880,.10,.10,0,"bell"]],                                  /* quiet move-on */
   hold:  [[560,.07,.09,0,"bell"]],                                  /* the last seconds of a hold */
   hard:  [[990,.14,.18,0,"blip"]],
@@ -32,30 +33,24 @@ const CUE_SPEC = {
   move:  [[700,.06,.05,0,"bell"]],
   finish:[[659,.18,.16,0,"bell"],[988,.45,.16,.17,"bell"]],
   /* a breath that's one movement (5 s), and half of a counted one (4 s) */
-  inhale:breathNote(IN,4.7), exhale:breathNote(OUT,4.7), inhale4:breathNote(IN,3.8), exhale4:breathNote(OUT,3.8)
+  inhale:breathNote(IN,4.6), exhale:breathNote(OUT,4.6), inhale4:breathNote(IN,3.6), exhale4:breathNote(OUT,3.6)
 };
+/* each voice: its overtones, how long it takes to sound, how fast it dies away, and the fade at its very end */
+const VOICE={ blip:{over:[.16,.12], att:.004, die:4.6}, bell:{over:[], att:.02, die:4.6}, soft:{over:[.18], att:.02, die:4.6},
+  deep:{over:[.7,.5,.3,.15], att:.06, die:1.7, end:.4} };
 const SR=22050, TAU=2*Math.PI;
-function note(buf, [f,d,v,when,voice,to]){
-  const s0=Math.floor(when*SR), n=Math.floor(d*SR), att=voice==="blip"?.004:.02; let ph=0, seed=7, lo=0, bp=0;
+function note(buf, [f,d,v,when,voice]){
+  const {over, att, die, end=.004}=VOICE[voice], s0=Math.floor(when*SR), n=Math.floor(d*SR);
   for (let i=0;i<n && s0+i<buf.length;i++){
-    const t=i/SR, p=t/d; ph += TAU*(to ? f*Math.pow(to/f, p) : f)/SR;
-    let x, env;
-    if (voice==="breath"){
-      /* two notes a hair apart, so it moves, an octave over them for a phone's speaker, and air */
-      seed=(seed*16807)%2147483647; const w=seed/1073741823-1, k=2*Math.sin(Math.PI*(700+(to>f ? p : 1-p)*900)/SR);
-      lo+=k*bp; bp+=k*(w-lo-.6*bp);
-      x=.5*Math.sin(ph)+.4*Math.sin(ph*1.004)+.28*Math.sin(2*ph)+.3*bp;
-      env=Math.pow(Math.sin(Math.PI*Math.pow(p, to>f ? 1.15 : .8)), 1.2);
-    } else {
-      x=voice==="blip" ? Math.sin(ph)+.16*Math.sin(2*ph)+.12*Math.sin(3*ph) : Math.sin(ph);
-      env=t<att ? t/att : Math.exp(-4.6*(t-att)/Math.max(.01,d-att));
-    }
-    buf[s0+i]+=x*env*v*3.4*Math.min(1,(n-i)/(.004*SR));
+    const t=i/SR, ph=TAU*f*t; let x=Math.sin(ph); over.forEach((o,k)=>{ x+=o*Math.sin((k+2)*ph); });
+    buf[s0+i]+=x*v*3.4*(t<att ? t/att : Math.exp(-die*(t-att)/Math.max(.01,d-att)))*Math.min(1,(d-t)/end);
   }
 }
+/* turned down if it would go past full, which distorts */
 function render(notes){
   const buf=new Float32Array(Math.ceil(SR*(Math.max(...notes.map(x=>x[3]+x[1]))+.04)));
-  notes.forEach(x=>note(buf, x)); return buf;
+  notes.forEach(x=>note(buf, x));
+  const top=buf.reduce((m,x)=>Math.max(m,Math.abs(x)),0); return top>.95 ? buf.map(x=>x*.95/top) : buf;
 }
 /* ---- Media-element cues. iOS mutes Web Audio with the ring/silent switch
    and suspends it whenever speech plays; <audio> elements don't have either
@@ -78,17 +73,25 @@ function playBuffer(k){
 const POOL={}, POOL_N=3; let poolIx={}, unlocked=false;
 try{ for (const k in SOUND){ const url=wavOf(SOUND[k]); POOL[k]=[]; poolIx[k]=0;
   for(let i=0;i<POOL_N;i++){ const a=new Audio(url); a.preload="auto"; a.setAttribute("playsinline",""); POOL[k].push(a); } } }catch(e){}
-/* must run inside a tap: plays every element once, muted, so iOS lets it play later on its own */
+/* must run inside a tap: plays every element once, muted, so iOS lets it play later on its own. Then each is
+   paused, so a cue that comes in the middle of it waits (primed): the first tick used to be cut off. */
 /* "transient" = short sounds over other audio: your music dips for a beep and comes back.
    Only called from Start, Resume and Test sound, never from an ordinary tap, so just
    opening the app leaves your music alone. */
+let primed=null;
 export function unlockAudio(){
   try{ if (navigator.audioSession) navigator.audioSession.type="transient"; }catch(e){}
-  if (unlocked) return; unlocked=true;
-  for (const k in POOL) POOL[k].forEach(a=>{ a.muted=true; const p=a.play(); if (p&&p.then) p.then(()=>{ a.pause(); a.currentTime=0; a.muted=false; }).catch(()=>{ a.muted=false; unlocked=false; }); else { a.pause(); a.muted=false; } });
+  if (unlocked) return primed||Promise.resolve();
+  unlocked=true;
+  const one = async a => { a.muted=true; try{ await a.play(); a.pause(); a.currentTime=0; }catch(e){ unlocked=false; } a.muted=false; };
+  const all=Promise.race([Promise.all(Object.values(POOL).flat().map(one)), new Promise(r=>setTimeout(r,1000))]).then(()=>{ if (primed===all) primed=null; });
+  return primed=all;
 }
 function playCue(k){
   if (st.sound===2) return;
+  if (primed) primed.then(()=>playNow(k)); else playNow(k);
+}
+function playNow(k){
   const list=POOL[k]; if (!list || !list.length){ playBuffer(k); return; }
   const a=list[poolIx[k]++ % list.length];
   try{ a.muted=false; a.currentTime=0; const p=a.play(); if (p&&p.catch) p.catch(()=>{ playBuffer(k); }); }catch(e){ playBuffer(k); }

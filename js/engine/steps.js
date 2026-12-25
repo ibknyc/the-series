@@ -35,6 +35,13 @@ export function sided(make){
 export const BEAT = .65;
 export const COUNT_IN = 3*BEAT;
 export const countAt = left => Math.max(1, left<=COUNT_IN+.001 ? Math.ceil(left/BEAT-.001) : Math.max(4, Math.ceil(left-COUNT_IN-.25)+3));
+/* Halfway through a set or a timed hold, in seconds into the step: halfway through the time it's given, after the
+   lead-in (each side has its own; a hold to failure, half its goal). null = it has none: rests, cardio, and
+   yoga and capoeira, which have the breath or stay quiet. */
+export function halfAt(s){
+  if (s.isRest || s.lap || s.mach || s.mod || !["strength","core","invert"].includes(s.block)) return null;
+  const lead=isLead(s.seq[0]) ? s.seq[0].t : 0; return lead+(s.dur-lead)/2;
+}
 /* mark steps as one part of the session (part:"finisher"): what a mid-session skip or swap acts on */
 export const tag = (steps, o) => steps.map(s=>Object.assign(s, o));
 export function repeat(n, fn){ const o=[]; for(let i=0;i<n;i++) o.push(...fn(i)); return o; }

@@ -1,12 +1,12 @@
 /* Colors, type and resets. One dark palette for the whole app (v83): greens and blues. No gold,
-   orange or magenta. Green is work and the button to press, blue is rest and what's picked, mint is easy or
+   orange or magenta. Green is work and the button to press, white is the 3-2-1, blue is rest and what's picked, mint is easy or
    past the goal, red only hard or stop. Yellow is only WHOOP's yellow. */
 :root{
   color-scheme:dark;
   --bg:#05070d; --card:#171e32; --key:#222c49; --ink:#f4f6fb; --ink-2:#aab5cd; --line:#2b3450;
   --accent:#25c685; --accent-ink:#02140c; --pick:#2c56e0; --pick-ink:#fff;
   --green:#3ddc97; --yellow:#f2e64c; --red:#ff4d61;
-  --work:#25c685; --hard:#ff4d61; --steady:#35c3ff; --easy:#7ff0c4; --rest:#4f8cff; --move:#5b6788; --go:#25c685;
+  --work:#25c685; --hard:#ff4d61; --steady:#35c3ff; --easy:#7ff0c4; --rest:#4f8cff; --move:#5b6788; --go:#25c685; --count:#f4f6fb;
   /* corners: cards; buttons and fields; tags, bars and anything inside a button-sized box. And the bevel (css/bevel.css): lit along the top edge, dark along the bottom, a shadow under it.
      --in is the same pressed the other way, for what you type in or slide along */
   --r-card:12px; --r:8px; --r-s:6px;

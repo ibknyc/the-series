@@ -8,11 +8,11 @@ import { exportZip, exportBackup } from "../export/index.js";
 
 /* what a button just did, under the buttons */
 const say = text => { $("ioNote").textContent=text; $("ioNote").hidden=false; };
-function testSound(){
-  unlockAudio();
-  CUE.tick(); [1,2].forEach(n=>setTimeout(()=>CUE.tick(), n*BEAT*1000)); setTimeout(()=>CUE.go(), COUNT_IN*1000);
-  setTimeout(()=>CUE.inhale(),3200); setTimeout(()=>CUE.exhale(),8200);
-  say("3 ticks, GO, then a breath in and out. Nothing? Turn the media volume up.");
+/* every sound a session leans on, in the order you'd hear them */
+async function testSound(){
+  say("3 ticks, GO, halfway, end of set, then a breath in and out. Nothing? Turn the media volume up.");
+  await unlockAudio();
+  [[0,"tick"],[BEAT,"tick"],[2*BEAT,"tick"],[COUNT_IN,"go"],[3.5,"half"],[5,"setEnd"],[7.5,"inhale4"],[11.5,"exhale4"]].forEach(([t,k])=>setTimeout(()=>CUE[k](), t*1000));
 }
 function restoreFrom(e){
   const f=e.target.files[0]; if (!f) return;

@@ -5,7 +5,7 @@ import { emit } from "../util/bus.js";
 import { show, showing } from "../util/screens.js";
 import { today, hhmm } from "../util/time.js";
 import { st, save, live, settleLive } from "../store.js";
-import { total, progressOf, isLead, countAt, COUNT_IN } from "../engine/steps.js";
+import { total, progressOf, isLead, countAt, halfAt, COUNT_IN } from "../engine/steps.js";
 import { whoopFor } from "../engine/whoop.js";
 import { applyEdit } from "../engine/plan-edit.js";
 import { finisherPick } from "../progress/swaps.js";
@@ -16,7 +16,7 @@ import { setRow, cardioRow } from "../log/rows.js";
 import { P } from "./state.js";
 import { CUE, breathCue, say, hush } from "./audio.js";
 import { setPose, snapPose, drawFigure } from "./figure.js";
-import { showStep, paintPose, announce, renderSound } from "./view.js";
+import { showStep, paintPose, clearRings, announce, renderSound } from "./view.js";
 import { breathAt } from "./breath.js";
 import { due } from "./decisions.js";
 import { isRunStep, paintRun, REPAINT_MS, earlyTap, armed } from "./runView.js";
@@ -87,7 +87,7 @@ export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; 
    7 seconds into round 3 (Dec 4). A step already logged keeps what it logged. */
 function fresh(s){
   if (s.logged && s.startedAt) return;
-  s.startedAt=Date.now(); s.splitAt=null; s.chimed=false; s.targetSaid=false;
+  s.startedAt=Date.now(); s.splitAt=null; s.chimed=false; s.targetSaid=false; s.halfSaid=false;
   if (s.tips) s.tips.forEach(t=>{ t.done=false; });
 }
 /* the step's time is up, or you tapped Done / Next. A decision due as it ends (player/decisions.js) comes first. */
@@ -179,6 +179,9 @@ function frame(now){
       else if (c0.lap && c0.atTarget && !c0.targetSaid && P.t>=c0.target){ c0.targetSaid=true; CUE.finish(); say(c0.atTarget); }
       /* a hold to failure that reaches its goal keeps counting: one chime, and it waits for your tap */
       else if (c0.open && P.t>=c0.dur && !c0.chimed){ c0.chimed=true; CUE.finish(); say("That's the goal. Hold on if you can."); }
+      /* halfway through a set or a hold. Long past it (time away), it stays quiet. */
+      const half=halfAt(c0);
+      if (half!==null && !c0.halfSaid && P.t>=half){ c0.halfSaid=true; if (P.t-half<1) CUE.half(); }
       /* a tip that pops up at its time in the step (the stair 4×4); one that's long past stays quiet */
       if (c0.tips) c0.tips.forEach(tp=>{ if (!tp.done && P.t>=tp.at){ tp.done=true; if (P.t-tp.at<3){ CUE.step(); say(tp.text); P.tip={text:tp.text, until:P.t+(tp.for||6)}; } } });
       /* time's up: on to the next step. (From v48 to v63 this hung off the tips line above, so a stair 4×4
@@ -205,6 +208,7 @@ function frame(now){
   const q=cs.seq[P.sub], runMode=isRunStep(cs), into=cs.seq.slice(0,P.sub).reduce((n,x)=>n+x.t,0);
   /* the breath: a sound as each half starts, as long as that half */
   const br = slow && cs.seq.length>1 ? breathAt(q, P.t-into) : null, half = br && !P.gap ? `${P.i}.${P.sub}.${br.n}` : "";
+  if (br) br.id=half;
   if (half!==P.breath){ P.breath=half; if (half && P.run && !P.sheet && st.breath!==false) breathCue(br); }
   if (!runMode) drawFigure(now, q.flip, cs.db, cs.plate, slow);
   /* --- race start: count down the last 3s of the lead-in, GO on the first rep --- */
@@ -230,14 +234,15 @@ function frame(now){
     $("pBar").style.width=(100*Math.min(pr.done,pr.all)/pr.all).toFixed(2)+"%";
     $("pLeft").textContent = pr.loop && pr.where==="after" ? "Loop done" : Math.max(0,Math.round((pr.all-pr.done)/60))+" min"+(pr.loop?" loop":"");
   }
+  /* the ring's lap: a new one each time the step or what it's doing changes */
+  const phase = racing ? "count" : cs.isRest ? "rest" : "work", lap={id:`${P.i}.${phase}`, phase};
   if (runMode){ const pr=progressOf(P.steps, P.i, P.t); paintRun(cs, P.t, {racing, countdown:countAt(cdRem), left:pr.all-pr.done}); }
-  else if (isLiftStep(cs)) paintLift(cs, P.t, {racing, countdown:countAt(cdRem)});
+  else if (isLiftStep(cs)) paintLift(cs, P.t, {racing, countdown:countAt(cdRem), lap});
   else {
-    /* a pose: the ring fills over the step, then empties over the count into the next one, so it never
-       jumps. The thin one is the breath. */
+    /* a pose: a lap for the count into it, then one for the step. The thin one is the breath. */
     const ld=leadOf(cs);
-    paintPose(P.gap>0 ? P.gap/GAP : racing ? 1-P.t/Math.max(.1,ld) : cs.lap ? P.t/Math.max(1,cs.target) : (P.t-ld)/Math.max(.1,cs.dur-ld),
-      racing || !br ? null : br.full);
+    paintPose(P.gap>0 ? 1-P.gap/GAP : racing ? P.t/Math.max(.1,ld) : cs.lap ? P.t/Math.max(1,cs.target) : (P.t-ld)/Math.max(.1,cs.dur-ld),
+      lap, racing ? null : br);
   }
   nextFrame(runMode);
 }
@@ -249,7 +254,7 @@ function cancelFrame(){ if (P.slowFrame) clearTimeout(P.raf); else cancelAnimati
 /* ---------- start, stop, finish ---------- */
 export function setRun(r){ P.run=r; $("pPlay").textContent=r?"Pause":"Resume"; if (!r) hush(); }
 export async function wake(on){ try{ if (on && "wakeLock" in navigator) P.lock=await navigator.wakeLock.request("screen"); else if (!on && P.lock){ await P.lock.release(); P.lock=null; } }catch(e){} }
-function run(){ cancelFrame(); nextFrame(false); }
+function run(){ cancelFrame(); clearRings(); nextFrame(false); }
 
 /* quick = {kind, mins}: a quick session, whatever today's is set to */
 export function start(quick=null){

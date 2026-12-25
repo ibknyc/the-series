@@ -10,5 +10,5 @@ export function breathAt(q, t){
   const half=q.t/(many ? +many[1] : 1)/2, k=Math.min(Math.floor(t/half), Math.round(q.t/half)-1);
   return part(k%2 ? -1 : 1, t/half-k, half, k);
 }
-/* full: how full the lungs are, 0 to 1, easing at both ends. secs: how long this half lasts. n: which half. */
-function part(dir, p, secs, n){ const e=(1-Math.cos(Math.PI*Math.max(0, Math.min(1, p))))/2; return {dir, secs, n, full: dir>0 ? e : 1-e}; }
+/* dir: 1 in, -1 out. p: how far through this half, 0 to 1. secs: how long it lasts. n: which half. */
+const part = (dir, p, secs, n) => ({dir, secs, n, p: Math.max(0, Math.min(1, p))});

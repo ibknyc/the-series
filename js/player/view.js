@@ -10,14 +10,15 @@ import { P } from "./state.js";
 import { say } from "./audio.js";
 import { isRunStep, showRun } from "./runView.js";
 import { dressFigure } from "./figure.js";
-import { setRing } from "./ring.js";
+import { setRing, clearRing } from "./ring.js";
 import { isLiftStep, showLift, placeFigure } from "./liftView.js";
 
 const SOUND_LABELS=["Voice on","Beeps only","Silent"];
 export function renderSound(){ $("pSound").textContent=SOUND_LABELS[st.sound]; }
 
 /* every frame on a pose: the ring */
-export function paintPose(frac, inner){ setRing($("pRing"), frac, inner); }
+export function paintPose(frac, lap, breath){ setRing($("pRing"), frac, lap, breath); }
+export const clearRings = () => ["pRing","lvRing"].forEach(id=>clearRing($(id)));
 export function announce(){
   const s=P.steps[P.i], extra=s.chips.filter(c=>/side|reps|Round|rounds/.test(c)).join(", ");
   const w=curW(s);

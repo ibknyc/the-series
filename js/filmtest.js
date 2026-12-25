@@ -31,21 +31,22 @@ async function open(){
   $("fGo").disabled=false;
 }
 /* the ring for some seconds, with the longest stall between frames: a slow phone shows up here */
-function count(secs, word, each){
+function count(secs, word, phase, each){
+  const lap={id:`${word} ${performance.now()}`, phase};
   return new Promise(done=>{
     const t0=performance.now(); let last=t0, stall=0, said=-1;
     const f=now=>{
       stall=Math.max(stall, now-last); last=now; const t=(now-t0)/1000, left=Math.ceil(secs-t);
-      setRing($("fRing"), t/secs); $("fNum").textContent=Math.max(0,left); $("fWord").textContent=word;
+      setRing($("fRing"), t/secs, lap); $("fNum").textContent=Math.max(0,left); $("fWord").textContent=word;
       if (left!==said && left>0){ said=left; each(left); }
       if (t<secs) requestAnimationFrame(f); else done(Math.round(stall));
     }; requestAnimationFrame(f);
   });
 }
 async function take(upright, word){
-  await count(LEAD, "Get set", ()=>CUE.tick());
+  await count(LEAD, "Get set", "count", ()=>CUE.tick());
   CUE.go(); const rec=record($("fVid"), {upright}); $("fBox").classList.add("on"); $("fTag").textContent="Recording";
-  const stall=await count(SECS, word, left=>{ if (left<=3) CUE.tick(); else if (left===8) CUE.inhale(); else if (left===6) CUE.exhale(); });
+  const stall=await count(SECS, word, "work", left=>{ if (left<=3) CUE.tick(); else if (left===9) CUE.inhale4(); else if (left===5) CUE.half(); });
   const clip=await rec.stop(); CUE.setEnd(); $("fBox").classList.remove("on"); $("fTag").textContent=`From the ${T.angle}`;
   return {...clip, stall};
 }

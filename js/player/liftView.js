@@ -1,5 +1,5 @@
 /* The lift view: how the player looks on a lifted set and on the rests between them.
-   A set: a ring that fills as its time runs, with the move and the reps inside it and the other numbers
+   A set: a ring that goes round once as its time runs, with the move and the reps inside it and the other numbers
    (which set, time left, weight, side) at its corners; the form cue for this set under it (data/guide.js
    CUES: set 1 shows cue 1, set 2 cue 2; tap for all of them), and what comes after. A rest: the same ring
    in blue with the countdown, and the next lift with its weight and cue.
@@ -75,14 +75,14 @@ export function showLift(s){
 const put = (id, v, prop="textContent") => { if (last[id]!==v){ last[id]=v; $(id)[prop]=v; } };
 /* every frame: the number in the ring, the word under it, the time at the corner, and how full the ring is.
    Getting set, the number is the countdown, and for the last 3 2 1 it takes the whole ring. */
-export function paintLift(s, t, {racing, countdown}){
+export function paintLift(s, t, {racing, countdown, lap}){
   let word="", right="", rlab="left", frac, met=false;
   if (s.isRest){
     word = /^Active rest: /.test(s.name) ? s.name.replace(/^Active rest: /,"") : "Rest";
     put("lvAmt", mss(Math.max(0, Math.ceil(s.dur-t)))); put("lvUnit", ""); frac=t/Math.max(1,s.dur); right=null;
   } else if (racing){
     const a=amountOf(s);
-    word=s.seq[0].label; put("lvAmt", String(countdown)); put("lvUnit", ""); frac=1-t/Math.max(.1,lead);
+    word=s.seq[0].label; put("lvAmt", String(countdown)); put("lvUnit", ""); frac=t/Math.max(.1,lead);
     right = a ? String(a.n) : ""; rlab = a ? a.u : "";
   } else if (s.up){
     /* a hold to failure: seconds held so far, the goal at the corner */
@@ -99,7 +99,7 @@ export function paintLift(s, t, {racing, countdown}){
   if (right!==null && (last.right!==right || last.rlab!==rlab)){ last.right=right; last.rlab=rlab; corner("lvLeft", right, rlab); }
   const cls = "lv-now"+(s.isRest ? " rest" : racing ? " go"+(countdown<=4 ? " near" : "") : met ? " met" : "");
   if (last.cls!==cls){ last.cls=cls; $("lvNow").className=cls; }
-  setRing($("lvRing"), frac);
+  setRing($("lvRing"), frac, lap);
 }
 
 export function initLiftView(){
