@@ -32,8 +32,8 @@ const CUE_SPEC = {
   easy:  [[600,.14,.14,0,"bell"]],
   move:  [[700,.06,.05,0,"bell"]],
   finish:[[659,.18,.16,0,"bell"],[988,.45,.16,.17,"bell"]],
-  /* a breath that's one movement (5 s), and half of a counted one (4 s) */
-  inhale:breathNote(IN,4.6), exhale:breathNote(OUT,4.6), inhale4:breathNote(IN,3.6), exhale4:breathNote(OUT,3.6)
+  /* half a breath: 4 s, everywhere (engine/yoga.js) */
+  inhale:breathNote(IN,3.6), exhale:breathNote(OUT,3.6)
 };
 /* each voice: its overtones, how long it takes to sound, how fast it dies away, and the fade at its very end */
 const VOICE={ blip:{over:[.16,.12], att:.004, die:4.6}, bell:{over:[], att:.02, die:4.6}, soft:{over:[.18], att:.02, die:4.6},
@@ -70,40 +70,39 @@ function playBuffer(k){
   const b=a.createBuffer(1, SOUND[k].length, SR); b.getChannelData(0).set(SOUND[k]);
   const s=a.createBufferSource(); s.buffer=b; s.connect(a.destination); s.start();
 }
-const POOL={}, POOL_N=3; let poolIx={}, unlocked=false;
-try{ for (const k in SOUND){ const url=wavOf(SOUND[k]); POOL[k]=[]; poolIx[k]=0;
-  for(let i=0;i<POOL_N;i++){ const a=new Audio(url); a.preload="auto"; a.setAttribute("playsinline",""); POOL[k].push(a); } } }catch(e){}
-/* must run inside a tap: plays every element once, muted, so iOS lets it play later on its own. Then each is
-   paused, so a cue that comes in the middle of it waits (primed): the first tick used to be cut off. */
+/* one player for each cue: three of each was 42 to wake at Start, all at once */
+const PLAYER={}; let unlocked=false, primed=null;
+try{ for (const k in SOUND){ const a=new Audio(wavOf(SOUND[k])); a.preload="auto"; a.setAttribute("playsinline",""); PLAYER[k]=a; } }catch(e){}
+/* must run inside a tap: plays each one once, muted, so iOS lets it play later on its own, then pauses it. Until that's
+   done the session's clock waits (priming), so the first ticks are neither cut off nor bunched up. A second at most. */
 /* "transient" = short sounds over other audio: your music dips for a beep and comes back.
    Only called from Start, Resume and Test sound, never from an ordinary tap, so just
    opening the app leaves your music alone. */
-let primed=null;
 export function unlockAudio(){
   try{ if (navigator.audioSession) navigator.audioSession.type="transient"; }catch(e){}
   if (unlocked) return primed||Promise.resolve();
   unlocked=true;
   const one = async a => { a.muted=true; try{ await a.play(); a.pause(); a.currentTime=0; }catch(e){ unlocked=false; } a.muted=false; };
-  const all=Promise.race([Promise.all(Object.values(POOL).flat().map(one)), new Promise(r=>setTimeout(r,1000))]).then(()=>{ if (primed===all) primed=null; });
+  const all=Promise.race([Promise.all(Object.values(PLAYER).map(one)), new Promise(r=>setTimeout(r,1000))]).then(()=>{ if (primed===all) primed=null; });
   return primed=all;
 }
+export const priming = () => !!primed;
 function playCue(k){
   if (st.sound===2) return;
   if (primed) primed.then(()=>playNow(k)); else playNow(k);
 }
 function playNow(k){
-  const list=POOL[k]; if (!list || !list.length){ playBuffer(k); return; }
-  const a=list[poolIx[k]++ % list.length];
-  try{ a.muted=false; a.currentTime=0; const p=a.play(); if (p&&p.catch) p.catch(()=>{ playBuffer(k); }); }catch(e){ playBuffer(k); }
+  const a=PLAYER[k]; if (!a){ playBuffer(k); return; }
+  try{ a.muted=false; a.currentTime=0; const p=a.play(); if (p&&p.catch) p.catch(e=>{ if (e.name!=="AbortError") playBuffer(k); }); }catch(e){ playBuffer(k); }
 }
 export const CUE = {}; Object.keys(CUE_SPEC).forEach(k=>CUE[k]=()=>playCue(k));
 /* half a breath (breath.js): the sound that lasts as long as it does */
-export const breathCue = b => CUE[(b.dir>0 ? "inhale" : "exhale")+(b.secs<4.5 ? "4" : "")]();
+export const breathCue = b => CUE[b.dir>0 ? "inhale" : "exhale"]();
 
 export function say(text){
   if (st.sound!==0 || !("speechSynthesis" in window)) return;
   try{
-    speechSynthesis.cancel();
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
     /* iOS hands the audio session to speech and leaves Web Audio suspended */
     u.onend = u.onerror = ()=>{ if (AC && AC.state!=="running") AC.resume(); };

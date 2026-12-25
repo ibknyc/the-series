@@ -1,6 +1,7 @@
 """The clock and its sounds, on made-up sessions with the sound on: the ring only goes clockwise and starts a new lap
 for each phase; halfway sounds once a set, halfway, and never in yoga's flow or capoeira; the breath line goes round once
-a breath; and nothing priming the sounds does cuts off the first tick.   python3 tools/test/clock.py"""
+a breath, in and out by turns at one pace; priming the sounds neither cuts off the first ticks nor bunches them up; and a phone
+that stalls in plain view picks up where it stopped, while time out of sight is caught up.   python3 tools/test/clock.py"""
 import asyncio, sys
 from lib import page, state, OUT
 from playwright.async_api import async_playwright
@@ -11,7 +12,7 @@ def ok(what, got, want=True):
 SPY = """()=>{ window.H=[]; const pl=HTMLMediaElement.prototype.play, pa=HTMLMediaElement.prototype.pause;
   HTMLMediaElement.prototype.play=function(){ const m=this.muted; if (!m) H.push(['play',+this.duration.toFixed(2),performance.now()]); return pl.call(this); };
   HTMLMediaElement.prototype.pause=function(){ if (!this.muted) H.push(['pause',+this.duration.toFixed(2),performance.now()]); return pa.call(this); }; }"""
-TICK, GO, HALF, IN5, IN4 = .13, .54, .69, 4.64, 3.64
+TICK, GO, HALF, BREATH = .13, .54, .69, 3.64
 near = lambda a, b: abs(a-b) < .015
 # the ring, read every frame: [lap id's phase, how far round, how far the breath line is]
 WATCH = """(ms)=>new Promise(done=>{ const o=[], t0=performance.now(); const f=()=>{ const lift=document.querySelector('#player').classList.contains('lift');
@@ -50,9 +51,30 @@ async def main():
         fr = await pg.evaluate(WATCH, 17000); flow = [x for x in fr if x[4]]
         ok("the breath line goes forward, in and out", [forward(flow, 2, 4), forward(flow, 3, 4)], [True, True]); ok("through several halves", len({x[4] for x in flow}) >= 3)
         await pg.screenshot(path=str(OUT/"ring-breath.png")); h = await heard(pg)
-        ok("a long note for each half", sum(near(x, IN5) or near(x, IN4) for x in h) >= 3); ok("no halfway in a flow", [x for x in h if near(x, HALF)], []); ok("no errors", errs, []); await pg.context.close()
+        ok("a long note for each half", sum(near(x, BREATH) for x in h) >= 3); ok("no halfway in a flow", [x for x in h if near(x, HALF)], []); ok("no errors", errs, []); await pg.context.close()
+
+        # Start, on a phone whose sounds take 0.7 s to wake; then a stall, and time away
+        pg, errs, ev = await page(b, state("yoga", "home", sound=1))
+        await pg.evaluate("()=>{ const pl=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){ const p=pl.call(this); return this.muted ? p.then(()=>new Promise(r=>setTimeout(r,700))) : p; }; }"); await pg.evaluate(SPY)
+        await pg.click("#startBtn"); await pg.wait_for_timeout(4500)
+        t = await pg.evaluate("H.filter(x=>x[0]==='play'&&Math.abs(x[1]-.13)<.015).map(x=>x[2])"); gaps = [round(y-x) for x, y in zip(t, t[1:])]
+        ok("sounds slow to wake: 3 ticks, evenly spaced", [len(t), all(500 < g < 800 for g in gaps)], [3, True])
+        t0 = await ev("return P.t"); await pg.evaluate("()=>{ const e=Date.now()+5000; while (Date.now()<e); }"); await pg.wait_for_timeout(300); t1 = await ev("return P.t")
+        ok("a 5 s stall in plain view doesn't skip ahead", t1-t0 < 1.5); ok("and is written down", (await ev("return X.lastStall()"))["step"], "Box breathing")
+        t0 = await ev("return P.t"); await ev("P.hid=true; const e=Date.now()+5000; while (Date.now()<e);"); await pg.wait_for_timeout(300); t1 = await ev("return P.t")
+        ok("time out of sight is caught up", t1-t0 > 4.5)
+        await pg.evaluate("()=>{ window.raf=requestAnimationFrame; window.requestAnimationFrame=()=>0; }"); await pg.wait_for_timeout(500); t0 = await ev("return P.t"); await pg.wait_for_timeout(4000); t1 = await ev("return P.t")
+        ok("no frames from the phone: the clock still moves", t1-t0 > 1.5); ok("no errors", errs, []); await pg.context.close()
 
         pg, errs, ev = await page(b, state("full", "home"))
+        r = await pg.evaluate("""async()=>{ const {build}=await import('/js/engine/build.js'), {breathAt}=await import('/js/player/breath.js'), bad=new Set();
+          for (const phase of [1,2,3,4]) for (const type of ['full','yoga','mix','strength']) for (const rec of ['green','red']){ let was=0;
+            for (const s of build({phase,rec,type,loc:'home',eq:{},W:{heavy:30,light:25},dbOn:true,ab:0,homeAb:0,gymN:1,mixN:1,hangT:35,coolN:0})){
+              if (!['flow','standing'].includes(s.block)){ was=0; continue; }
+              for (const q of s.seq){ if (/^(Push-up|Squat) |^Switch sides/.test(q.label)) continue; const a=breathAt(q,0), z=breathAt(q,q.t-.01);
+                if (!a) bad.add('silent: '+q.label); else { if (a.dir===was) bad.add('twice: '+q.label); if (a.secs!==4) bad.add('pace: '+q.label); was=z.dir; } } } }
+          return [...bad]; }""")
+        ok("every flow and standing pose: in and out by turns, 4 s each", r, [])
         r = await pg.evaluate("""async()=>{ const {build}=await import('/js/engine/build.js'), {halfAt}=await import('/js/engine/steps.js'), o={};
           for (const type of ['full','yoga','strength','mix','cardio']) for (const loc of ['home','gym']) build({phase:3,rec:'green',type,loc,eq:{bar:1,machines:1,bench:1},W:{heavy:30,light:25,gymHeavy:40,gymLight:30},dbOn:true,ab:0,homeAb:0,gymN:1,mixN:1,hangT:35,coolN:0})
             .forEach(s=>{ const k=s.isRest?'rest':s.block; (o[k]=o[k]||new Set()).add(halfAt(s)===null?'none':'half'); }); return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,[...v].sort().join()])); }""")

@@ -12,3 +12,10 @@ export function breathAt(q, t){
 }
 /* dir: 1 in, -1 out. p: how far through this half, 0 to 1. secs: how long it lasts. n: which half. */
 const part = (dir, p, secs, n) => ({dir, secs, n, p: Math.max(0, Math.min(1, p))});
+/* The blocks that go by the breath, and where it is in a step of one, t seconds into its pose number sub. A held breath
+   (box breathing) is {still:true}: no sound, and the ring's thin line waits. null = nothing to follow. */
+export const byBreath = s => ["flow","standing","close","arrive"].includes(s.block);
+export function breathIn(s, sub, t){
+  if (!byBreath(s) || s.seq.length<2) return null;
+  const q=s.seq[sub]; return breathAt(q, t) || (q.label==="Hold" && s.seq.some(x=>breathAt(x, 0)) ? {still:true} : null);
+}

@@ -46,7 +46,7 @@ function count(secs, word, phase, each){
 async function take(upright, word){
   await count(LEAD, "Get set", "count", ()=>CUE.tick());
   CUE.go(); const rec=record($("fVid"), {upright}); $("fBox").classList.add("on"); $("fTag").textContent="Recording";
-  const stall=await count(SECS, word, "work", left=>{ if (left<=3) CUE.tick(); else if (left===9) CUE.inhale4(); else if (left===5) CUE.half(); });
+  const stall=await count(SECS, word, "work", left=>{ if (left<=3) CUE.tick(); else if (left===9) CUE.inhale(); else if (left===5) CUE.half(); });
   const clip=await rec.stop(); CUE.setEnd(); $("fBox").classList.remove("on"); $("fTag").textContent=`From the ${T.angle}`;
   return {...clip, stall};
 }

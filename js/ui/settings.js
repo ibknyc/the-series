@@ -4,15 +4,17 @@ import { st, save, restore, changed, commit } from "../store.js";
 import { APP_VER } from "../version.js";
 import { BEAT, COUNT_IN } from "../engine/steps.js";
 import { CUE, unlockAudio } from "../player/audio.js";
+import { lastStall } from "../player/session.js";
 import { exportZip, exportBackup } from "../export/index.js";
 
 /* what a button just did, under the buttons */
 const say = text => { $("ioNote").textContent=text; $("ioNote").hidden=false; };
 /* every sound a session leans on, in the order you'd hear them */
 async function testSound(){
-  say("3 ticks, GO, halfway, end of set, then a breath in and out. Nothing? Turn the media volume up.");
+  const f=lastStall();
+  say("3 ticks, GO, halfway, end of set, then a breath in and out. Nothing? Turn the media volume up."+(f ? ` Last freeze: ${f.secs} s, ${f.at} s into ${f.step}, ${f.d}.` : ""));
   await unlockAudio();
-  [[0,"tick"],[BEAT,"tick"],[2*BEAT,"tick"],[COUNT_IN,"go"],[3.5,"half"],[5,"setEnd"],[7.5,"inhale4"],[11.5,"exhale4"]].forEach(([t,k])=>setTimeout(()=>CUE[k](), t*1000));
+  [[0,"tick"],[BEAT,"tick"],[2*BEAT,"tick"],[COUNT_IN,"go"],[3.5,"half"],[5,"setEnd"],[7.5,"inhale"],[11.5,"exhale"]].forEach(([t,k])=>setTimeout(()=>CUE[k](), t*1000));
 }
 function restoreFrom(e){
   const f=e.target.files[0]; if (!f) return;

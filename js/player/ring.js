@@ -41,6 +41,7 @@ export function setRing(host, frac, lap, breath=null){
 function setBreath(r, b){
   r.breath.style.display = b ? "" : "none";
   if (!b){ r.half=null; r.in=r.out=0; return; }
+  if (b.still) return;
   if (r.half!==b.id){
     if (r.half===null){ arc(r.wasIn, 0, 0); arc(r.wasOut, 0, 0); }
     /* breathing in starts a new lap; so does breathing out twice running */

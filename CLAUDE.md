@@ -58,7 +58,7 @@ Where things go:
 |---|---|
 | `python3 tools/test/sessions.py [names]` | Whole sessions, start to finish: gym, home, yoga, mix, stair and Peloton 4x4, and the six quick ones. |
 | `python3 tools/test/lifting.py` | The set sheet and Swap: what's logged, 0 reps, a swap on a rest, picking a killed session back up. |
-| `python3 tools/test/clock.py` | The ring only goes clockwise, a new lap for each phase; halfway sounds once, on time; the breath; the first tick isn't cut off. |
+| `python3 tools/test/clock.py` | The ring only goes clockwise, a new lap for each phase; halfway sounds once, on time; the breath; in and out by turns at one pace; the ticks at Start; a stall and time away. |
 | `python3 tools/test/layout.py` | The ring stays one size, no text runs over, no figure is cut off. After any change to the player's look. |
 | `python3 tools/test/screens.py` | One picture of the main screens, `tools/test/out/screens.png`. Look at it before pushing a visual change. |
 | `python3 tools/test/film.py` | The camera test page, with a made-up camera. |
@@ -72,6 +72,8 @@ They can't say how an iPhone behaves: sound, the camera and the screen's edges n
 - IBM Plex Sans, nothing heavier than 500: no rounded or bold type.
 - The ring is the clock: big, thin line, one size within a view. It only goes clockwise: each phase is a new lap in its own color (blue rest, white 3-2-1, green work) over the last one, dimmed. In a flow the thin line is one lap a breath, in then out. Never back and forth. The figure is the sculpted one with its working muscles lit.
 - Sounds, picked by ear Dec 25: plain steady notes. 3-2-1 and GO are the first set's; halfway is two soft notes, higher then lower; the end of a set is three small steps down; the breath is a long low bell, higher in, lower out, as long as the breath. No sirens (sliding notes) and no waves (hiss). 3-2-1 is quick (`BEAT`).
+- Breath: one pace, 4 s in and 4 s out. Every flow and standing pose starts on an in and ends on an out, so it alternates throughout; box breathing sounds the in and the out, not the holds; long holds (pigeon, savasana) stay quiet. No end-of-step beeps over a breath.
+- A gap in the clock with the app in view is the phone stalling: carry on from where it stopped. Out of sight, or on a ride, catch up.
 - Halfway sounds on every set and timed hold (`halfAt()` in `engine/steps.js`). No beeps during capoeira moves, only the count in and out.
 - Few words. No trivia, no explaining, no underlined links, no second button for something Swap or Next already does.
 - Today: one suggestion and up to three others in place, never on another page; the week above the session; exercises in folds by type.

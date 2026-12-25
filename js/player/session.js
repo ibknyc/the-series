@@ -4,7 +4,7 @@ import { $ } from "../util/dom.js";
 import { emit } from "../util/bus.js";
 import { show, showing } from "../util/screens.js";
 import { today, hhmm } from "../util/time.js";
-import { st, save, live, settleLive } from "../store.js";
+import { st, save, live, settleLive, KEY } from "../store.js";
 import { total, progressOf, isLead, countAt, halfAt, COUNT_IN } from "../engine/steps.js";
 import { whoopFor } from "../engine/whoop.js";
 import { applyEdit } from "../engine/plan-edit.js";
@@ -14,10 +14,10 @@ import { learnLap } from "../progress/laps.js";
 import { newEntry, closeEntry, entryById, sortLog, touch, discard } from "../log/entries.js";
 import { setRow, cardioRow } from "../log/rows.js";
 import { P } from "./state.js";
-import { CUE, breathCue, say, hush } from "./audio.js";
+import { CUE, breathCue, priming, say, hush } from "./audio.js";
 import { setPose, snapPose, drawFigure } from "./figure.js";
 import { showStep, paintPose, clearRings, announce, renderSound } from "./view.js";
-import { breathAt } from "./breath.js";
+import { breathIn, byBreath } from "./breath.js";
 import { due } from "./decisions.js";
 import { isRunStep, paintRun, REPAINT_MS, earlyTap, armed } from "./runView.js";
 import { isLiftStep, paintLift } from "./liftView.js";
@@ -81,7 +81,8 @@ export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; 
   if (P.steps[P.i].part==="loop" && !P.loopAt) P.loopAt = P.steps[P.i].startedAt;
   if (P.catching) return;
   $("pAway").hidden=true;
-  if (!P.gap && !(P.steps[P.i].block==="strength"&&!P.steps[P.i].isRest)) CUE.step(); announce(); }
+  /* a step that opens on a breath has that for its sound */
+  if (!P.gap && !(P.steps[P.i].block==="strength"&&!P.steps[P.i].isRest) && !breathIn(P.steps[P.i], 0, 0)) CUE.step(); announce(); }
 /* A step not yet logged starts over each time you enter it (Back, then on again): its start time, the split
    and the tips go with the new start. Keeping the first visit's start time stamped round 3's recovery
    7 seconds into round 3 (Dec 4). A step already logged keeps what it logged. */
@@ -168,10 +169,14 @@ function persist(){
 /* ---------- the clock ---------- */
 function frame(now){
   const wall=Date.now(), dt=P.lastWall ? (wall-P.lastWall)/1000 : 0; P.last=now; P.lastWall=wall;
-  if (dt>1.5 && P.run && !P.sheet){ catchUp(dt); if (!showing("player")) return; }
+  /* a gap in the clock. Out of sight (the lock screen, another app), or on a ride: it kept going, so catch up. In plain
+     view, the phone stalled: carry on from where it stopped, rather than jump to where you'd have been. */
+  const stalled = dt>1.5 && dt<STALL_MAX && !P.hid && P.steps[P.i] && !cardio(P.steps[P.i]); P.hid=false;
+  if (stalled && P.run && !P.sheet) noteStall(dt);
+  else if (dt>1.5 && P.run && !P.sheet){ catchUp(dt); if (!showing("player")) return; }
   else if (wall-(P.savedAt||0)>3000) persist();
   if (P.run && !P.sheet){
-    if (dt>1.5){ /* handled by catchUp */ }
+    if (dt>1.5 || priming()){ /* a gap, above; or the sounds aren't ready, which takes a moment at Start: the count waits for them */ }
     else if (P.gap>0){ P.gap-=dt; if (P.gap<=0){ P.gap=0; P.lastCue=null; CUE.go(); } }
     else { const c0=P.steps[P.i]; P.t+=dt;
       if (c0.mach && !c0.lap){ if (P.t>=c0.dur && !c0.chimed){ c0.chimed=true; CUE.finish(); say("Time. Keep going, or tap Next."); $("pSkip").textContent="Next"; } }
@@ -189,17 +194,14 @@ function frame(now){
       if (!c0.lap && !c0.mach && !c0.open && P.t>=c0.dur){ advance(); if (!showing("player")) return; } }
   }
   const cs=P.steps[P.i], over=cs.mach && P.t>=cs.dur, j=subAt(cs, (cs.lap||over) ? P.t % cs.dur : P.t);
-  const slow = cs.block==="flow" || cs.block==="standing" || cs.block==="close" || cs.block==="arrive";
+  const slow = byBreath(cs);
   if (j!==P.sub){
     const prev=P.sub; P.sub=j; const q=cs.seq[j]; setPose(q.pose, q.flip);
     $("pSub").textContent = (cs.seq.length>1 || q.label!=="Hold") && q.label!==cs.name ? q.label : "";
     if (q.b && prev!==-1 && P.run){ q.label.includes("hard") ? CUE.hard() : CUE.easy(); }
     /* every pose change in the flow gets a cue you can follow with your eyes shut. Capoeira moves are quiet
        (Dec 22): only the countdown into one and out of it. */
-    if (P.run && prev!==-1 && st.breath!==false && cs.seq.length>1 &&
-        ["flow","standing","close","arrive"].includes(cs.block)){
-      if (!breathAt(q, 0)) CUE.move();   /* the breaths themselves: below */
-    }
+    if (P.run && prev!==-1 && st.breath!==false && slow && cs.seq.length>1 && !isLead(cs.seq[prev]) && !breathIn(cs, j, 0)) CUE.move();   /* the breaths themselves: below */
     /* GO: the moment the lead-in ends and rep 1 starts */
     if (P.run && prev===0 && j===1 && isLead(cs.seq[0])){
       CUE.go(); P.lastCue=null;
@@ -207,8 +209,8 @@ function frame(now){
   }
   const q=cs.seq[P.sub], runMode=isRunStep(cs), into=cs.seq.slice(0,P.sub).reduce((n,x)=>n+x.t,0);
   /* the breath: a sound as each half starts, as long as that half */
-  const br = slow && cs.seq.length>1 ? breathAt(q, P.t-into) : null, half = br && !P.gap ? `${P.i}.${P.sub}.${br.n}` : "";
-  if (br) br.id=half;
+  const br = breathIn(cs, P.sub, P.t-into), half = br && !br.still && !P.gap && !priming() ? `${P.i}.${P.sub}.${br.n}` : "";
+  if (br) br.id=`${P.i}.${P.sub}.${br.n}`;
   if (half!==P.breath){ P.breath=half; if (half && P.run && !P.sheet && st.breath!==false) breathCue(br); }
   if (!runMode) drawFigure(now, q.flip, cs.db, cs.plate, slow);
   /* --- race start: count down the last 3s of the lead-in, GO on the first rep --- */
@@ -225,7 +227,7 @@ function frame(now){
     P.lastSec=rem; P.lastRacing=racing;
     $("pTime").classList.toggle("cd", racing);
     $("pTime").textContent = rem>=60 ? Math.floor(rem/60)+":"+String(rem%60).padStart(2,"0") : String(rem);
-    if (P.run && rem<=(cs.beepFrom||3) && rem>0 && !racing && !cs.lap && !cs.isRest && cs.block!=="strength") CUE.hold();
+    if (P.run && rem<=(cs.beepFrom||3) && rem>0 && !racing && !cs.lap && !cs.isRest && cs.block!=="strength" && !br) CUE.hold();
     if (cs.lap && !racing) $("pTime").classList.toggle("over", P.t>cs.target);
     $("pTime").classList.toggle("ot", !!over);
     if (over) $("pTime").textContent = "+" + (rem>=60 ? Math.floor(rem/60)+":"+String(rem%60).padStart(2,"0") : String(rem));
@@ -249,6 +251,12 @@ function frame(now){
 /* the figure animates every frame; the run view only needs a few repaints a second. Hidden, it waits
    on the next animation frame like the figure does, so time away is still caught up in one go. */
 function nextFrame(slow){ slow = slow && !document.hidden; P.raf = slow ? setTimeout(()=>frame(performance.now()), REPAINT_MS) : requestAnimationFrame(frame); P.slowFrame=slow; }
+/* If the phone stops asking for frames while the app is on screen, the clock asks for its own. */
+function watch(){ if (P.run && showing("player") && !document.hidden && P.lastWall && Date.now()-P.lastWall>600){ cancelFrame(); frame(performance.now()); } }
+/* the last stall, for Test sound in Settings to report */
+const STALL_MAX=60, STALL=KEY+"-stall";
+function noteStall(secs){ try{ localStorage.setItem(STALL, JSON.stringify({d:today(), secs:Math.round(secs), step:P.steps[P.i].name, at:Math.round(P.t)})); }catch(e){ /* nothing to keep it in */ } }
+export const lastStall = () => { try{ return JSON.parse(localStorage.getItem(STALL)||"null"); }catch(e){ return null; } };
 function cancelFrame(){ if (P.slowFrame) clearTimeout(P.raf); else cancelAnimationFrame(P.raf); }
 
 /* ---------- start, stop, finish ---------- */
@@ -261,7 +269,7 @@ export function start(quick=null){
   /* a session still open from before (the phone killed the app) is kept as it stood, not left hanging */
   settleLive();
   P.quick=quick; P.type=quick ? "quick" : st.type;
-  P.steps=sessionFor(st.rec, quick ? {type:"quick", quick} : null); P.whoop=whoopFor(P.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; P.edits=[]; P.swaps=st.swaps||null; P.finisher=finisherPick(); P.tip=null; P.loopAt=0; $("pAway").hidden=true;
+  P.steps=sessionFor(st.rec, quick ? {type:"quick", quick} : null); P.whoop=whoopFor(P.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.hid=false; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; P.edits=[]; P.swaps=st.swaps||null; P.finisher=finisherPick(); P.tip=null; P.loopAt=0; $("pAway").hidden=true;
   P.sid = newEntry({d:today(), start:hhmm(new Date()), end:"", m:0, done:"partial", live:true, t:P.type, quick}).id;
   show("player");
   renderSound(); snapPose(P.steps[0].seq[0].pose);
@@ -325,7 +333,8 @@ export function leaveWithoutLogging(){
 export const minutesIn = () => Math.max(0, Math.round((Date.now()-P.startedAt)/60000));
 
 export function initSession(){
-  document.addEventListener("visibilitychange",()=>{ if (document.hidden) persist(); });
+  document.addEventListener("visibilitychange",()=>{ if (document.hidden){ P.hid=true; persist(); } });
+  setInterval(watch, 500);
   window.addEventListener("pagehide", persist);
   document.addEventListener("visibilitychange",()=>{ if (!document.hidden && showing("player") && P.run){ wake(true); upToDate(); } });
 }
