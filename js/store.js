@@ -96,6 +96,7 @@ function migrate(){
   ["skin","layout","face"].forEach(k=>{ if (k in st){ delete st[k]; dirty=true; } });
   if (fixDec9()) dirty=true;
   if (fixDec17()) dirty=true;
+  if (fixDec25()) dirty=true;
   if (dirty) save();
 }
 /* v64, once: the Dec 9 4×4 free ride. The session that rode it was left open (the phone closed the app) and
@@ -126,6 +127,21 @@ function fixDec17(){
     Object.assign(r, {exercise:"Dumbbell overhead press", load:f[0], load_type:"per_hand", reps_or_seconds:f[1], RIR:f[2]}); });
   if (!st.sets.some(r=>r.exercise==="Overhead press")){ delete st.lifts["Overhead press"]; delete st.aim["Overhead press"]; }
   if (!st.lifts["Dumbbell overhead press"]) st.lifts["Dumbbell overhead press"]=35;
+  return true;
+}
+
+/* v91: the run-throughs on Dec 25, trying out the new sounds. Only sessions started that day before 4:50 PM that ran
+   under 10 minutes, and none that WHOOP saw or that you added yourself. They go to a key of their own, not away for
+   good, and if that can't be saved they stay. */
+function fixDec25(){
+  const gone=st.log.filter(l=>l.d==="2026-12-25" && l.start && l.start<"16:50" && (l.m||0)<10 && !l.live && !l.manual && !l.wId && l.done!=="skipped");
+  if (!gone.length) return false;
+  const ids=new Set(gone.map(l=>l.id)), theirs=r=>ids.has(r.session_id), AT=KEY+"-removed";
+  try{
+    const old=JSON.parse(localStorage.getItem(AT)||"null")||{log:[], sets:[], cardio:[]};
+    localStorage.setItem(AT, JSON.stringify({log:[...old.log, ...gone], sets:[...old.sets, ...st.sets.filter(theirs)], cardio:[...old.cardio, ...st.cardio.filter(theirs)]}));
+  }catch(e){ return false; }
+  st.log=st.log.filter(l=>!ids.has(l.id)); st.sets=st.sets.filter(r=>!theirs(r)); st.cardio=st.cardio.filter(r=>!theirs(r));
   return true;
 }
 
