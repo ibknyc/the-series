@@ -46,6 +46,33 @@ Where things go:
 - Bump `APP_VER` in `js/version.js` and `CACHE` in `sw.js` together on every release.
 - Every file the app loads must be in `ASSETS` in `sw.js`. The service worker caches each version whole, so a missing file means that file never loads.
 - Run `node tools/check.mjs` before pushing. It checks the two rules above, the layer rule, and that the engine still builds the same sessions. If you changed sessions on purpose, run it with `--accept` and commit the new `tools/engine.hash`.
-- Test in a phone-sized browser before pushing: a full session of each affected type, no console errors.
+- Test in a phone-sized browser before pushing: a full session of each affected type, no console errors. The tests are in `tools/test/` (see below).
 - Commit and push to `main`; the hosted app updates from the repo, and the user taps Force update.
 - Never change how saved data (localStorage `the-series-v1`) is shaped without a migration in `js/store.js` that keeps existing history.
+
+## Tests
+
+`tools/test/` runs the app in Chromium at his phone's size with made-up data (the repo is public: no real training data in it). `pip install playwright pillow && playwright install chromium`, then from the repo root:
+
+| Run | What it checks |
+|---|---|
+| `python3 tools/test/sessions.py [names]` | Whole sessions, start to finish: gym, home, yoga, mix, stair and Peloton 4x4, and the six quick ones. |
+| `python3 tools/test/lifting.py` | The set sheet and Swap: what's logged, 0 reps, a swap on a rest, picking a killed session back up. |
+| `python3 tools/test/layout.py` | The ring stays one size, no text runs over, no figure is cut off. After any change to the player's look. |
+| `python3 tools/test/screens.py` | One picture of the main screens, `tools/test/out/screens.png`. Look at it before pushing a visual change. |
+| `python3 tools/test/film.py` | The camera test page, with a made-up camera. |
+| `node tools/test/sounds.mjs` | Each sound's length and loudness, and a .wav of each to listen to. |
+
+They can't say how an iPhone behaves: sound, the camera and the screen's edges need his phone. A change to a sheet's ids or buttons usually needs a change here too.
+
+## Settled: don't reopen without being asked
+
+- One look, no choice of looks. One dark palette of blue and green, red for hard; no gold, orange or magenta.
+- IBM Plex Sans, nothing heavier than 500: no rounded or bold type.
+- The ring is the clock: big, thin line, one size within a view, always gliding. The figure is the sculpted one with its working muscles lit.
+- Sounds: the first set's notes, short and clean. No beeps during capoeira moves, only the count in and out. Breath sounds last as long as the breath. 3-2-1 is quick (`BEAT`).
+- Few words. No trivia, no explaining, no underlined links, no second button for something Swap or Next already does.
+- Today: one suggestion and up to three others in place, never on another page; the week above the session; exercises in folds by type.
+- Quick sessions don't jump and never count as the day's workout.
+- No screen for editing past sessions: a wrong one is fixed with a one-off migration.
+- Glute bridges stay out of gym machine circuits, and the Cossack squat stays out. The rower is for warm-ups and cool-downs, not hard intervals.
