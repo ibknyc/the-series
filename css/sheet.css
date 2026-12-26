@@ -4,40 +4,40 @@
 .sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,5,10,.62);box-shadow:0 -80px 0 rgba(3,5,10,.62)}
 .sheetin{--bg:#0a0f1c;--card:#0f1628;position:relative;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;background:var(--card);border-radius:var(--r-card) var(--r-card) 0 0;
   padding:22px 20px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 80px 0 var(--card)}
-.shkick{margin:0;font-size:16px;line-height:1.3;color:var(--ink-2)}
-.sheetin h3{font-weight:var(--w-title);font-size:28px;letter-spacing:-.02em;margin:0 44px 16px 0;line-height:1.1}
-.sheetin h4{font-weight:400;font-size:16px;color:var(--ink-2);margin:18px 0 8px}
+.shkick{margin:0;font-size:var(--t-body);line-height:1.3;color:var(--ink-2)}
+.sheetin h3{font-weight:var(--w-title);font-size:var(--t-big);letter-spacing:-.02em;margin:0 44px var(--s-16) 0;line-height:1.1}
+.sheetin h4{font-weight:400;font-size:var(--t-body);color:var(--ink-2);margin:var(--s-16) 0 var(--s-8)}
 .shkick:empty,.shadvice:empty,.shlist:empty{display:none}
-.shx{position:absolute;right:8px;top:10px;width:48px;height:48px;border:0;background:none;color:var(--ink-2);font-size:30px;line-height:1}
+.shx{position:absolute;right:8px;top:10px;width:48px;height:48px;border:0;background:none;color:var(--ink-2);font-size:var(--t-big);line-height:1}
 
 /* a number to set: its name, less, the number, more. The pop-up over the player uses the same row. */
 .shfields{display:grid}
-.sheetin .track,.popin .track{display:flex;align-items:center;gap:8px;margin:0;padding:8px 0;background:none;border-radius:0;font-size:18px;color:var(--ink)}
+.sheetin .track,.popin .track{display:flex;align-items:center;gap:var(--s-8);margin:0;padding:var(--s-8) 0;background:none;border-radius:0;font-size:var(--t-card);color:var(--ink)}
 .shfields .track + .track{border-top:1px solid var(--line)}
-.track .lab{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:6px;line-height:1.2}
-.track .lab small{font-size:15px;color:var(--ink-2)}
+.track .lab{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:var(--s-8);line-height:1.2}
+.track .lab small{font-size:var(--t-note);color:var(--ink-2)}
 .track .lab small:empty{display:none}
-.sheetin .track input,.popin .track input{flex:none;width:88px;height:48px;padding:0;background:none;box-shadow:none;border:0;font-size:28px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
-.sheetin .track .stp,.popin .track .stp{flex:none;width:52px;min-width:0;height:48px;padding:0;border:0;border-radius:var(--r);font-size:24px;font-weight:400;line-height:1;background:var(--key)}
+.sheetin .track input,.popin .track input{flex:none;width:88px;height:48px;padding:0;background:none;box-shadow:none;border:0;font-size:var(--t-big);font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
+.sheetin .track .stp,.popin .track .stp{flex:none;width:52px;min-width:0;height:48px;padding:0;border:0;border-radius:var(--r);font-size:var(--t-num);font-weight:400;line-height:1;background:var(--key)}
 .sheetin .track input::-webkit-inner-spin-button,.popin .track input::-webkit-inner-spin-button{appearance:none}
 .sheetin .track input::placeholder{color:var(--ink-2)}
-.sheetin .xname input{flex:1;width:auto;text-align:left;font-size:20px;border-bottom:1px solid var(--ink-2);border-radius:0}
-.sheetin select{border:0;background:var(--key);border-radius:var(--r);height:48px;padding:0 8px;font-size:17px;color:var(--ink)}
+.sheetin .xname input{flex:1;width:auto;text-align:left;font-size:var(--t-card);border-bottom:1px solid var(--ink-2);border-radius:0}
+.sheetin select{border:0;background:var(--key);border-radius:var(--r);height:48px;padding:0 var(--s-8);font-size:var(--t-body);color:var(--ink)}
 
-.sheetin .feel{gap:8px}
-.sheetin .feel button{min-height:48px;padding:0;border:0;font-size:20px;font-weight:500;border-radius:var(--r)}
+.sheetin .feel{gap:var(--s-8)}
+.sheetin .feel button{min-height:48px;padding:0;border:0;font-size:var(--t-card);font-weight:500;border-radius:var(--r)}
 /* asked again for the reps left: the plan is outlined */
 .feel.ask button:nth-child(3){outline:2px solid var(--accent);outline-offset:2px}
-.sheetin .chiprow{margin-top:10px}
-.sheetin .chiprow button{border:0;padding:0 12px;min-height:46px;font-size:16px}
+.sheetin .chiprow{margin-top:var(--s-12)}
+.sheetin .chiprow button{border:0;padding:0 var(--s-12);min-height:46px;font-size:var(--t-body)}
 
-.shadvice{margin:14px 0 0;font-size:17px;line-height:1.35;color:var(--ink-2)}
-#cLast,#shNextH{margin:0 0 6px}
+.shadvice{margin:var(--s-16) 0 0;font-size:var(--t-body);line-height:1.35;color:var(--ink-2)}
+#cLast,#shNextH{margin:0 0 var(--s-8)}
 .shadvice b{color:var(--ink)}
 /* the choices, in plain rows, and the green button after them */
-.shlist{display:grid;gap:8px;margin-top:18px}
-.shlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:8px 16px;border:0;border-radius:var(--r);text-align:left;font-size:18px;font-weight:500;line-height:1.2;color:var(--ink)}
-.shlist button small{flex:none;font-weight:400;font-size:15px;color:var(--ink-2)}
-.shlist button.gap{margin-top:14px}
-.shlist button.primary{min-height:56px;background:var(--accent);color:var(--accent-ink);font-size:19px}
+.shlist{display:grid;gap:var(--s-8);margin-top:var(--s-16)}
+.shlist button{display:flex;justify-content:space-between;align-items:center;gap:var(--s-12);min-height:52px;padding:var(--s-8) var(--s-16);border:0;border-radius:var(--r);text-align:left;font-size:var(--t-card);font-weight:500;line-height:1.2;color:var(--ink)}
+.shlist button small{flex:none;font-weight:400;font-size:var(--t-note);color:var(--ink-2)}
+.shlist button.gap{margin-top:var(--s-16)}
+.shlist button.primary{min-height:56px;background:var(--accent);color:var(--accent-ink);font-size:var(--t-card)}
 .shlist button.primary small{color:inherit;opacity:.8}

@@ -4,37 +4,37 @@
    Black saves battery on OLED screens. The lift view (lift.css) uses the same colors and buttons. */
 #player.run .pbody,#player.run .pnext{display:none}
 #player:not(.run) .runview{display:none}
-.runview{flex:1;display:flex;flex-direction:column;gap:12px;padding:2px 16px 0;max-width:640px;width:100%;margin:0 auto;min-height:0}
-.rv-head{display:flex;flex-direction:column;gap:2px;padding:0 4px}
-.rv-step{font-family:var(--display);font-weight:var(--w-title);font-size:28px;letter-spacing:-.01em;line-height:1.15}
-.rv-chips{font-size:13px;color:var(--ink-2)}
+.runview{flex:1;display:flex;flex-direction:column;gap:var(--s-12);padding:var(--s-4) var(--s-16) 0;max-width:640px;width:100%;margin:0 auto;min-height:0}
+.rv-head{display:flex;flex-direction:column;gap:var(--s-4);padding:0 var(--s-4)}
+.rv-step{font-family:var(--display);font-weight:var(--w-title);font-size:var(--t-big);letter-spacing:-.01em;line-height:1.15}
+.rv-chips{font-size:var(--t-note);color:var(--ink-2)}
 
 /* the whole step, one block per section */
-.rv-bar{display:flex;gap:4px;height:14px;align-items:stretch}
+.rv-bar{display:flex;gap:var(--s-4);height:14px;align-items:stretch}
 .rv-bar .rs{position:relative;border-radius:3px;overflow:hidden;min-width:4px;--c:var(--steady)}
 .rv-bar .rs::before{content:"";position:absolute;inset:0;background:var(--c);opacity:.25}
 .rv-bar .rs b{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--c)}
 .rv-bar .rs.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
 .rv-bar.over .rs b{background:var(--ink-2)}
-.rv-bar.thin{gap:2px}
+.rv-bar.thin{gap:var(--s-4)}
 .rv-bar.thin .rs{border-radius:3px;min-width:2px}
-.rv-barnote{margin:-6px 0 0;padding:0 4px;font-size:13px;color:var(--ink-2);text-align:right;min-height:1.2em;font-variant-numeric:tabular-nums}
+.rv-barnote{margin:-6px 0 0;padding:0 var(--s-4);font-size:var(--t-note);color:var(--ink-2);text-align:right;min-height:1.2em;font-variant-numeric:tabular-nums}
 .rv-barnote:empty{display:none}
 
 /* the section you're in */
 .rv-now{--c:var(--steady);position:relative;flex:1;min-height:190px;display:flex;flex-direction:column;justify-content:center;
-  gap:4px;padding:16px 20px;border-radius:var(--r-card);background:var(--card);overflow:hidden;isolation:isolate}
+  gap:var(--s-4);padding:var(--s-16) var(--s-16);border-radius:var(--r-card);background:var(--card);overflow:hidden;isolation:isolate}
 .rv-fill{position:absolute;left:0;right:0;bottom:0;height:0;z-index:-1;background:color-mix(in srgb,var(--c) 30%,transparent);
   transition:height .25s linear}
 .rv-fill::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
 .rv-now.over .rv-fill{background:color-mix(in srgb,var(--c) 16%,transparent)}
-.rv-word{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:500;text-transform:uppercase;letter-spacing:.09em;color:var(--c);font-size:19px}
-.rv-round{color:var(--ink);opacity:.7;font-size:14px;letter-spacing:.05em}
+.rv-word{display:flex;align-items:baseline;gap:var(--s-12);flex-wrap:wrap;font-weight:500;text-transform:uppercase;letter-spacing:.09em;color:var(--c);font-size:var(--t-card)}
+.rv-round{color:var(--ink);opacity:.7;font-size:var(--t-note);letter-spacing:.05em}
 .rv-time{font-family:var(--display);font-weight:500;font-size:clamp(92px,31vw,180px);line-height:.92;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
-.rv-sub{font-size:16px;color:var(--ink);opacity:.75;min-height:1.3em}
+.rv-sub{font-size:var(--t-body);color:var(--ink);opacity:.75;min-height:1.3em}
 /* a tip that pops up for a few seconds (the stair 4×4): over the top of the card, big */
-.rv-tip{position:absolute;left:12px;right:12px;top:12px;margin:0;padding:12px 14px;border-radius:var(--r-card);background:var(--ink);color:var(--bg);
-  font-weight:var(--w-body);font-size:19px;line-height:1.25;z-index:1;animation:rvtip .25s ease-out}
+.rv-tip{position:absolute;left:12px;right:12px;top:12px;margin:0;padding:var(--s-12) var(--s-16);border-radius:var(--r-card);background:var(--ink);color:var(--bg);
+  font-weight:var(--w-body);font-size:var(--t-card);line-height:1.25;z-index:1;animation:rvtip .25s ease-out}
 @keyframes rvtip{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rv-tip{animation:none}}
 
@@ -42,39 +42,39 @@
 .runview .hard{--c:var(--hard)} .runview .easy{--c:var(--easy)} .runview .rest{--c:var(--rest)}
 .runview .steady{--c:var(--steady)} .runview .go{--c:var(--go)} .runview .move{--c:var(--move)}
 
-.rv-strip{display:flex;flex-direction:column;gap:6px}
-.rv-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 12px;border-radius:var(--r);
+.rv-strip{display:flex;flex-direction:column;gap:var(--s-8)}
+.rv-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:var(--s-12);align-items:baseline;padding:var(--s-8) var(--s-12);border-radius:var(--r);
   background:var(--card);border-left:4px solid var(--c);--c:var(--move)}
-.rv-row .k{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.rv-row .n{font-weight:var(--w-body);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-row .l{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:14px}
-.rv-cue{margin:0;padding:0 4px;color:var(--ink-2);font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.rv-acts{display:flex;gap:16px;flex-wrap:wrap;padding:0 4px}
+.rv-row .k{font-size:var(--t-note);font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.rv-row .n{font-weight:var(--w-body);font-size:var(--t-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-row .l{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:var(--t-note)}
+.rv-cue{margin:0;padding:0 var(--s-4);color:var(--ink-2);font-size:var(--t-note);line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rv-acts{display:flex;gap:var(--s-16);flex-wrap:wrap;padding:0 var(--s-4)}
 /* directions as short numbered lines (the stair 4×4), big enough to read mid-climb. On a round the back
    stairs line is lit until the tap at the top, then the rest of the circuit. The step's next-but-one and
    + Exercise make room for them. */
-.rv-route{list-style:none;margin:0;padding:2px 4px 0;display:flex;flex-direction:column;gap:7px;counter-reset:r}
+.rv-route{list-style:none;margin:0;padding:var(--s-4) var(--s-4) 0;display:flex;flex-direction:column;gap:var(--s-8);counter-reset:r}
 .rv-route li{counter-increment:r;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:baseline;
-  font-weight:var(--w-body);font-size:20px;line-height:1.2;color:var(--ink)}
-.rv-route li::before{content:counter(r);font-size:15px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  font-weight:var(--w-body);font-size:var(--t-card);line-height:1.2;color:var(--ink)}
+.rv-route li::before{content:counter(r);font-size:var(--t-note);font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .rv-route.split li{color:var(--ink-2)}
 .rv-route.split li.now{color:var(--ink)}
 .rv-route.split li.done{text-decoration:line-through;opacity:.55}
-.rv-alt{margin:0;padding:0 4px 0 32px;font-size:14px;line-height:1.3;color:var(--ink-2)}
+.rv-alt{margin:0;padding:0 var(--s-4) 0 var(--s-32);font-size:var(--t-note);line-height:1.3;color:var(--ink-2)}
 #player.routed #rvThen,#player.routed .rv-acts{display:none}
 #player.routed .rv-head .rv-chips{display:none}
-#player.run .swapbtn{color:var(--ink)}
+#player.run .swapbtn{color:var(--ink);min-height:var(--tap);margin-top:0}
 
 /* a tap now would cut the leg short: quiet, and it asks again */
-#player.run .controls #pSkip.early{background:var(--card);color:var(--ink);font-size:16px;box-shadow:inset 0 0 0 2px var(--line)}
-#player.run .controls #pSkip.armed{background:var(--hard);color:#000;font-size:16px}
+#player.run .controls #pSkip.early{background:var(--card);color:var(--ink);font-size:var(--t-body);box-shadow:inset 0 0 0 2px var(--line)}
+#player.run .controls #pSkip.armed{background:var(--hard);color:#000;font-size:var(--t-body)}
 
 @media (max-height:720px){
   .rv-time{font-size:clamp(76px,25vw,140px)}
-  .runview{gap:8px}
+  .runview{gap:var(--s-8)}
   .rv-now{min-height:150px}
   .rv-cue{-webkit-line-clamp:2}
 }
-@media (max-height:720px){ .rv-route{gap:4px} .rv-route li{font-size:18px} }
+@media (max-height:720px){ .rv-route{gap:var(--s-4)} .rv-route li{font-size:var(--t-card)} }
 @media (max-height:620px){ .rv-cue,#rvThen,.rv-alt{display:none} }
 .rv-row[hidden]{display:none}
