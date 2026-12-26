@@ -173,7 +173,7 @@
     <header class="tday"><h1>Settings</h1><span class="ver" id="verNote"></span></header>
     <div class="bigbtns">
       <button id="fuBtn">Force update</button><button id="testSnd">Test sound</button>
-      <button id="csvBtn">Export</button><button id="expBtn">Back up</button>
+      <button id="lastBtn">Export last workout</button><button id="expBtn">Back up</button>
     </div>
     <p class="wnote" id="ioNote" aria-live="polite" hidden></p>
     <div class="folds">
@@ -211,9 +211,9 @@
     <details class="fold"><summary><b>Camera test</b></summary><div class="foldin">
       <p class="wnote" style="margin-top:0">Two minutes, before filming goes into workouts. <a href="film.html">Start the test</a></p>
     </div></details>
-    <details class="fold"><summary><b>Restore and other exports</b><span class="d"></span></summary><div class="foldin">
-      <div class="manual" style="margin:0"><button id="lastBtn">Export last session</button><button id="impBtn">Restore a backup</button><input id="impFile" type="file" accept="application/json,.json" hidden></div>
-      <p class="wnote">Export is a zip of everything for matching to WHOOP. Back up is the file you can restore from.</p>
+    <details class="fold"><summary><b>Full export and restore</b><span class="d"></span></summary><div class="foldin">
+      <div class="manual" style="margin:0"><button id="csvBtn">Export everything</button><button id="impBtn">Restore a backup</button><input id="impFile" type="file" accept="application/json,.json" hidden></div>
+      <p class="wnote">Export everything is a zip of every workout. Back up is the file you can restore from.</p>
     </div></details>
     </div>
   </div>
