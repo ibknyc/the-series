@@ -55,7 +55,7 @@
    + Exercise make room for them. */
 .rv-route{list-style:none;margin:0;padding:var(--s-4) var(--s-4) 0;display:flex;flex-direction:column;gap:var(--s-8);counter-reset:r}
 .rv-route li{counter-increment:r;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:baseline;
-  font-weight:var(--w-body);font-size:var(--t-card);line-height:1.2;color:var(--ink)}
+  font-weight:var(--w-body);font-size:var(--t-route);line-height:1.2;color:var(--ink)}
 .rv-route li::before{content:counter(r);font-size:var(--t-note);font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .rv-route.split li{color:var(--ink-2)}
 .rv-route.split li.now{color:var(--ink)}

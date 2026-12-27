@@ -20,7 +20,7 @@
      sections. Nothing in between. And type, five steps, apart from
      titles and the ring's numbers: notes, reading, card titles, numbers and cues, sheet titles. Nothing under 15: it's read from 5 feet */
   --s-4:4px; --s-8:8px; --s-12:12px; --s-16:16px; --s-24:24px; --s-32:32px; --s-48:48px;
-  --t-note:15px; --t-body:17px; --t-card:var(--card-title); --t-num:24px; --t-big:28px; --t-cue:21px;   /* a form cue: the biggest that keeps to its lines, so the ring never moves */
+  --t-note:15px; --t-body:17px; --t-card:var(--card-title); --t-num:24px; --t-big:28px; --t-cue:21px; --t-breath:26px; --t-route:20px;   /* a form cue: the biggest that keeps to its lines, so the ring never moves */
   --tap:44px;   /* the least a finger gets, both ways */
   --display:"IBM Plex Sans", "Helvetica Neue", system-ui, sans-serif;
   --body:var(--display);
