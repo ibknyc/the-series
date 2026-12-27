@@ -1,7 +1,7 @@
 /* Changing a session while it runs: reorder, swap, drop. Each takes the step list and where
    you are in it (i), and returns the new list. Nothing here touches the timer or the screen. */
 import { tagUnit, restStep } from "./steps.js";
-import { finisherRide } from "./cardio.js";
+import { finisherRide, cooldownRide } from "./cardio.js";
 import { CARDIO } from "../data/cardio.js";
 
 /* is step i the last step of its set? */
@@ -108,7 +108,7 @@ export const endLoop = (steps, i) => steps.filter((s,k)=>!(k>i && s.part==="loop
 export function restAfter(steps, i, secs){ const r=restStep(secs); r.between=true; return insertAfter(steps, i, [r]); }
 /* One change made while the session runs, as a record that can be replayed onto the same session rebuilt
    (after the phone killed the app). e = {op:"choose", at, v} | {op:"again", at} | {op:"endLoop", at}
-   | {op:"dropPart", at, part} | {op:"partToRide", at, part, ride, ftp}
+   | {op:"coolRide", at, m} | {op:"dropPart", at, part} | {op:"partToRide", at, part, ride, ftp}
    and the lifting (Dec 17; until v70 these were lost on resume): {op:"unitNext", at, unit} | {op:"rest", at, secs}
    | {op:"noRest", at} | {op:"stopLifting", at} | {op:"dropLater", at, slot} | {op:"dropSlot", at}
    (nothing makes unitNext, noRest or dropLater since v86; they stay so a session begun before it can resume)
@@ -127,6 +127,7 @@ export function applyEdit(steps, e){
   if (e.op==="choose" && s && s.pick){ const nu=s.pick(e.v); nu[0].asked=true; return replaceGroup(steps, e.at, nu); }
   if (e.op==="again" && s && s.again) return insertAfter(steps, e.at, s.again());
   if (e.op==="endLoop") return endLoop(steps, e.at);
+  if (e.op==="coolRide") return [...steps.slice(0,e.at), cooldownRide(e.m), ...steps.slice(e.at)];
   if (e.op==="dropPart") return dropPart(steps, e.at, e.part);
   if (e.op==="partToRide") return partToRide(steps, e.at, e.part, e.ride, e.ftp);
   return steps;

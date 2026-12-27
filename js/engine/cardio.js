@@ -98,6 +98,13 @@ export function finisherRide(ride, ftp){
   } else s=pelotonClass(ride, ftp);
   s.part="finisher"; return s;
 }
+/* an easy ride before the stretches, offered once the work is done (player/cooldownSheet.js). It counts on past its
+   five minutes until you tap Next, and doesn't ask for numbers after. */
+export function cooldownRide(m){
+  const s=step("Cool-down ride","cardio","Light resistance, easy legs. Let your heart rate come down.",
+    cardioSeq(m,300,1.1,"Easy"),{chips:[MNAME(m),fmtSecs(300)], optional:true});
+  return Object.assign(s,{mach:m, zone:"Z1", part:"cooldown", noGap:true, noNumbers:true});
+}
 /* Peloton: you ride a class; the app times it and logs it. tip: for a ride the app times (the 4×4), how the
    last one went */
 export function pelotonClass(pel, ftp, tip){

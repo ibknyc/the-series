@@ -75,6 +75,8 @@ They can't say how an iPhone behaves: sound, the camera and the screen's edges n
 - Breath: one pace, 4 s in and 4 s out. Every flow and standing pose starts on an in and ends on an out, so it alternates throughout; box breathing sounds the in and the out, not the holds; long holds (pigeon, savasana) stay quiet. No end-of-step beeps over a breath.
 - A gap in the clock with the app in view is the phone stalling: carry on from where it stopped. Out of sight, or on a ride, catch up.
 - Halfway sounds on every set and timed hold (`halfAt()` in `engine/steps.js`). No beeps during capoeira moves, only the count in and out.
+- The cool-down offer always has an easy ride before the stretches, when there's a bike. It's logged, and asks for no numbers.
+- One spacing scale (`--s-4` to `--s-48`) and one set of type sizes (`--t-…`), in `tokens.css`: no loose px for either. Nothing under 15px anywhere he reads, and every control is at least 44px (`--tap`).
 - Few words. No trivia, no explaining, no underlined links, no second button for something Swap or Next already does.
 - Today: one suggestion and up to three others in place, never on another page; the week above the session; exercises in folds by type.
 - Quick sessions don't jump and never count as the day's workout.

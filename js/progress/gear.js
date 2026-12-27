@@ -7,6 +7,8 @@ import { LIFT_GEAR } from "../data/catalog.js";
 
 const day = () => st.eqDay && st.eqDay.d===today() ? st.eqDay.eq : {};
 export const eqToday = () => ({...st.eq, ...day()});
+/* the bike for a cool-down ride where you are, or null */
+export const easyBike = () => { const eq=eqToday(); return st.loc!=="gym" ? (eq.peloton ? "peloton" : null) : eq.gympel ? "peloton" : eq.gymbike ? "gymbike" : null; };
 export function setGearToday(id, on){
   const eq={...day()};
   if (!!st.eq[id]===on) delete eq[id]; else eq[id]=on;

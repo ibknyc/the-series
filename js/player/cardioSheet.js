@@ -33,5 +33,5 @@ function openCardioSheet(){
 
 export function initCardioSheet(){
   /* a machine block ended by tapping Next: what its screen said */
-  decision("machine", {when:"end", order:1, applies:s=>!!s.mach, ask:openCardioSheet});
+  decision("machine", {when:"end", order:1, applies:s=>!!s.mach && !s.noNumbers, ask:openCardioSheet});
 }
