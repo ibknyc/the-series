@@ -15,15 +15,15 @@ export const GUIDE = {
   "Smith squat":           {s:["Smith box squat to a bench","Smith squat, feet slightly forward","2-second pause at the bottom"]},
   "Split squat":           {s:["Hold a wall or rail, shorter range","Back knee straight down to the floor","Front foot raised on a plate or step"]},
   "Split squats":          {s:["Hold the rail, shorter range","Back knee straight down to the ground","Front foot up on the first step"]},
-  "Bulgarian split squat": {s:["Split squat, back foot on the floor","Back foot on the couch or bench","3-second lowering, or hold a bell"]},
+  "Bulgarian split squat": {s:["Split squat, back foot on the floor","Back foot on the couch or bench","3-second lowering, or add weight"]},
   "Reverse lunge, knee drive":{s:["Reverse lunge, hand on a wall, no knee drive","Lunge back, drive the knee to hip height","Knee drive into a small hop"]},
   "Walking lunges":        {s:["Static lunges, stay in place","Long steps, back knee kisses the floor","1-second pause at the bottom of every step"]},
   "Skater squat":          {s:["Hold a doorframe, shallow range","Back knee down to a cushion","Back knee to the floor, no hands"]},
   "Lateral lunge":         {s:["Shorter step, hand on a chair","Full step, sit back over the foot","Lunge, then balance on the standing leg"]},
-  "Lateral lunge, knee drive":{s:["Fingertips on a wall for the knee drive","No hands, pause at the top","Slow 3-second sit, or a heavier bell"]},
+  "Lateral lunge, knee drive":{s:["Fingertips on a wall for the knee drive","No hands, pause at the top","Slow 3-second sit, or more weight"]},
   "TRX pistol squat":      {s:["Both feet: TRX squat","Pistol, straps for balance","Pistol, straps only on the way up"]},
   /* hinge */
-  "Single-leg RDL":        {s:["Kickstand: back toes stay on the floor","Free leg floats back, bell close","2-second pause at the bottom, or go heavier"]},
+  "Single-leg RDL":        {s:["Kickstand: back toes stay on the floor","Free leg floats back, hips square","2-second pause at the bottom, or go heavier"]},
   "B-stance RDL":          {s:["Regular RDL, both feet flat","Kickstand stance, most weight on the front leg","Single-leg RDL"]},
   "Dumbbell RDL":          {s:["Shorter range: bells to the knees","Bells to mid-shin, flat back","3-second lowering"]},
   "Romanian deadlift":     {s:["Shorter range: bells to the knees","Bells to mid-shin, flat back","3-second lowering"]},
@@ -259,5 +259,9 @@ export const CUES = {
   "Standing woodchop": CHOP
 };
 CUES["Crow attempts"]=CUES["Crow"]; CUES["Esquiva baixa"]=CUES["Esquiva lateral"];
-/* a step's cues: its exercise's, or on a cardio step its machine's */
-export const cuesFor = s => (s && (CUES[s.name] || (s.mach && CUES[s.mach]))) || null;
+/* a step's cues: its exercise's, or on a cardio step its machine's. Without a dumbbell, not the ones about it. */
+const BELL=/\b(dumb)?bells?\b/i;
+export function cuesFor(s){
+  const all=s && (CUES[s.name] || (s.mach && CUES[s.mach])); if (!all || s.db) return all || null;
+  const free=all.filter(x=>!BELL.test(x.c)); return free.length ? free : null;
+}

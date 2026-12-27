@@ -87,7 +87,7 @@ export function cardioSession(d){
     hasBar && (sl=>reps("Pull-ups","hang","pullup",R?3:G?7:5,3.5,"strength","Dead hang, shoulders down, chin over the bar. Band or jump-and-lower if you run out.",{track:"Pull-ups",setup:8,chips:[sl]})),
     hasBar && (sl=>hold("Free hang","hang",G?45:35,"strength","Full dead hang. Let the shoulders stretch, grip relaxed but honest.",{track:"Free hang",chips:[sl]})),
     gym && eq.machines && (sl=>reps("Lat pulldown","latup","latdown",10,3,"strength","Chest up, pull to your collarbone. Pick a weight that leaves 2 to 3 reps in the tank.",{track:"Lat pulldown",setup:10,chips:[sl]})),
-    (gym || o.dbOn) && EX.row(8),
+    d.useDb && EX.row(8),
     BW.pushups(12)
   );
   const finisher = () => (FIN.v.length ? tag(circuit(R?1:2, 45, [FIN]), {part:"finisher"}) : []);

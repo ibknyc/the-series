@@ -41,6 +41,8 @@ Where things go:
 
 `worker/` is not part of the app: it's the WHOOP sync server, a Cloudflare Worker (see its `src/index.js`). The app knows it only by its address in `data/whoop.js`.
 
+Dumbbells: `useDb` in `engine/context.js` is the one answer to "are there any today" (the switch in Settings at home, the "Bench + dumbbells" chip at the gym). A move that can go without one says so in its cue too (`db()` in `exercises.js`); `check.mjs` fails if one gets through.
+
 ## Shipping
 
 - Bump `APP_VER` in `js/version.js` and `CACHE` in `sw.js` together on every release.
@@ -58,6 +60,7 @@ Where things go:
 |---|---|
 | `python3 tools/test/sessions.py [names]` | Whole sessions, start to finish: gym, home, yoga, mix, stair and Peloton 4x4, and the six quick ones. |
 | `python3 tools/test/lifting.py` | The set sheet and Swap: what's logged, 0 reps, a swap on a rest, picking a killed session back up. |
+| `python3 tools/test/nodb.py` | Dumbbells off, by the switch at home and the bench chip at the gym: the plan changes at once and the session has none. |
 | `python3 tools/test/clock.py` | The ring only goes clockwise, a new lap for each phase; halfway sounds once, on time; the breath; in and out by turns at one pace; the ticks at Start; a stall and time away. |
 | `python3 tools/test/layout.py` | The ring stays one size, no text runs over, no figure is cut off. After any change to the player's look. |
 | `python3 tools/test/screens.py` | One picture of the main screens, `tools/test/out/screens.png`. Look at it before pushing a visual change. |

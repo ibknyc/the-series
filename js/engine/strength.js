@@ -7,7 +7,7 @@ import { fmtSecs } from "../util/format.js";
 
 export function strengthBlocks(c, kit){
   const {o, phase, eq, G, R, X, gym, HB, r8, r10, trx, warmM} = c;
-  const {EX, HOME, BW, TRX, GYM, bridge, birddog, plank} = kit;
+  const {EX, HOME, BW, TRX, GYM, bridge, birddog, plank} = kit, useDb = c.useDb;
 
   /* rest between rounds at home is active: it keeps the heart rate up instead of letting it fall back to 90 */
   function activeRest(i, secs){
@@ -43,7 +43,8 @@ export function strengthBlocks(c, kit){
     const squat = n => SL("squat", EX.goblet(n), EX.split(Math.max(6,n-2)), BW.squat(n));
     /* single-leg ladder: reverse lunge (P2), Bulgarian split squat (P3), skater squat (P4) */
     const leg = n => SL("squat", phase>=4 ? HOME.skater(n-2) : phase===3 ? HOME.bss(n) : HOME.revlunge(n), phase>=3 ? HOME.walklunge(2*n) : HOME.bss(n), EX.goblet(n+2), BW.squat(n));
-    const hingeSL = n => HB ? SL("hinge", HOME.bstance(n+2), HOME.slrdl(n), EX.rdl(n+2), bridge) : SL("hinge", HOME.slrdl(n), HOME.bstance(n+2), EX.rdl(n+2), bridge);
+    /* the kickstand hinge is too easy without a weight, so with none it's one leg or the bridge */
+    const hingeSL = n => !useDb ? (HB ? SL("hinge", bridge, HOME.slrdl(n)) : SL("hinge", HOME.slrdl(n), bridge)) : HB ? SL("hinge", HOME.bstance(n+2), HOME.slrdl(n), EX.rdl(n+2), bridge) : SL("hinge", HOME.slrdl(n), HOME.bstance(n+2), EX.rdl(n+2), bridge);
     const lateral = n => SL("lateral", HOME.latlunge(n), HOME.latdrive(Math.max(5,n-2)), HOME.skaterhop(n));
     const push  = n => SL("push", EX.press(n), BW.pushups(n));
     const pull  = n => SL("pull", EX.row(n), EX.renegade(Math.max(6,n-2)));
@@ -72,13 +73,13 @@ export function strengthBlocks(c, kit){
     const open = (sl, ...names) => { const i=names.map(n=>sl.names.indexOf(n)).find(i=>i>=0); sl.di = i!==undefined ? i : B % sl.v.length; return sl; };
     /* Dumbbell moves need the bench area ticked, so a machines-only circuit never sends you off for a dumbbell. */
     const squat = firstOr("squat", BW.squat(r10+X), mc&&GYM.legpress, bn&&GYM.dbfront, bn&&GYM.dbsplit, trx&&TRX.pistol, sm&&GYM.smithsquat, bb&&GYM.backsquat);
-    const pull  = SL("pull", mc&&GYM.pulldown, mc&&GYM.cablerow, trx&&TRX.row, mc&&GYM.assistpull, bn&&GYM.dbrow, sm&&GYM.smithrow, bb&&GYM.bbrow, EX.row(r8+X));
+    const pull  = firstOr("pull", EX.renegade(r8+X), mc&&GYM.pulldown, mc&&GYM.cablerow, trx&&TRX.row, mc&&GYM.assistpull, bn&&GYM.dbrow, sm&&GYM.smithrow, bb&&GYM.bbrow, useDb&&EX.row(r8+X));
     const push  = SL("push", bn&&GYM.dbbench, bn&&GYM.dbincline, trx&&TRX.push, sm&&GYM.smithbench, bb&&GYM.bench, mc&&GYM.assistdip, BW.pushups(10+X));
     /* the glute bridge is the last resort: only when nothing else is ticked */
     const hinge = firstOr("hinge", bridge, bn&&GYM.dbslrdl, bn&&GYM.dbrdl, trx&&TRX.ham, sm&&GYM.smithrdl, bb&&(phase>=4?GYM.deadlift:GYM.bbrdl), mc&&GYM.legcurl, ac&&GYM.pullthrough, bn&&GYM.hipthrust);
     const over  = SL("overhead", bn&&GYM.dbohp, bn&&GYM.dbohp2, bb&&GYM.landmine, trx&&TRX.y, sm&&GYM.smithohp, bb&&GYM.ohp, BW.pike(r8+X));
     const lunge = bn ? SL("lunge", GYM.dbwalk, GYM.dbsplit, HOME.revlunge(r8+X)) : null;
-    const pull2 = SL("pull2", mc&&GYM.cablerow, mc&&GYM.pulldown, mc&&GYM.assistpull, bn&&GYM.dbrow, EX.renegade(6+X));
+    const pull2 = SL("pull2", mc&&GYM.cablerow, mc&&GYM.pulldown, mc&&GYM.assistpull, bn&&GYM.dbrow, useDb&&EX.renegade(6+X));
     const push2 = SL("push2", bn&&GYM.dbincline, bn&&GYM.dbbench, mc&&GYM.assistdip, BW.pushups(10+X));
     const rot   = SL("rotation", cable&&(B?GYM.pallof:GYM.woodchop), cable&&(B?GYM.woodchop:GYM.pallof), EX.chop(10)); rot.sets=2;
     /* dead hang: hold as long as you can, the seconds are the measure. Target = your best + 5s, capped at 90. */
@@ -89,7 +90,7 @@ export function strengthBlocks(c, kit){
     const list = (o.legsOff
       ? (B ? [hang, push, pull, pull2, over] : [hang, pull, push, pull2, over, push2])
       : (B ? [hang, hinge, push, pull, squat, lunge || pull2] : [hang, squat, pull, push, hinge, over])
-    ).concat([core, rot]).filter(Boolean);
+    ).concat([core, rot]).filter(sl=>sl && sl.v.length);
     /* don't run the same movement twice in one session */
     const taken=new Set();
     list.forEach(sl=>{

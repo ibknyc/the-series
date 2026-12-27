@@ -7,7 +7,8 @@ export function makeContext(o){
   /* phases are 1–4: anything else (a bad backup, a hand edit) builds the nearest, never an empty session */
   const phase = Math.min(4, Math.max(1, Math.round(+o.phase) || 1));
   const G = rec==="green", R = rec==="red", X = G?2:0;
-  const gym = loc==="gym", useDb = gym || o.dbOn;
+  /* dumbbells: the "Bench + dumbbells" chip at the gym, the switch in Settings at home */
+  const gym = loc==="gym", useDb = gym ? !!eq.bench : !!o.dbOn;
   const wt = w => w>0 ? `${w} lb` : "";
   const dbo = (db, w, track) => ({db, weight: wt(w), track: gym ? track : track+" (home)", setup: gym ? 10 : 3});
   const avail = ROTATION[gym ? "gym" : "home"].filter(k=>eq[k]);

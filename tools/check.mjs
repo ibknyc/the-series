@@ -79,6 +79,12 @@ const { cuesFor } = await import(pathToFileURL(path.join(root, "js/data/guide.js
 for (const o of matrix()) build(o).forEach(s=>{ if (s.unit) [s.name, ...(s.vnames||[])].forEach(name=>{ if (!cuesFor({name})) mute.add(name); if (!musclesOf(name)) dark.add(name); }); });
 mute.forEach(x=>check(false, `${x} has no form cue in js/data/guide.js (CUES)`));
 dark.forEach(x=>check(false, `${x} has no muscles in js/data/muscles.js, so its figure stays dark`));
+/* dumbbells off (the switch at home, the bench chip at the gym): none in the session, in what you can swap to, or in what it tells you */
+const NODB = /\b(dumb)?bells?\b|\bDB\b/i, leaks = new Set();
+for (const m of matrix()) if (m.type!=="quick" && !(m.loc==="gym" ? m.eq.bench : m.dbOn)) for (const o of [m, {...m, balance:["singleleg","lateral","core","rotation"]}])
+  build(o).forEach(s=>[s, ...(s.variants||[]).flatMap(f=>f(""))].forEach(x=>{
+    if (x.db || NODB.test([x.name, x.cue, ...(cuesFor(x)||[]).map(c=>c.c)].join(" "))) leaks.add(`${x.name} (${m.loc})`); }));
+leaks.forEach(x=>check(false, `${x} uses a dumbbell with dumbbells off`));
 const got = h.digest("hex"), hashFile = path.join(root, "tools/engine.hash");
 if (process.argv.includes("--accept")){ fs.writeFileSync(hashFile, got+"\n"); console.log(`Recorded the engine hash over ${n} sessions.`); }
 else check(fs.existsSync(hashFile) && fs.readFileSync(hashFile, "utf8").trim()===got, `The engine builds different sessions than it did (${n} checked). If that's intended: node tools/check.mjs --accept`);
