@@ -30,7 +30,7 @@ export function tables(){
 export const only = (T, sid) => ({sessions:T.sessions.filter(x=>x.session_id===sid), sets:T.sets.filter(x=>x.session_id===sid), cardio:T.cardio.filter(x=>x.session_id===sid), gates:T.gates.filter(g=>T.sessions.some(x=>x.session_id===sid && x.date===g.date)), body:T.body.filter(b=>T.sessions.some(x=>x.session_id===sid && x.date===b.date))});
 /* one = the zip holds a single session */
 export const readme = one => `The Series export. One CSV per table. Column names are stable.
-${one ? "This zip holds ONE session. For the full history: Settings > Export for analysis."
+${one ? "This zip holds ONE session. For the full history: Settings > Full export and restore > Export everything."
   : "This zip holds the full history."}
 
 sessions.csv  one row per session. whoop_activity = the one WHOOP activity to log it as (Weightlifting, Elliptical, Stadium Steps...).

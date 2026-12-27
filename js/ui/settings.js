@@ -49,7 +49,7 @@ export function initSettings(){
   $("testSnd").onclick=testSound;
   $("csvBtn").onclick=()=>{ const T=exportZip();
     say(`Exported ${T.sessions.length} sessions, ${T.sets.length} sets, ${T.cardio.length} cardio blocks, ${T.gates.length} gate tests, ${T.body.length} check-ins.`); };
-  $("lastBtn").onclick=()=>{ const l=[...st.log].reverse().find(x=>x.done!=="skipped"); if (l){ exportZip(l.id); say(`Exported ${l.d}${l.start?" "+l.start:""}.`); } };
+  $("lastBtn").onclick=()=>{ const l=[...st.log].reverse().find(x=>x.done!=="skipped"); if (l){ exportZip(l.id); say(`Exported ${l.d}${l.start?" "+l.start:""}.`); } else say("Nothing to export yet."); };
   $("expBtn").onclick=()=>{ exportBackup(); commit(); say("Exported. Keep the file somewhere that isn't this phone."); };
   $("impBtn").onclick=()=>$("impFile").click();
   $("impFile").onchange=restoreFrom;

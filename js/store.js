@@ -97,6 +97,7 @@ function migrate(){
   if (fixDec9()) dirty=true;
   if (fixDec17()) dirty=true;
   if (fixDec25()) dirty=true;
+  if (fixDec25Open()) dirty=true;
   if (dirty) save();
 }
 /* v64, once: the Dec 9 4×4 free ride. The session that rode it was left open (the phone closed the app) and
@@ -131,10 +132,18 @@ function fixDec17(){
 }
 
 /* v91: the run-throughs on Dec 25, trying out the new sounds. Only sessions started that day before 4:50 PM that ran
-   under 10 minutes, and none that WHOOP saw or that you added yourself. They go to a key of their own, not away for
-   good, and if that can't be saved they stay. */
+   under 10 minutes, and none that WHOOP saw or that you added yourself. */
+const mine = l => l.manual || l.wId;
 function fixDec25(){
-  const gone=st.log.filter(l=>l.d==="2026-12-25" && l.start && l.start<"16:50" && (l.m||0)<10 && !l.live && !l.manual && !l.wId && l.done!=="skipped");
+  return setAside(st.log.filter(l=>l.d==="2026-12-25" && l.start && l.start<"16:50" && (l.m||0)<10 && !l.live && !mine(l) && l.done!=="skipped"));
+}
+/* v93: two more of them, left open, so they were logged as yoga of 118 and 103 minutes */
+function fixDec25Open(){
+  return setAside(st.log.filter(l=>l.d==="2026-12-25" && ["13:04","15:03"].includes(l.start) && l.m>90 && !l.live && !mine(l)));
+}
+/* take sessions out of the log, with their sets and cardio. They go to a key of their own, not away for good, and if
+   that can't be saved they stay. */
+function setAside(gone){
   if (!gone.length) return false;
   const ids=new Set(gone.map(l=>l.id)), theirs=r=>ids.has(r.session_id), AT=KEY+"-removed";
   try{
