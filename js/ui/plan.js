@@ -1,11 +1,11 @@
 /* Today's session: the note above it when something's worth saying, the session by type of work (each a fold,
    with the lifts, their weights and Swap inside), and the Start button. */
-import { $ } from "../util/dom.js";
+import { $, seg } from "../util/dom.js";
 import { st, commit, changed, live } from "../store.js";
 import { BLOCKS, TYPE_NAME } from "../data/catalog.js";
 import { planned } from "../engine/steps.js";
 import { whoopFor } from "../engine/whoop.js";
-import { sessionFor, legsOffDay, legsOff, setLegsOff } from "../progress/today.js";
+import { sessionFor, legsOffDay, legsOff, setLegsOff, abDay, abNext } from "../progress/today.js";
 import { liftedRecently } from "../progress/recovery.js";
 import { currentOption } from "../progress/suggest.js";
 import { homeInv, curW } from "../progress/weights.js";
@@ -96,6 +96,8 @@ export function renderPlan(){
   const steps=sessionFor(st.rec);
   renderBlocks(steps);
   const opt=currentOption(), r=live.read();
+  /* a lifting day's two workouts: the one whose turn it is, or tap the other */
+  $("abSeg").hidden=!abDay(); if (abDay()) seg($("abSeg"), [{id:0,name:"A"},{id:1,name:"B"}], abNext(), id=>{ st.abOv=id; commit(); });
   $("pbH").textContent = opt ? opt.name : "Today's session";
   /* a session the phone closed is still open: the big button picks it up. Starting fresh from here lost the
      Dec 9 ride; to start over, log the open one first ("Log it as partial" above). */

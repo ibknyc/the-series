@@ -1,5 +1,5 @@
 /* The top of Today: the day, your recovery, where you are, and what to do: one suggestion with its reason,
-   three others, and the rest under More. Also the day's switches (second session, A or B), under "Change today". */
+   three others, and the rest under More. Also the day's switches (second session, the machines' order), under "Change today". */
 import { $, seg, icon, reveal } from "../util/dom.js";
 import { today } from "../util/time.js";
 import { st, save, commit } from "../store.js";
@@ -74,15 +74,12 @@ function renderSecond(){
     ? (lt.length ? `You already did ${TYPE_NAME[lt[lt.length-1].t]||"a session"} today, so the warm-up is shorter.` : "Shorter warm-up, gentler yoga.")
     : "Shortens the warm-up.";
 }
-/* which of the pair is next: Session A or B for lifting, the machine order for cardio */
+/* the machine order for cardio at the gym (a lifting day's A or B is beside the session's name: ui/plan.js) */
 function renderRotation(){
   const ab=abNext(), abr=$("abRow"), av=cardioAvailable();
-  abr.hidden = !((st.loc==="gym" || st.type==="cardio") && st.type!=="yoga");
-  if (st.type==="cardio"){
-    abr.hidden = av.length<2 || st.loc!=="gym";
-    if (!abr.hidden){ const sp=av.slice((ab*2)%av.length).concat(av.slice(0,(ab*2)%av.length));
-      $("abText").innerHTML = `Next: <b>${sp.slice(0,3).map(k=>CARDIO[k].name).join(" → ")}</b>`; }
-  } else if (!abr.hidden) $("abText").innerHTML = ab ? "Next: <b>Session B</b> — hinge and pull lead" : "Next: <b>Session A</b> — squat and press lead";
+  abr.hidden = st.type!=="cardio" || st.loc!=="gym" || av.length<2; if (abr.hidden) return;
+  const sp=av.slice((ab*2)%av.length).concat(av.slice(0,(ab*2)%av.length));
+  $("abText").innerHTML = `Next: <b>${sp.slice(0,3).map(k=>CARDIO[k].name).join(" → ")}</b>`;
 }
 export function renderToday(){
   const moved=syncLoc(), recolored=syncRec(); if (moved || recolored) save();

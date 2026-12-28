@@ -9,7 +9,7 @@ import { total, progressOf, isLead, countAt, halfAt, COUNT_IN } from "../engine/
 import { whoopFor } from "../engine/whoop.js";
 import { applyEdit } from "../engine/plan-edit.js";
 import { finisherPick } from "../progress/swaps.js";
-import { sessionFor } from "../progress/today.js";
+import { sessionFor, abDay, abNext } from "../progress/today.js";
 import { learnLap } from "../progress/laps.js";
 import { newEntry, closeEntry, entryById, sortLog, touch, discard } from "../log/entries.js";
 import { setRow, cardioRow } from "../log/rows.js";
@@ -270,7 +270,7 @@ export function start(quick=null){
   settleLive();
   P.quick=quick; P.type=quick ? "quick" : st.type;
   P.steps=sessionFor(st.rec, quick ? {type:"quick", quick} : null); P.whoop=whoopFor(P.type, st.loc, P.steps); P.total=total(P.steps); P.last=0; P.lastWall=0; P.hid=false; P.loc=st.loc; P.rec=st.rec; P.startedAt=Date.now(); P.cooled=false; P.workDone=false; P.edits=[]; P.swaps=st.swaps||null; P.finisher=finisherPick(); P.tip=null; P.loopAt=0; $("pAway").hidden=true;
-  P.sid = newEntry({d:today(), start:hhmm(new Date()), end:"", m:0, done:"partial", live:true, t:P.type, quick}).id;
+  P.sid = newEntry({d:today(), start:hhmm(new Date()), end:"", m:0, done:"partial", live:true, t:P.type, quick, ab: !quick && abDay() ? abNext() : undefined}).id;
   show("player");
   renderSound(); snapPose(P.steps[0].seq[0].pose);
   setRun(true); go(0); wake(true);

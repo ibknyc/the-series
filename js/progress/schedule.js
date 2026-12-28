@@ -12,7 +12,7 @@ export function syncLoc(){
   if (st.loc===want) return false;
   st.loc=want; return true;
 }
-export function setLocToday(loc){ st.locOv={d:today(), loc}; st.loc=loc; }
+export function setLocToday(loc){ if (st.loc!==loc) st.abOv=null; st.locOv={d:today(), loc}; st.loc=loc; }
 export function toggleHomeDay(n){
   const d=homeDays(); st.homeDays = d.includes(n) ? d.filter(x=>x!==n) : [...d, n].sort();
 }

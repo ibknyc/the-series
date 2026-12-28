@@ -30,7 +30,7 @@ Where things go:
 - A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages or form cues for it: `data/guide.js` (`GUIDE`, `CUES`). Its weight ratio: `progress/weights.js`. The muscles it works: `data/muscles.js`, which lights them on the figure (`check.mjs` fails without it).
 - A new session type: a function in `engine/sessions.js`, registered in `engine/build.js`, listed in `data/catalog.js`.
 - A new rule about what to do next: `js/progress/`. It reads `st`; the engine gets the result as an option.
-- The home screen has three tabs (`ui/tabs.js`): Today, Progress, Settings. A new section: markup inside the tab it belongs to in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`. Today is picks, the week, then the session in folds: what's only for today goes in its "Change today" fold (`#adjBody`), a setting in Settings, history in Progress. Few words, nothing under 15px: it's read from 5 feet away.
+- The home screen has three tabs (`ui/tabs.js`): Today, Progress, Settings. A new section: markup inside the tab it belongs to in `index.html`, a file in `js/ui/` with `render…` and `init…`, called from `ui/home.js` and `main.js`. Today is picks, the week, then the session in folds: what's only for today goes in its "Change today" fold (`#adjBody`), except workout A or B, beside the session's name, a setting in Settings, history in Progress. Few words, nothing under 15px: it's read from 5 feet away.
 - Something you can pick for today (a tile): an entry in `data/options.js`. How it ranks as a suggestion, and its reason: `progress/suggest.js`.
 - A quick session (5 or 10 minutes, started from Today's Quick row): an entry in `QUICK` in `data/options.js`, what it holds in `quickSession()`. It's logged as type `quick` and `workouts()` in `store.js` leaves it out, so use that, not `realLog()`, for anything that counts the day's workouts.
 - A movement pattern the week should include: `data/patterns.js`; the exercises that cover it in `engine/balance.js`.
@@ -61,6 +61,7 @@ Dumbbells: `useDb` in `engine/context.js` is the one answer to "are there any to
 | `python3 tools/test/sessions.py [names]` | Whole sessions, start to finish: gym, home, yoga, mix, stair and Peloton 4x4, and the six quick ones. |
 | `python3 tools/test/lifting.py` | The set sheet and Swap: what's logged, 0 reps, a swap on a rest, picking a killed session back up. |
 | `python3 tools/test/nodb.py` | Dumbbells off, by the switch at home and the bench chip at the gym: the plan changes at once and the session has none. |
+| `python3 tools/test/ab.py` | Workout A or B, at home and at the gym: both to pick from, the session is the one picked, next time it's the other. |
 | `python3 tools/test/clock.py` | The ring only goes clockwise, a new lap for each phase; halfway sounds once, on time; the breath; in and out by turns at one pace; the ticks at Start; a stall and time away. |
 | `python3 tools/test/layout.py` | The ring stays one size, no text runs over, no figure is cut off. After any change to the player's look. |
 | `python3 tools/test/screens.py` | One picture of the main screens, `tools/test/out/screens.png`. Look at it before pushing a visual change. |

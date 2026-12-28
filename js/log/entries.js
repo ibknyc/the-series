@@ -11,7 +11,7 @@ export function newEntry(o){
   let id=base, n=2; while (st.log.some(l=>l.id===id)) id=`${base}_${n++}`;
   /* type, place and recovery color are today's unless given (a session added from WHOOP has its own) */
   const e={id, d, start:o.start||"", end:o.end||"", tz:TZ, p:st.phase, r:o.r!==undefined ? o.r : st.rec, m:o.m||0, t:o.t||st.type, l:o.l||st.loc,
-    rpe:"", notes:"", done:o.done, partial:o.done==="partial", live:!!o.live, manual:!!o.manual, ...(o.quick ? {quick:o.quick} : {})};
+    rpe:"", notes:"", done:o.done, partial:o.done==="partial", live:!!o.live, manual:!!o.manual, ...(o.quick ? {quick:o.quick} : {}), ...(o.ab!==undefined ? {ab:o.ab} : {})};
   st.log.push(e); sortLog();
   if (!o.live && e.t!=="quick"){ if (d===today()) st.secOv=null; st.abOv=null; }
   save(); return e;
