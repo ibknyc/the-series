@@ -2,6 +2,8 @@
    That keeps the timer from having to know about the sheets, and the sheets about the home screen.
 
    state:changed        saved state changed in a way the home screen shows
+   step:started         the running session moved to a step, and it's under way
+   set:ended            a set's last rep is done (its sheet is up)
    player:stopped       the timer stopped (finished, or left)
    session:finished     {entry, partial, mins, type, whoop, tracks}
    session:left         left without logging

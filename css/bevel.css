@@ -2,7 +2,7 @@
    read are flat (v86). What you type in, and tracks things slide along, are cut in. Loaded last, so it's one place for all of it. */
 .swapbtn,.linkbtn,.stp,.chiprow button,.feel button,.shlist button,.popok,#player .controls button,.pick,.startbar button,
 .bigbtns button,.recbtn,.gatebtn,.manual button,.invchips button,.gtest button,.glink,.pills label,.checkin button,.wiadd,.wiacts button,
-.rpegrid button,#doneBtn,.pguide .stg button,.resume button{border-width:0;box-shadow:var(--up)}
+.rpegrid button,#doneBtn,.pguide .stg button,.resume button,.fv button:not(.shx){border-width:0;box-shadow:var(--up)}
 .seg button[aria-pressed="true"]{box-shadow:var(--up)}
 .swapbtn,.stp,.chiprow button:not([aria-pressed="true"]),.feel button:not([aria-pressed="true"]),.manual button,.recbtn,
 .invchips button:not([aria-pressed="true"]),.pills label:not(:has(input:checked)),.rpegrid button:not([aria-pressed="true"]),.wiadd,
@@ -13,7 +13,7 @@
 .rpegrid button[aria-pressed="true"],#doneSetList .feel.rir button[aria-pressed="true"],.pguide .stg button[aria-pressed="true"],
 .pills label:has(input:checked){background-color:var(--pick);color:var(--pick-ink)}
 :is(.swapbtn,.stp,.chiprow button,.feel button,.shlist button,.popok,#player .controls button,.pick,.startbar button,
-.bigbtns button,.pills label,.manual button,.wiadd,.wiacts button,#doneBtn,.rpegrid button):active{box-shadow:var(--in);transform:translateY(1.5px)}
+.bigbtns button,.pills label,.manual button,.wiadd,.wiacts button,#doneBtn,.rpegrid button,.fv button:not(.shx)):active{box-shadow:var(--in);transform:translateY(1.5px)}
 
 .lv-cue,.drir{box-shadow:var(--up-card)}
 .seg,.track:not(.sheetin *,.popin *) input,.inwrap,.manual select,.manual input,.hardbar,.pprog,.gtest input,#doneNotes{box-shadow:var(--in)}

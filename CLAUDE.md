@@ -22,7 +22,7 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | `js/log/` | Session entries and the set/cardio rows that get exported. |
 | `js/export/` | CSV, zip, the export tables, backup. |
 | `js/sync/` | Data from outside services: WHOOP's numbers onto your sessions, through the sync server in `worker/`; the weather at the park. |
-| `js/player/` | The running session: the clock and step-to-step flow (`session.js`), the figure (`figure.js` draws it, `body.js` is its shapes), where the breath is (`breath.js`, which the ring and the sounds both follow), sound, the camera (`camera.js`), what the step shows (`view.js`, `runView.js` for cardio steps, `liftView.js` for sets and the rests between rounds), the sheets, the buttons. |
+| `js/player/` | The running session: the clock and step-to-step flow (`session.js`), the figure (`figure.js` draws it, `body.js` is its shapes), where the breath is (`breath.js`, which the ring and the sounds both follow), sound, the camera (`camera.js`) and filming a set with it (`filming.js`), what the step shows (`view.js`, `runView.js` for cardio steps, `liftView.js` for sets and the rests between rounds), the sheets, the buttons. |
 | `js/ui/` | The home screen, one file per section, and the done screen. `home.js` redraws all of it on `state:changed`. |
 | `css/` | `tokens`, `controls`, then one file per screen (`ring.css` is the clock the player's views share). The colors (one dark palette, what each means is noted there) and type are in `tokens`: titles light, card titles medium at 19px, what you read regular; corners 12px on cards, 8px on buttons and fields, 6px on tags. `bevel.css` comes last: it raises whatever can be pressed, so a new kind of button goes in its list. |
 
@@ -65,6 +65,7 @@ Dumbbells: `useDb` in `engine/context.js` is the one answer to "are there any to
 | `python3 tools/test/clock.py` | The ring only goes clockwise, a new lap for each phase; halfway sounds once, on time; the breath; in and out by turns at one pace; the ticks at Start; a stall and time away. |
 | `python3 tools/test/layout.py` | The ring stays one size, no text runs over, no figure is cut off. After any change to the player's look. |
 | `python3 tools/test/screens.py` | One picture of the main screens, `tools/test/out/screens.png`. Look at it before pushing a visual change. |
+| `python3 tools/test/filmset.py` | Filming a set, with a made-up camera: in frame, the count, the clip, watching it back, saving, the last set, a refused camera. |
 | `python3 tools/test/film.py` | The camera test page, with a made-up camera. |
 | `node tools/test/sounds.mjs` | Each sound's length and loudness, and a .wav of each to listen to. |
 
@@ -83,6 +84,7 @@ They can't say how an iPhone behaves: sound, the camera and the screen's edges n
 - One spacing scale (`--s-4` to `--s-48`) and one set of type sizes (`--t-…`), in `tokens.css`: no loose px for either. Nothing under 15px anywhere he reads, and every control is at least 44px (`--tap`).
 - Few words. No trivia, no explaining, no underlined links, no second button for something Swap or Next already does.
 - Today: one suggestion and up to three others in place, never on another page; the week above the session; exercises in folds by type.
+- Filming: the button is in the cue card. The clock waits while you get in frame, then 10 seconds to walk back; it records from just before GO to the set's end, never the microphone. The clip comes up on the rest, and is kept nowhere but Photos.
 - Quick sessions don't jump and never count as the day's workout.
 - No screen for editing past sessions: a wrong one is fixed with a one-off migration.
 - Glute bridges stay out of gym machine circuits, and the Cossack squat stays out. The rower is for warm-ups and cool-downs, not hard intervals.

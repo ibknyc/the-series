@@ -9,8 +9,9 @@ import { hush } from "./audio.js";
 import { closePops } from "./pop.js";
 import { setRun, retotal, go } from "./session.js";
 
-/* opening pauses the clock; closing starts it again */
-export function sheetShow(isOpen){ closePops(); P.sheet=isOpen; $("sheet").hidden=!isOpen; if (isOpen){ P.run=false; P.lastCue=null; hush(); } else { setRun(true); } }
+/* something over the player that needs you (the sheet, or getting in frame to film): the clock stops, and starts again after */
+export function hold(on){ closePops(); P.sheet=on; if (on){ P.run=false; P.lastCue=null; hush(); } else setRun(true); }
+export function sheetShow(isOpen){ $("sheet").hidden=!isOpen; hold(isOpen); }
 /* close without restarting the clock (the session is ending) */
 export function sheetDismiss(){ $("sheet").hidden=true; P.sheet=false; }
 /* which parts of the sheet show */

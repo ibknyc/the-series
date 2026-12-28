@@ -48,6 +48,8 @@ export const ICONS = {
   rope:   '<path d="M5 4c-3 8 0 16 7 16s10-8 7-16"/><path d="M5 4v4M19 4v4"/>',
   pulse:  '<path d="M2 12h4l3-7 4 14 3-7h6"/>',
   wave:   '<path d="M2 14c3-6 6-6 9 0s6 6 9 0"/>',
+  film:   '<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.2v9.4l-6-3.2z"/>',
+  play:   '<path d="M7 4.5l12 7.5-12 7.5z"/>',
   quick:  '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
   today:  '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   chart:  '<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',

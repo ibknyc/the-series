@@ -5,6 +5,7 @@
    At the gym, going on starts the rest between exercises (the step's restIn), counted from when the set
    ended, so the time on the sheet is rest too. It's an edit(), so it survives the phone killing the app. */
 import { $ } from "../util/dom.js";
+import { emit } from "../util/bus.js";
 import { st, save } from "../store.js";
 import { fmtSecs } from "../util/format.js";
 import { BLOCKS } from "../data/catalog.js";
@@ -113,7 +114,7 @@ function openSetSheet(){
   /* tapped on before rep 1: a skip. Not on a second side, since the first was done. */
   if (P.t < lead && unitSteps.length===1){ $("shRepsIn").value=0; rows.forEach(r=>r.reps_or_seconds=0); setSkipped(true); }
   renderNext(cur);
-  sheetShow(true); CUE.setEnd(); say("Set done. How many reps were left?");
+  sheetShow(true); emit("set:ended"); CUE.setEnd(); say("Set done. How many reps were left?");
 }
 
 export function initSetSheet(){

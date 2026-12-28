@@ -1,0 +1,34 @@
+/* Filming a set (player/filming.js). In the ring: the camera where the figure was, red while it records. */
+.lv-cam{position:relative;flex:1 1 0;min-height:0;max-width:100%;border-radius:var(--r-card);overflow:hidden;background:var(--card);box-shadow:0 0 0 3px var(--line)}
+.lv-cam.on{box-shadow:0 0 0 3px var(--red)}
+.lv-cam video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.lv-cam b{position:absolute;z-index:1;left:0;right:0;top:0;background:var(--card);font-size:var(--t-note);line-height:1.2;font-weight:500;text-align:center;padding:var(--s-4)}
+.lv-cam.on b{background:var(--red);color:var(--bg)}
+#player.filming .lv-fig{display:none}
+#player.filming #lvSwap{visibility:hidden}
+/* the 3-2-1 takes the ring. Out of sight but not gone: an iPhone stops a video that isn't there */
+.lv-now.near .lv-cam{position:absolute;inset:0;opacity:0}
+
+/* the whole screen: getting in frame, and watching it back. The shadows cover the screen's ends, as the sheet's do */
+.fv{position:fixed;inset:0;z-index:25;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-16);overflow-y:auto;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);
+  padding:calc(var(--s-16) + env(safe-area-inset-top,0px)) var(--s-16) calc(var(--s-16) + env(safe-area-inset-bottom,0px))}
+.fv .lv-name{flex:none;margin-right:var(--s-48)}
+.fv .shx{right:var(--s-8);top:calc(var(--s-12) + env(safe-area-inset-top,0px));z-index:1}
+.fv[data-mode=aim] :is(.play,#fvPlay,#fvBar,#fvRest),.fv[data-mode=play] :is(.aim,#fvLive){display:none}
+.fv-pic{position:relative;flex:1 1 0;min-height:200px;border-radius:var(--r-card);overflow:hidden;background:var(--card)}
+.fv-pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#fvLive{transform:scaleX(-1)}   /* like a mirror while you line up; the clip itself isn't flipped */
+.fv-tag{position:absolute;left:var(--s-12);top:var(--s-12);background:rgba(5,7,13,.75);border-radius:var(--r-s);padding:var(--s-4) var(--s-8);font-size:var(--t-body);line-height:1.2;font-variant-numeric:tabular-nums}
+.fv-tag.r{left:auto;right:var(--s-12);color:#8fb8ff}
+.fv-note{position:absolute;left:var(--s-16);right:var(--s-16);top:50%;transform:translateY(-50%);margin:0;padding:var(--s-12);border-radius:var(--r);background:rgba(5,7,13,.85);font-size:var(--t-body);line-height:1.35;text-align:center}
+.fv-note:empty{display:none}
+#fvBar{position:absolute;left:var(--s-12);right:var(--s-12);bottom:0;width:auto;height:var(--tap);margin:0;accent-color:#fff}
+.fv-cues{flex:none;list-style:none;counter-reset:c;margin:0;padding:0;display:grid;gap:var(--s-8);font-size:var(--t-num);line-height:1.25}
+.fv-cues li{counter-increment:c;display:flex;gap:var(--s-12)}
+.fv-cues li::before{content:counter(c);color:var(--accent);font-weight:500}
+.fv-cues:empty{display:none}
+.fv-two{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--s-8)}
+.fv button:not(.shx){flex:none;min-height:56px;border-radius:var(--r);padding:0 var(--s-8);background:var(--key);color:var(--ink);font-size:var(--t-card);font-weight:500}
+.fv button[aria-pressed="true"]{background:var(--pick)!important;color:var(--pick-ink)}
+.fv button.go:not(.shx){background:var(--accent);color:var(--accent-ink)}
+.fv button:disabled{opacity:.4}

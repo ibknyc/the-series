@@ -21,6 +21,7 @@
 <link href="css/ring.css" rel="stylesheet">
 <link href="css/run.css" rel="stylesheet">
 <link href="css/lift.css" rel="stylesheet">
+<link href="css/filming.css" rel="stylesheet">
 <link href="css/sheet.css" rel="stylesheet">
 <link href="css/done.css" rel="stylesheet">
 <link href="css/bevel.css" rel="stylesheet">
@@ -277,6 +278,8 @@
     <div class="lv-now" id="lvNow">
       <div class="ring" id="lvRing"><div class="ring-in">
         <div class="lv-fig" id="lvFig"></div>
+        <!-- filming: you, in the figure's place (player/filming.js) -->
+        <div class="lv-cam" id="lvCam" hidden><b id="lvCamT"></b><video id="lvCamV" muted playsinline></video></div>
         <div class="lv-big"><b id="lvAmt"></b><span id="lvUnit"></span></div>
         <div class="lv-word" id="lvWord"></div>
       </div></div>
@@ -285,7 +288,7 @@
       <button class="cnr bl" id="lvW" hidden><b></b><span></span></button>
       <div class="cnr br" id="lvSide"><b></b><span></span></div>
     </div>
-    <button class="lv-cue" id="lvCue" aria-expanded="false" hidden><b id="lvCueN"></b><span id="lvCueT"></span></button>
+    <div class="lv-cue" id="lvCueBox" hidden><button class="swapbtn lv-film" id="lvFilm" hidden></button><button class="lv-cueb" id="lvCue" aria-expanded="false"><b id="lvCueN"></b><span id="lvCueT"></span></button></div>
     <ol class="lv-cues" id="lvCues" hidden></ol>
     <div class="rv-row" id="lvThen"><span class="k">Then</span><span class="n"></span><span class="l"></span></div>
   </div>
@@ -346,6 +349,18 @@
     <p class="shadvice" id="shNextH"></p>
     <div class="shlist" id="shNext"></div>
   </div>
+</div>
+
+<!-- filming a set (player/filming.js): getting in frame, and watching it back -->
+<div class="fv" id="filmView" hidden role="dialog" aria-modal="true" aria-labelledby="fvName">
+  <h2 class="lv-name" id="fvName"></h2><button type="button" class="shx" id="fvX" aria-label="Close">×</button>
+  <div class="fv-pic"><video id="fvLive" muted playsinline></video><video id="fvPlay" muted playsinline loop></video>
+    <span class="fv-tag" id="fvTag"></span><span class="fv-tag r" id="fvRest" hidden></span><p class="fv-note" id="fvNote" role="status"></p>
+    <input type="range" id="fvBar" min="0" max="1000" value="0" aria-label="Where in the clip"></div>
+  <div class="fv-two aim" id="fvAngle" role="group" aria-label="Filmed from"></div>
+  <ol class="fv-cues" id="fvCues"></ol>
+  <button type="button" class="go aim" id="fvGo">Start the set</button>
+  <div class="fv-two play"><button type="button" id="fvDrop">Discard</button><button type="button" class="go" id="fvSave">Save to Photos</button></div>
 </div>
 
 <!-- a small pop-up over the player: the weight during a set (player/pop.js) -->

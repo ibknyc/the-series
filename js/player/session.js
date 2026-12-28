@@ -64,7 +64,8 @@ function needsGap(i){
   if (prev && prev.name===s.name && s.block==="flow") return false;
   return true;
 }
-export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; } P.i=Math.max(0,i); P.t=0; P.lastCue=null; P.tip=null; P.armed=null;
+/* Announces step:started once the step is under way (not when it stops to ask first). */
+export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; } P.i=Math.max(0,i); P.t=0; P.walk=0; P.lastCue=null; P.tip=null; P.armed=null;
   /* the optional part (the cool-down) starts here: the work is done. Log the session as complete now,
      so closing the app from here on can't lose it. */
   if (P.steps[P.i].optional && !P.workDone) closeWork();
@@ -82,7 +83,14 @@ export function go(i){ logLeaving(i); if (i>=P.steps.length){ finish(); return; 
   if (P.catching) return;
   $("pAway").hidden=true;
   /* a step that opens on a breath has that for its sound */
-  if (!P.gap && !(P.steps[P.i].block==="strength"&&!P.steps[P.i].isRest) && !breathIn(P.steps[P.i], 0, 0)) CUE.step(); announce(); }
+  if (!P.gap && !(P.steps[P.i].block==="strength"&&!P.steps[P.i].isRest) && !breathIn(P.steps[P.i], 0, 0)) CUE.step(); announce(); emit("step:started"); }
+/* this set again from its start, with a longer count in: time to walk from the phone (filming.js). The extra seconds
+   run before the step's own 0. */
+export function startIn(secs){
+  go(P.i); const lead=leadOf(P.steps[P.i]);
+  if (lead){ P.walk=Math.max(0, secs-lead); P.t=-P.walk; } else P.gap=secs;
+  P.lastSec=-1;
+}
 /* A step not yet logged starts over each time you enter it (Back, then on again): its start time, the split
    and the tips go with the new start. Keeping the first visit's start time stamped round 3's recovery
    7 seconds into round 3 (Dec 4). A step already logged keeps what it logged. */

@@ -36,8 +36,10 @@
 .cnr.bl:not(:disabled) b{color:var(--accent)} /* green: tap to change it */
 
 /* the form cue: the thing to fix on this set */
-.lv-cue{display:flex;align-items:center;gap:var(--s-12);width:100%;border:0;border-radius:var(--r-card);background:var(--card);color:var(--ink);
-  padding:var(--s-16) var(--s-16);min-height:64px;text-align:left;font-family:var(--body);font-weight:var(--w-body);font-size:var(--t-cue);line-height:1.2}
+.lv-cue{display:flex;align-items:center;gap:var(--s-12);width:100%;border-radius:var(--r-card);background:var(--card);padding:0 var(--s-16)}
+.lv-cueb{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-12);border:0;background:none;color:var(--ink);padding:var(--s-16) 0;min-height:64px;
+  text-align:left;font-family:var(--body);font-weight:var(--w-body);font-size:var(--t-cue);line-height:1.2}
+.lv-film{flex:none;width:var(--tap);height:var(--tap);margin:0;padding:0;display:grid;place-items:center}
 .lv-cue b{flex:none;font-size:var(--t-note);background:var(--accent);color:var(--accent-ink);border-radius:var(--r-s);padding:var(--s-4) var(--s-8);font-variant-numeric:tabular-nums}
 .lv-cues{list-style:none;margin:0;padding:var(--s-12) var(--s-16);border-radius:var(--r-card);background:var(--card);display:flex;flex-direction:column;gap:var(--s-12)}
 .lv-cues li{display:flex;flex-direction:column;gap:var(--s-4)}

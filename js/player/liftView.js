@@ -56,7 +56,7 @@ export function showLift(s){
   if (s.track) $("lvTrackIn").value = $("pTrackIn").value;
     /* the cue for this set, or for the set the rest leads to */
   const cs=cuesFor(n), k = cs ? ((n.set||1)-1) % cs.length : 0;
-  $("lvCue").hidden=!cs;
+  $("lvCueBox").hidden=!cs;
   if (cs){
     $("lvCueN").textContent=`${k+1}/${cs.length}`; $("lvCueT").textContent=cs[k].c;
     const ol=$("lvCues"); ol.innerHTML="";
@@ -82,7 +82,7 @@ export function paintLift(s, t, {racing, countdown, lap}){
     put("lvAmt", mss(Math.max(0, Math.ceil(s.dur-t)))); put("lvUnit", ""); frac=t/Math.max(1,s.dur); right=null;
   } else if (racing){
     const a=amountOf(s);
-    word=s.seq[0].label; put("lvAmt", String(countdown)); put("lvUnit", ""); frac=t/Math.max(.1,lead);
+    word=s.seq[0].label; put("lvAmt", String(countdown)); put("lvUnit", ""); frac=(t+(P.walk||0))/Math.max(.1,lead+(P.walk||0));
     right = a ? String(a.n) : ""; rlab = a ? a.u : "";
   } else if (s.up){
     /* a hold to failure: seconds held so far, the goal at the corner */
