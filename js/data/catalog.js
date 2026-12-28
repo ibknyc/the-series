@@ -1,14 +1,14 @@
 /* The fixed vocabulary of the app: blocks, phases and their gates, recovery colors, session types, equipment. */
 export const BLOCKS = {
-  arrive:{name:"Arrive", color:"#8FA3C8"},
-  capoeira:{name:"Capoeira", color:"#7FF0C4"},
-  cardio:{name:"Cardio", color:"#1FA7C9"},
-  flow:{name:"Flow", color:"#4F8CFF"},
-  standing:{name:"Standing", color:"#35C3FF"},
-  strength:{name:"Strength", color:"#25C685"},
-  core:{name:"Core", color:"#8C9BFF"},
-  invert:{name:"Inversions", color:"#19D3C5"},
-  close:{name:"Cool-down", color:"#6B7AA3"}
+  arrive:{name:"Arrive", color:"#8fa3b8"},
+  capoeira:{name:"Capoeira", color:"#a9ead2"},
+  cardio:{name:"Cardio", color:"#7fb9e6"},
+  flow:{name:"Flow", color:"#a8d4f2"},
+  standing:{name:"Standing", color:"#8cc4ea"},
+  strength:{name:"Strength", color:"#68d8b0"},
+  core:{name:"Core", color:"#b9c3ea"},
+  invert:{name:"Inversions", color:"#8fdcd6"},
+  close:{name:"Cool-down", color:"#77879b"}
 };
 
 export const PHASES = [{n:1, name:"Foundation"}, {n:2, name:"Load"}, {n:3, name:"Flow and flight"}, {n:4, name:"Your series"}];

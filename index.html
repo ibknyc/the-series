@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Series">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#070b12">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link href="local-fonts.css" rel="stylesheet">
@@ -24,7 +24,7 @@
 <link href="css/filming.css" rel="stylesheet">
 <link href="css/sheet.css" rel="stylesheet">
 <link href="css/done.css" rel="stylesheet">
-<link href="css/bevel.css" rel="stylesheet">
+<link href="css/buttons.css" rel="stylesheet">
 </head>
 <body>
 <script>
@@ -36,7 +36,7 @@
     if (shown) return; shown=true;
     const d=document.createElement("div");
     d.setAttribute("role","alert");
-    d.style.cssText="position:fixed;inset:0;z-index:9999;background:#05070d;color:#f4f6fb;font:16px/1.5 system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px 24px;overflow:auto";
+    d.style.cssText="position:fixed;inset:0;z-index:9999;background:#070b12;color:#f4f6fb;font:16px/1.5 system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px 24px;overflow:auto";
     d.innerHTML='<h2 style="margin:0 0 8px;font-size:22px">The Series didn\'t start</h2><p style="margin:0 0 12px">Screenshot this and send it over. Your workouts are safe: they\'re stored separately from the app itself.</p><pre id="bootErr" style="white-space:pre-wrap;background:#fff;border:1px solid #ccd;padding:10px;font-size:13px;border-radius:8px"></pre><button id="bootFix" style="margin-top:14px;padding:12px 16px;font-size:16px;font-weight:500;border-radius:10px;border:0;background:#17201c;color:#fff">Reload a fresh copy</button>';
     document.documentElement.appendChild(d);
     d.querySelector("#bootErr").textContent=msg;
@@ -62,16 +62,22 @@
   </div>
   <div id="todayMain">
     <header class="tday">
-      <h1 id="todayDate">Today</h1>
+      <h1 class="logo">The Series</h1><span class="tdate" id="todayDate">Today</span>
       <button type="button" class="recpill" id="recPill" aria-expanded="false" aria-controls="rec"></button>
       <div class="seg" id="locSeg" style="--n:2" role="group" aria-label="Where you're training today"></div>
     </header>
     <div class="seg" id="rec" style="--n:3" role="group" aria-label="Recovery today" hidden></div>
     <p class="recnote" id="recNote" hidden></p>
     <div class="nudge" id="nudge" hidden><p id="nudgeText"></p><button type="button" class="linkbtn" id="nudgeGo"></button><button type="button" class="linkbtn no" id="nudgeNo">Not now</button></div>
-    <!-- the suggestion, three others beside it, and the rest under More, all on this page -->
-    <div class="picks" id="picks"></div>
+    <!-- what's on for today, with Start in it; the others under it, and the rest under More, all on this page -->
+    <section class="hero-card" aria-labelledby="heroNm">
+      <p class="why" id="heroWhy"></p>
+      <h2 id="heroNm"></h2>
+      <p class="mn" id="heroMn"></p>
+      <button class="btn-primary" id="startBtn">Start</button>
+    </section>
     <p class="plannote" id="planNote" hidden></p>
+    <div class="picks" id="picks"></div>
     <!-- a cardio pick's kind (which Peloton class) sits here; on a lifting day it's in "Change today" -->
     <div id="kindSpot"></div>
     <section class="wk" aria-labelledby="wkH">
@@ -219,7 +225,6 @@
     </div>
   </div>
 
-  <div class="startbar" id="startBar"><button id="startBtn">Start</button></div>
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 </main>
 
@@ -288,23 +293,27 @@
       <button class="cnr bl" id="lvW" hidden><b></b><span></span></button>
       <div class="cnr br" id="lvSide"><b></b><span></span></div>
     </div>
+    <!-- one card. A set: its cue, then what's after it. A rest: the next lift, then its cue -->
+    <div class="cue-card">
+    <div class="lv-next" id="lvNext" hidden><span class="k">Next</span><b id="lvNextN"></b><span class="l" id="lvNextL"></span></div>
     <div class="lv-cue" id="lvCueBox" hidden><button class="swapbtn lv-film" id="lvFilm" hidden></button><button class="lv-cueb" id="lvCue" aria-expanded="false"><b id="lvCueN"></b><span id="lvCueT"></span></button></div>
     <ol class="lv-cues" id="lvCues" hidden></ol>
     <div class="rv-row" id="lvThen"><span class="k">Then</span><span class="n"></span><span class="l"></span></div>
+    </div>
   </div>
   <p class="paway" id="pAway" hidden></p>
   <div class="pnext" id="pNextWrap">Next: <b id="pNext"></b></div>
   <div class="controls">
     <button id="pPrev" aria-label="Previous step">Back</button>
-    <button id="pPlay" class="big">Pause</button>
+    <button id="pPlay">Pause</button>
+    <button id="pSound"></button><button id="pMore" aria-label="15 seconds more rest" hidden>+15s</button>
     <button id="pSkip" aria-label="Skip to next step">Skip</button>
-    <button id="pSound" class="snd"></button>
   </div>
 </section>
 
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <!-- every sheet: a title, only what there is to set, one green button last. The × is there when you can just go back -->
-  <div class="sheetin">
+  <div class="sheetin log-sheet"><i class="grab" aria-hidden="true"></i>
     <button type="button" class="shx" id="shX" aria-label="Close" hidden>×</button>
     <p class="shkick" id="shKick"></p>
     <h3 id="shTitle"></h3>
@@ -373,13 +382,14 @@
   <!-- the screen after a session (ui/done.js): shorter since Dec 17. What changes next time, WHOOP's numbers
        (typing them in behind "Edit manually"), how hard it was, reps in reserve only if any are missing -->
   <p class="dkick" id="doneKick"></p>
-  <h1>Practice done.</h1>
+  <h1>Practice done</h1>
+  <div class="dbig"><p><b id="doneMin"></b><span>min</span></p><p class="ice" id="doneHardP" hidden><b id="doneHard"></b><span>hard min</span></p></div>
   <p class="dstats" id="doneStats"></p>
-  <div class="dcard" id="doneNext" hidden>
+  <div class="cue-card" id="doneNext" hidden>
     <h2 class="dlab">Next time</h2>
     <ul class="dnext" id="doneNextList"></ul>
   </div>
-  <div class="dcard" id="doneWh">
+  <div class="dsec" id="doneWh">
     <div class="dhead"><h2 class="dlab" id="doneWhH">From WHOOP</h2><button class="linkbtn" id="doneEditW" type="button" aria-expanded="false">Edit manually</button></div>
     <div class="dnums" id="doneNums">
       <div><b id="dnStrain">—</b><span>strain</span></div>
@@ -387,10 +397,10 @@
       <div><b id="dnMax">—</b><span>peak heart rate</span></div>
     </div>
     <div class="shfields" id="doneEffort" hidden>
-      <label class="track"><span>Strain</span><input id="doneStrain" type="number" inputmode="decimal" min="0" max="21" step="0.1" aria-label="WHOOP strain"></label>
-      <label class="track"><span>Avg HR</span><input id="doneHrAvg" type="number" inputmode="numeric" min="30" max="230" aria-label="Average heart rate"></label>
-      <label class="track"><span>Max HR</span><input id="doneHrMax" type="number" inputmode="numeric" min="30" max="230" aria-label="Max heart rate"></label>
-      <label class="track"><span>Zone 4–5 min</span><input id="doneZ45" type="number" inputmode="decimal" min="0" max="180" step="0.5" aria-label="Minutes in heart rate zones 4 and 5"></label>
+      <label class="track"><span>Strain</span><input id="doneStrain" placeholder="–" type="number" inputmode="decimal" min="0" max="21" step="0.1" aria-label="WHOOP strain"></label>
+      <label class="track"><span>Avg HR</span><input id="doneHrAvg" placeholder="–" type="number" inputmode="numeric" min="30" max="230" aria-label="Average heart rate"></label>
+      <label class="track"><span>Max HR</span><input id="doneHrMax" placeholder="–" type="number" inputmode="numeric" min="30" max="230" aria-label="Max heart rate"></label>
+      <label class="track"><span>Hard min</span><input id="doneZ45" placeholder="–" type="number" inputmode="decimal" min="0" max="180" step="0.5" aria-label="Minutes in heart rate zones 4 and 5"></label>
     </div>
     <p class="dmsg" id="doneWhoopSync" hidden><span id="doneWhoopMsg"></span> <button class="linkbtn" id="doneWhoopAgain" type="button" hidden>Check again</button></p>
     <p class="dmsg" id="doneWhoop" hidden></p>
@@ -401,7 +411,7 @@
   <button class="drir" id="doneRir" type="button" aria-expanded="false" hidden></button>
   <div id="doneSets" hidden><div id="doneSetList"></div></div>
   <label class="dnotes"><span>Notes</span><textarea id="doneNotes" rows="2" placeholder="Anything worth remembering"></textarea></label>
-  <button id="doneBtn">Save and finish</button>
+  <button id="doneBtn">Save</button>
   <p class="dlinks"><button class="linkbtn" id="doneAdd" type="button">Add an exercise you did</button><button class="linkbtn" id="doneExp" type="button">Export this session</button></p>
 </section>
 

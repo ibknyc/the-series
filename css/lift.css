@@ -1,5 +1,5 @@
 /* The lift view (player/liftView.js): sets, and the rests between them. The ring (ring.css) with the move and the
-   reps inside, a number at each corner of it, the cue under it. A set is green, a rest blue. */
+   reps inside, a number at each corner of it, the cue under it. A set is mint, a rest ice. */
 #player.lift .pbody,#player.lift .pnext{display:none}
 #player:not(.lift) .liftview{display:none}
 .liftview{flex:1;display:flex;flex-direction:column;gap:var(--s-8);padding:0 var(--s-12);max-width:640px;width:100%;margin:0 auto;min-height:0}
@@ -8,7 +8,7 @@
 .lv-head>div{flex:1;min-width:0}
 .lv-head .swapbtn{flex:none;margin:var(--s-4) 0 0;min-height:44px;padding:0 var(--s-16);font-size:var(--t-body)}
 .lv-tag{font-size:var(--t-body);font-weight:var(--w-body);color:var(--ink-2)}
-.lv-name{font-family:var(--display);font-weight:var(--w-title);font-size:clamp(28px,8.4vw,40px);line-height:36px;white-space:nowrap;letter-spacing:-.02em;margin:0}
+.lv-name{font-family:var(--serif);font-weight:400;font-size:clamp(28px,8.4vw,38px);line-height:36px;white-space:nowrap;letter-spacing:-.015em;margin:0}
 
 .lv-now{position:relative;flex:1 1 0;min-height:210px;max-height:calc(min(95vw,440px) + 8px);margin-block:var(--s-4) auto;display:flex;flex-direction:column;justify-content:flex-start}
 .lv-now.met .ring .now{stroke:var(--easy)}
@@ -16,41 +16,53 @@
 .lv-fig{flex:1 1 0;min-height:0;width:100%;display:flex;justify-content:center}
 .lv-fig svg{height:100%;width:100%}
 .lv-fig .ground{stroke:var(--line)}
-.lv-big{display:flex;align-items:baseline;justify-content:center;gap:var(--s-8);font-family:var(--display);font-weight:500}
+.lv-big{display:flex;align-items:baseline;justify-content:center;gap:var(--s-8)}
+.lv-big b{font-weight:400}
 .lv-big b{font-size:clamp(48px,29cqw,84px);line-height:.86;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .lv-big span{font-size:var(--t-num);font-weight:var(--w-body)}
 .lv-word{font-weight:var(--w-body);font-size:var(--t-card);line-height:1.2;color:var(--ink-2)}
 .lv-word:empty{display:none}
-.lv-now.go .lv-big b{color:var(--count)} .lv-now.met .lv-big b{color:var(--easy)} .lv-now.rest .lv-word{color:var(--rest)}
+.lv-now.go .lv-big b{color:var(--count)} .lv-now.met .lv-big b{color:var(--easy)}
+/* a rest: the time left, light. A plain one has nothing to show, so it takes the ring */
+.lv-now.rest .lv-big b{font-weight:300}
+#player.still .lv-fig{display:none}
+#player.still .lv-big b{font-size:clamp(72px,36cqw,124px)}
 /* the count in: the number takes the ring (all of a short lead-in, so the figure doesn't come and go) */
 .lv-now.near .lv-fig,.lv-now.near .lv-word{display:none}
 .lv-now.near .lv-big b{font-size:clamp(110px,76cqw,230px);line-height:.8}
 
 /* the numbers around it */
 .cnr{position:absolute;display:flex;flex-direction:column;border:0;background:none;padding:0;color:var(--ink);line-height:1}
-.cnr b{font-family:var(--display);font-weight:500;font-size:var(--t-big);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cnr b{font-weight:400;font-size:var(--t-big);letter-spacing:-.02em}
 .cnr span{font-size:var(--t-note);font-weight:var(--w-body);color:var(--ink-2);margin-top:var(--s-4)}
 .cnr.tl{left:4px;top:0} .cnr.tr{right:4px;top:0;text-align:right} .cnr.br{right:4px;bottom:0;text-align:right}
 .cnr.bl{left:4px;bottom:0;text-align:left}
 .cnr.bl:not(:disabled){left:0;padding:var(--s-12) var(--s-16) 0 var(--s-4)}
-.cnr.bl:not(:disabled) b{color:var(--accent)} /* green: tap to change it */
+.cnr.bl b,.cnr.br b{color:var(--accent-ice)} /* the weight: tap to change it */
 
-/* the form cue: the thing to fix on this set */
-.lv-cue{display:flex;align-items:center;gap:var(--s-12);width:100%;border-radius:var(--r-card);background:var(--card);padding:0 var(--s-16)}
-.lv-cueb{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-12);border:0;background:none;color:var(--ink);padding:var(--s-16) 0;min-height:64px;
-  text-align:left;font-family:var(--body);font-weight:var(--w-body);font-size:var(--t-cue);line-height:1.2}
+/* the card under the ring, two rows and a hairline: a set's cue and what's after it; a rest's next lift and its cue.
+   Both add up to the same height, so the ring stays put */
+.cue-card{flex:none;border-radius:var(--r-card);background:var(--bg-glass);box-shadow:var(--edge);padding:0 var(--s-16)}
+.cue-card>*+*{border-top:1px solid var(--line)}
+.lv-cue{display:flex;align-items:center;gap:var(--s-12);width:100%}
+.lv-cueb{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-12);border:0;background:none;color:var(--ink);padding:var(--s-8) 0;min-height:64px;
+  text-align:left;font-size:var(--t-cue);line-height:1.2}
+.lvrest .lv-cueb{min-height:48px;font-size:var(--t-body);color:var(--ink-2)}
+.lv-next{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;align-content:center;gap:0 var(--s-12);min-height:64px;padding:var(--s-4) 0}
+.lv-next b{font-family:var(--serif);font-weight:400;font-size:var(--t-num);line-height:28px;white-space:nowrap}
+.lv-next .l{grid-column:2;font-size:var(--t-body);line-height:20px;color:var(--accent-ice);white-space:nowrap}
+.lv-next .k,.cue-card .rv-row .k{font-size:var(--t-note);font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-2)}
 .lv-film{flex:none;width:var(--tap);height:var(--tap);margin:0;padding:0;display:grid;place-items:center}
-.lv-cue b{flex:none;font-size:var(--t-note);background:var(--accent);color:var(--accent-ink);border-radius:var(--r-s);padding:var(--s-4) var(--s-8);font-variant-numeric:tabular-nums}
-.lv-cues{list-style:none;margin:0;padding:var(--s-12) var(--s-16);border-radius:var(--r-card);background:var(--card);display:flex;flex-direction:column;gap:var(--s-12)}
+.lv-cueb b{flex:none;font-weight:400;font-size:var(--t-body);color:var(--accent-ice)}
+.lv-cues{list-style:none;margin:0;padding:var(--s-12) 0;display:flex;flex-direction:column;gap:var(--s-12)}
 .lv-cues li{display:flex;flex-direction:column;gap:var(--s-4)}
 .lv-cues li b{font-size:var(--t-card);line-height:1.25}
 .lv-cues li span{font-size:var(--t-note);line-height:1.35;color:var(--ink-2)}
 .lv-cues li.on b{color:var(--accent)}
 .lv-cues:not([hidden]) ~ #lvThen{display:none}
-#lvThen{--c:var(--work)}
+#lvThen{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;min-height:48px;padding:0;border-left:0;border-radius:0;background:none}
+#lvThen .l{color:var(--accent-ice)}
 
-/* on a rest the big button is the rest's blue */
-#player.lift.lvrest .controls #pSkip{background:var(--rest)}
 
 @media (max-height:700px){
   .liftview{gap:var(--s-8)}

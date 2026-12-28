@@ -117,6 +117,8 @@ export function applyEdit(steps, e){
   const s=steps[e.at];
   if (e.op==="unitNext") return moveUnitNext(steps, e.at, e.unit);
   if (e.op==="rest") return restAfter(steps, e.at, e.secs);
+  /* a rest, longer. The ring starts a new lap for what's left (from = where you were), so it never runs backward */
+  if (e.op==="longer" && s){ s.seq.at(-1).t+=e.secs; s.dur+=e.secs; s.from=e.from; return steps.slice(); }
   if (e.op==="noRest") return steps.filter((x,k)=>!(k===e.at+1 && x.isRest));
   if (e.op==="stopLifting") return withoutLifting(steps, e.at);
   if (e.op==="dropLater") return dropLater(steps, e.at, e.slot);

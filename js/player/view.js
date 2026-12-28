@@ -13,7 +13,7 @@ import { dressFigure } from "./figure.js";
 import { setRing, clearRing } from "./ring.js";
 import { isLiftStep, showLift, placeFigure } from "./liftView.js";
 
-const SOUND_LABELS=["Voice on","Beeps only","Silent"];
+const SOUND_LABELS=["Voice","Beeps","Silent"];
 export function renderSound(){ $("pSound").textContent=SOUND_LABELS[st.sound]; }
 
 /* every frame on a pose: the ring */
@@ -45,6 +45,8 @@ export function showStep(){
   $("pSwap").hidden = !(s.unit || s.mach || s.part==="finisher");
   P.skipLab = s.split && s.splitAt==null ? s.split : s.lap ? s.doneLabel : s.endLabel ? s.endLabel : s.tapEnd ? "I'm done" : s.unit ? "Set done" : s.mach ? "Next" : lift ? "Go now" : "Skip";
   $("pSkip").textContent = P.skipShown = P.skipLab; $("pSkip").classList.remove("early","armed");
+  /* a rest has more time to give in the sound button's place */
+  $("pMore").hidden=!s.isRest; $("pSound").hidden=!!s.isRest;
   $("pPlus").hidden = !s.ivl || !s.work;
   if (record){ const e=document.createElement("span"); e.className="chip w"; e.textContent=record; ch.appendChild(e); }
   const tr=$("pTrack"); tr.hidden=!s.track;

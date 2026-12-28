@@ -1,15 +1,13 @@
 /* The camera test page (film.html). */
 .film{max-width:560px;margin:0 auto;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:14px 16px 28px;display:flex;flex-direction:column;gap:16px;font-size:18px;line-height:1.4}
 .film header a{color:var(--ink-2);text-decoration:none;font-size:16px}
-.film h1{font-weight:var(--w-title);margin:4px 0 0;font-size:34px;line-height:1.05}
+.film h1{font-family:var(--serif);font-weight:400;margin:4px 0 0;font-size:34px;line-height:1.05}
 .film h2{margin:18px 0 10px;font-size:var(--card-title)}
 .film p{margin:0}
 .fpick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
-.fpick button{min-height:58px;border:0;border-radius:var(--r);background:var(--key);color:var(--ink);font-size:18px;font-weight:500;box-shadow:var(--up)}
-.fpick button[aria-pressed="true"]{background:var(--pick);color:var(--pick-ink)}
-.fgo{width:100%;min-height:62px;margin-top:24px;border:0;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font-size:21px;font-weight:500;box-shadow:var(--up)}
+.fpick button{min-height:58px;font-size:18px}
+.fgo{width:100%;min-height:62px;margin-top:24px;font-size:21px}
 .film .swapbtn{width:100%;min-height:52px;font-size:18px}
-.fgo:disabled{opacity:.4}
 .fstage{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
 .fstage .ring{margin:auto auto 0} /* clear of the video box, top right */
 .fnum{font-size:clamp(90px,34cqw,150px);font-weight:500;line-height:.95;font-variant-numeric:tabular-nums}

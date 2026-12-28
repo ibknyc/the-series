@@ -8,17 +8,17 @@ const NS="http://www.w3.org/2000/svg", R1=48.7, R2=46.4;
 export function mountRing(host){
   const svg=document.createElementNS(NS,"svg"), arc=(cls, r)=>`<circle class="${cls}" cx="50" cy="50" r="${r}" pathLength="100"/>`;
   svg.setAttribute("viewBox","0 0 100 100"); svg.setAttribute("aria-hidden","true");
-  svg.innerHTML=arc("trk", R1)+arc("was", R1)+arc("now", R1)
+  svg.innerHTML=arc("trk", R1)+arc("was", R1)+arc("halo", R1)+arc("now", R1)
     + `<g class="breath">${arc("trk", R2)+arc("was in", R2)+arc("was out", R2)+arc("now in", R2)+arc("now out", R2)}</g>`;
   host.prepend(svg);
   const c=q=>svg.querySelector(q);
-  host._ring={was:c(".was"), now:c(".now"), breath:c(".breath"), wasIn:c(".was.in"), wasOut:c(".was.out"), nowIn:c(".now.in"), nowOut:c(".now.out")};
+  host._ring={was:c(".was"), now:c(".now"), halo:c(".halo"), breath:c(".breath"), wasIn:c(".was.in"), wasOut:c(".was.out"), nowIn:c(".now.in"), nowOut:c(".now.out")};
   clearRing(host);
 }
 /* an empty ring: a session starts with no last lap */
 export function clearRing(host){
   const r=host._ring; r.lap=null; r.half=null; r.k=r.in=r.out=0;
-  [r.was, r.now, r.wasIn, r.wasOut, r.nowIn, r.nowOut].forEach(c=>arc(c, 0, 0)); r.breath.style.display="none";
+  [r.was, r.now, r.halo, r.wasIn, r.wasOut, r.nowIn, r.nowOut].forEach(c=>arc(c, 0, 0)); r.breath.style.display="none";
 }
 const unit = v => Math.max(0, Math.min(1, v||0));
 /* one arc, from a to b of the way round */
@@ -33,9 +33,9 @@ export function setRing(host, frac, lap, breath=null){
   if (r.lap!==lap.id){
     /* the last lap, as far as it got: one that ran out is whole */
     if (r.lap!==null){ r.was.dataset.phase=r.now.dataset.phase; arc(r.was, 0, r.k>.97 ? 1 : r.k); }
-    r.lap=lap.id; r.now.dataset.phase=lap.phase; host.dataset.phase=lap.phase;
+    r.lap=lap.id; r.now.dataset.phase=r.halo.dataset.phase=lap.phase; host.dataset.phase=lap.phase;
   }
-  r.k=unit(frac); arc(r.now, 0, r.k);
+  r.k=unit(frac); arc(r.now, 0, r.k); arc(r.halo, 0, r.k);   /* the glow: a wide faint line, since a real blur costs frames */
   setBreath(r, breath);
 }
 function setBreath(r, b){

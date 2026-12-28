@@ -1,0 +1,23 @@
+/* Every button, in three kinds. Loaded last, so this is the one place for how a button looks; its size and place are
+   its own screen's. A new kind of button goes in the list it belongs to.
+     mint pill   the one thing to press on a screen
+     glass pill  a choice, or a lesser action
+     quiet       words only (Back, Pause, End): still a fingertip big */
+.btn-primary,.shlist button.primary,.popok,#player .controls #pSkip,#doneBtn,.fv button.go,.fgo{border:0;border-radius:var(--r-pill);background:var(--accent-mint);color:var(--accent-mint-ink);font-weight:500}
+.swapbtn,.linkbtn,.chiprow button,.gatebtn,.manual button,.gtest button,.wiadd,.wiacts button,.checkin button,.pguide .stg button,.savewarn button,
+.shlist button:not(.primary),.fv #fvAngle button,.fpick button,.pills label{border:0;border-radius:var(--r-pill);background:var(--bg-glass);color:var(--ink);font-weight:500;box-shadow:var(--edge)}
+.stp,.invchips button,.lv-film{border:0;border-radius:50%;background:var(--bg-glass);color:var(--ink);font-weight:400;box-shadow:var(--edge)}
+.btn-quiet,#player .controls button:not(#pSkip),.ptop button,.lswap.lswap,.moreopt.moreopt,.glink,.nudge .no.no,.fv #fvDrop{border:0;background:none;box-shadow:none;color:var(--ink-2);font-weight:500}
+/* picked: brighter glass and ice, so the mint is still the only one */
+:is(.chiprow,.invchips,.fpick,#fvAngle,.stg) button[aria-pressed="true"],.pills label:has(input:checked){background:var(--bg-glass-strong);color:var(--accent-ice);box-shadow:inset 0 0 0 1px var(--accent-ice)}
+/* one track, cut into parts: Home or Gym, A or B, reps left, how hard */
+.seg,.feel.rir,.rpegrid{border-radius:var(--r-pill);background:var(--bg-glass);box-shadow:var(--edge);overflow:hidden}
+.seg button[aria-pressed="true"]{background:var(--bg-glass-strong);color:var(--ink);box-shadow:var(--edge)}
+.feel.rir button,.rpegrid button{border:0;border-radius:0;background:none;color:var(--ink);font-weight:400}
+.feel.rir button+button,.rpegrid button+button{box-shadow:-1px 0 0 var(--line)}
+.feel.rir button[aria-pressed="true"],.rpegrid button[aria-pressed="true"]{background:var(--bg-glass-strong);color:var(--accent-ice);font-weight:500}
+/* pressed: it gives a little */
+button,.pills label{transition:transform .12s ease-out;touch-action:manipulation}
+button:active,.pills label:active{transform:scale(.97)}
+button:disabled{opacity:.4}
+.lv-cueb:active,.drir:active{transform:none}

@@ -24,7 +24,7 @@ Each folder is a layer. A file imports from its own folder or from a layer below
 | `js/sync/` | Data from outside services: WHOOP's numbers onto your sessions, through the sync server in `worker/`; the weather at the park. |
 | `js/player/` | The running session: the clock and step-to-step flow (`session.js`), the figure (`figure.js` draws it, `body.js` is its shapes), where the breath is (`breath.js`, which the ring and the sounds both follow), sound, the camera (`camera.js`) and filming a set with it (`filming.js`), what the step shows (`view.js`, `runView.js` for cardio steps, `liftView.js` for sets and the rests between rounds), the sheets, the buttons. |
 | `js/ui/` | The home screen, one file per section, and the done screen. `home.js` redraws all of it on `state:changed`. |
-| `css/` | `tokens`, `controls`, then one file per screen (`ring.css` is the clock the player's views share). The colors (one dark palette, what each means is noted there) and type are in `tokens`: titles light, card titles medium at 19px, what you read regular; corners 12px on cards, 8px on buttons and fields, 6px on tags. `bevel.css` comes last: it raises whatever can be pressed, so a new kind of button goes in its list. |
+| `css/` | `tokens`, `controls`, then one file per screen (`ring.css` is the clock the player's views share). The colors, the three fonts and what each is for are in `tokens`. `buttons.css` comes last: every button is a mint pill, a glass pill or quiet words, so a new kind of button goes in one of its lists. |
 
 Where things go:
 - A new exercise: `engine/exercises.js`, then the slot that uses it in `engine/strength.js`. Stages or form cues for it: `data/guide.js` (`GUIDE`, `CUES`). Its weight ratio: `progress/weights.js`. The muscles it works: `data/muscles.js`, which lights them on the figure (`check.mjs` fails without it).
@@ -59,7 +59,7 @@ Dumbbells: `useDb` in `engine/context.js` is the one answer to "are there any to
 | Run | What it checks |
 |---|---|
 | `python3 tools/test/sessions.py [names]` | Whole sessions, start to finish: gym, home, yoga, mix, stair and Peloton 4x4, and the six quick ones. |
-| `python3 tools/test/lifting.py` | The set sheet and Swap: what's logged, 0 reps, a swap on a rest, picking a killed session back up. |
+| `python3 tools/test/lifting.py` | The set sheet and Swap: what's logged, 0 reps, a swap on a rest, +15s, picking a killed session back up. |
 | `python3 tools/test/nodb.py` | Dumbbells off, by the switch at home and the bench chip at the gym: the plan changes at once and the session has none. |
 | `python3 tools/test/ab.py` | Workout A or B, at home and at the gym: both to pick from, the session is the one picked, next time it's the other. |
 | `python3 tools/test/clock.py` | The ring only goes clockwise, a new lap for each phase; halfway sounds once, on time; the breath; in and out by turns at one pace; the ticks at Start; a stall and time away. |
@@ -73,17 +73,19 @@ They can't say how an iPhone behaves: sound, the camera and the screen's edges n
 
 ## Settled: don't reopen without being asked
 
-- One look, no choice of looks. One dark palette of blue and green, red for hard; no gold, orange or magenta.
-- IBM Plex Sans, nothing heavier than 500: no rounded or bold type.
-- The ring is the clock: big, thin line, one size within a view. It only goes clockwise: each phase is a new lap in its own color (blue rest, white 3-2-1, green work) over the last one, dimmed. In a flow the thin line is one lap a breath, in then out. Never back and forth. The figure is the sculpted one with its working muscles lit.
+- One look, no choice of looks (v98, his spec, Dec 28): near-black, frosted glass and hairlines. **Mint** (`--accent-mint`) is only the one thing to press on a screen, the clock while you work, progress that's good, and small status dots. **Ice** (`--accent-ice`) is a number to read, rest, and what's picked. Red only hard, stop or filming. No royal blue, bright green, solid navy cards, gold, orange or magenta.
+- Newsreader for a screen's title, the day and a move's name; IBM Plex Sans for the rest; IBM Plex Mono for numbers on Progress and in Settings. Nothing heavier than 500: what matters more is serif, bigger or ice, not bolder.
+- Back, Pause, the sound and End are quiet words, no boxes. Today has no Start bar: Start is in the card with today's session. Options off in Settings are one line, not tiles.
+- The ring is the clock: big, thin line, one size within a view. It only goes clockwise: each phase is a new lap in its own color (ice rest, white 3-2-1, mint work) over the last one, dimmed. In a flow the thin line is one lap a breath, in then out. Never back and forth. The figure is the sculpted one with its working muscles lit.
 - Sounds, picked by ear Dec 25: plain steady notes. 3-2-1 and GO are the first set's; halfway is two soft notes, higher then lower; the end of a set is three small steps down; the breath is a long low bell, higher in, lower out, as long as the breath. No sirens (sliding notes) and no waves (hiss). 3-2-1 is quick (`BEAT`).
 - Breath: one pace, 4 s in and 4 s out. Every flow and standing pose starts on an in and ends on an out, so it alternates throughout; box breathing sounds the in and the out, not the holds; long holds (pigeon, savasana) stay quiet. No end-of-step beeps over a breath.
 - A gap in the clock with the app in view is the phone stalling: carry on from where it stopped. Out of sight, or on a ride, catch up.
 - Halfway sounds on every set and timed hold (`halfAt()` in `engine/steps.js`). No beeps during capoeira moves, only the count in and out.
 - The cool-down offer always has an easy ride before the stretches, when there's a bike. It's logged, and asks for no numbers.
 - One spacing scale (`--s-4` to `--s-48`) and one set of type sizes (`--t-…`), in `tokens.css`: no loose px for either. Nothing under 15px anywhere he reads, and every control is at least 44px (`--tap`).
+- A rest: the countdown has the ring (with the figure when there's something to do), the next lift leads the card under it, and +15s is where the sound button was.
 - Few words. No trivia, no explaining, no underlined links, no second button for something Swap or Next already does.
-- Today: one suggestion and up to three others in place, never on another page; the week above the session; exercises in folds by type.
+- Today: today's session in a card, four others two by two, the rest under a line, never on another page; the week above the session; exercises in folds by type.
 - Filming: the button is in the cue card. The clock waits while you get in frame, then 10 seconds to walk back; it records from just before GO to the set's end, never the microphone. The clip comes up on the rest, and is kept nowhere but Photos.
 - Quick sessions don't jump and never count as the day's workout.
 - No screen for editing past sessions: a wrong one is fixed with a one-off migration.

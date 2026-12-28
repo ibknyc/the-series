@@ -7,7 +7,7 @@ import { logW } from "../progress/weights.js";
 import { P } from "./state.js";
 import { hush } from "./audio.js";
 import { showStep, renderSound } from "./view.js";
-import { setRun, wake, tap, back, retotal, upToDate } from "./session.js";
+import { setRun, wake, tap, back, retotal, upToDate, moreRest } from "./session.js";
 import { openSwap } from "./swapSheet.js";
 import { openExit } from "./exitSheet.js";
 import { openExtra } from "./extraSheet.js";
@@ -24,6 +24,7 @@ export function initControls(){
   $("pPlay").onclick=()=>{ if (!upToDate()) return; setRun(!P.run); if (P.run) wake(true); };
   $("pSkip").onclick=()=>tap();
   $("pPrev").onclick=()=>back();
+  $("pMore").onclick=()=>moreRest(15);
   $("pPlus").onclick=plusRound;
   $("pSwap").onclick=()=>openSwap();
   $("pExit").onclick=()=>openExit();

@@ -23,6 +23,8 @@ import { isRunStep, paintRun, REPAINT_MS, earlyTap, armed } from "./runView.js";
 import { isLiftStep, paintLift } from "./liftView.js";
 
 function subAt(step,t){ let c=0; for(let j=0;j<step.seq.length;j++){ c+=step.seq[j].t; if (t<c) return j; } return step.seq.length-1; }
+/* a bit more rest */
+export function moreRest(secs){ if (!upToDate() || !P.steps[P.i].isRest) return; edit({op:"longer", at:P.i, secs, from:Math.round(P.t*10)/10}); }
 export const retotal = () => { P.total = total(P.steps); P.lastSec=-1; };
 /* a change to the session as it runs (ride or jog, another climb, end the loop): made, and kept with the
    live record so it's made again if the phone kills the app (resume) */
@@ -245,7 +247,7 @@ function frame(now){
     $("pLeft").textContent = pr.loop && pr.where==="after" ? "Loop done" : Math.max(0,Math.round((pr.all-pr.done)/60))+" min"+(pr.loop?" loop":"");
   }
   /* the ring's lap: a new one each time the step or what it's doing changes */
-  const phase = racing ? "count" : cs.isRest ? "rest" : "work", lap={id:`${P.i}.${phase}`, phase};
+  const phase = racing ? "count" : cs.isRest ? "rest" : "work", lap={id:`${P.i}.${phase}.${cs.from||0}`, phase};
   if (runMode){ const pr=progressOf(P.steps, P.i, P.t); paintRun(cs, P.t, {racing, countdown:countAt(cdRem), left:pr.all-pr.done}); }
   else if (isLiftStep(cs)) paintLift(cs, P.t, {racing, countdown:countAt(cdRem), lap});
   else {

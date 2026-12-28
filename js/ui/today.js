@@ -1,5 +1,5 @@
-/* The top of Today: the day, your recovery, where you are, and what to do: one suggestion with its reason,
-   three others, and the rest under More. Also the day's switches (second session, the machines' order), under "Change today". */
+/* The top of Today: the day, your recovery, where you are, and what to do: today's session in a card,
+   four others, and the rest under More. Also the day's switches (second session, the machines' order), under "Change today". */
 import { $, seg, icon, reveal } from "../util/dom.js";
 import { today } from "../util/time.js";
 import { st, save, commit } from "../store.js";
@@ -12,7 +12,7 @@ import { sessionFor, loggedToday, isSecond, abNext, cardioAvailable } from "../p
 import { syncLoc, setLocToday } from "../progress/schedule.js";
 import { syncRec, tapRec, whoopToday, recBand } from "../progress/recovery.js";
 import { whoopOn, whoopState } from "../sync/whoop.js";
-import { available, switchedOff, currentOption, applyOption, picked, overFor, suggestions, topFour } from "../progress/suggest.js";
+import { switchedOff, currentOption, applyOption, picked, overFor, suggestions, others } from "../progress/suggest.js";
 import { weather, refreshWeather } from "../sync/weather.js";
 
 const PLACES=[{id:"home",name:"Home"},{id:"gym",name:"Gym"}];
@@ -32,26 +32,24 @@ function settle(sug){
   if (!cur || cur.id!==top.id || !mine){ applyOption(top, true); save(); }
   return top;
 }
-/* the suggestion is wide, with its reason; the others are tiles. held = why one was pushed down today */
-function pickBtn(x, cur, lead){
-  const o=x.opt, b=document.createElement("button"), m=mins(o); b.type="button"; b.className="pick"+(lead?" lead":""); b.setAttribute("aria-pressed", String(o.id===cur.id));
-  b.innerHTML = `${icon(ICONS[o.icon], lead?44:32)}<span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span>`
-    + (lead ? `<span class="why">Suggested. ${x.why}</span>` : x.held ? `<span class="held">${x.held}</span>` : "");
+/* a tile. sug = the app would pick this one: a dot and the reason. held = why one was pushed down today */
+function pickBtn(x, sug){
+  const o=x.opt, b=document.createElement("button"), m=mins(o); b.type="button"; b.className="pick";
+  b.innerHTML = `${icon(ICONS[o.icon], 28)}<span class="nm">${o.name}</span><span class="mn">${m ? m+" min" : ""}</span>`
+    + (sug ? `<span class="held sug">${x.why}</span>` : x.held ? `<span class="held">${x.held}</span>` : "");
   b.onclick=pick(o); return b;
 }
+/* today's session is the card at the top (its length and Start: ui/plan.js); under it four others, then the rest */
 function renderPicks(cur, sug){
-  const {four, more}=topFour(sug, cur.id), off=switchedOff(), box=$("picks"); box.innerHTML="";
-  four.forEach((x,i)=>box.appendChild(pickBtn(x, cur, i===0)));
-  if (open) more.forEach(x=>box.appendChild(pickBtn(x, cur)));
-  if (open) off.forEach(o=>{
-    const b=document.createElement("button"); b.type="button"; b.className="pick off";
-    b.innerHTML=`${icon(ICONS[o.icon], 32)}<span class="nm">${o.name}</span><span class="held">Off in Settings</span>`;
-    b.onclick=()=>{ emit("tab:show", "tabSettings"); reveal($("eqSeg")); };
-    box.appendChild(b);
-  });
-  if (!more.length && !off.length) return;
-  const t=document.createElement("button"); t.type="button"; t.className="linkbtn moreopt"; t.textContent = open ? "Fewer" : "More"; t.setAttribute("aria-expanded", String(open));
-  t.onclick=()=>{ open=!open; renderPicks(cur, sug); }; box.appendChild(t);
+  const {four, more}=others(sug, cur.id), off=switchedOff(), box=$("picks"), top=sug[0], mine=sug.find(x=>x.opt.id===cur.id)||top;
+  $("heroNm").textContent=cur.name; $("heroWhy").classList.toggle("sug", mine===top);
+  $("heroWhy").textContent = mine===top ? `Suggested. ${top.why}` : mine.held || "Your pick";
+  box.innerHTML=""; const tile=x=>box.appendChild(pickBtn(x, x===top));
+  four.forEach(tile); if (open) more.forEach(tile);
+  const line=(text, fn)=>{ const t=document.createElement("button"); t.type="button"; t.className="moreopt"; t.textContent=text; t.onclick=fn; box.appendChild(t); return t; };
+  if (more.length) line(open ? "Fewer" : `${more.length} more`, ()=>{ open=!open; renderPicks(cur, sug); }).setAttribute("aria-expanded", String(open));
+  /* switched off in Settings: one line, not a tile each */
+  if (off.length) line(`+ ${off.length} hidden in Settings`, ()=>{ emit("tab:show", "tabSettings"); reveal($("eqSeg")); });
 }
 function renderHead(){
   $("todayDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"short"});

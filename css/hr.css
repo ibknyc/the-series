@@ -1,7 +1,7 @@
 /* The heart rate test page (hr.html): the run view's dark look and colors, on a page of its own. */
-:root{--bg:#05070d;--ink:#f4f6fb;--ink-2:#aab5cd;--card:#141a2b;--line:#2b3450;--accent:#25c685;
-  --hard:#ff4d61;--steady:#35c3ff;--easy:#7ff0c4;--rest:#4f8cff;--c:var(--ink-2);
-  --r:7px;--r-s:5px;--display:"IBM Plex Sans",system-ui,sans-serif;--body:var(--display);color-scheme:dark}
+:root{--bg:#070b12;--ink:#eef3f8;--ink-2:#a3b2c4;--card:#121a26;--line:#26313f;--accent:#68d8b0;
+  --hard:#ff6f7d;--steady:#7fb9e6;--easy:#a9ead2;--rest:#a8d4f2;--c:var(--ink-2);
+  --r:14px;--r-s:5px;--display:"IBM Plex Sans",system-ui,sans-serif;--body:var(--display);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
 .hr{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--bod
 h1{margin:0;font:300 26px/1.1 var(--display);letter-spacing:-.01em}
 h2{margin:0 0 8px;font:500 18px/1.2 var(--display)}
 button{font:500 16px/1.2 var(--body);border:0;border-radius:var(--r);padding:14px 16px;background:var(--card);color:var(--ink);cursor:pointer}
-.hr-live button,.hr-nobt button{background:#2b3450}
+.hr-live button,.hr-nobt button{background:#1d2938}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .hr-nobt{background:var(--card);border-radius:var(--r-card);padding:16px}

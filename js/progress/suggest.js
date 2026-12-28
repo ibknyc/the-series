@@ -11,7 +11,7 @@ import { missingPatterns } from "./balance.js";
 import { eqToday } from "./gear.js";
 
 export const available = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>!o.needs || eqToday()[o.needs]);
-/* the options this place has that are switched off in Settings' equipment: shown dimmed, so they're never just gone */
+/* the options this place has that are switched off in Settings' equipment: counted on Today, so they're never just gone */
 export const switchedOff = () => OPTIONS[st.loc==="gym" ? "gym" : "home"].filter(o=>o.needs && !eqToday()[o.needs]);
 /* the kind of cardio saved state says, in an option's terms */
 const kind = () => st.loc==="gym" ? (["easy","peloton"].includes(gymMode()) ? gymMode() : null) : (st.cMode||null);
@@ -66,13 +66,12 @@ export function suggestions({wet=null}={}){
   };
   return available().map((o,i)=>({opt:o, i, ...rank(o)})).sort((a,b)=>b.s-a.s || a.i-b.i).map(({opt,why,held})=>({opt, why, held}));
 }
-/* the four to show: the best, the best of a different kind (lifting, cardio, easy) so it's a real choice, then
-   the next two. The one you picked is always among them. The rest go under More. */
+/* the others beside today's session: the suggestion if you picked something else, the best of a different kind
+   (lifting, cardio, easy) so it's a real choice, then the next best. Four of them; the rest go under More. */
 const family = o => o.lift ? "lift" : o.easy ? "easy" : "cardio";
-export function topFour(sug, curId){
-  const a=sug[0], b=st.rec!=="red" && sug.find(x=>family(x.opt)!==family(a.opt));
-  const order=[a, b, ...sug.filter(x=>x!==a && x!==b)].filter(Boolean), four=order.slice(0,4);
-  const cur=order.find(x=>x.opt.id===curId);
-  if (cur && !four.includes(cur)) four[3]=cur;
-  return {four, more:order.filter(x=>!four.includes(x))};
+export function others(sug, curId){
+  const rest=sug.filter(x=>x.opt.id!==curId), a=rest[0], cur=sug.find(x=>x.opt.id===curId)||sug[0];
+  const b=st.rec!=="red" && a && family(a.opt)===family(cur.opt) && rest.find(x=>family(x.opt)!==family(cur.opt));
+  const order=[a, b, ...rest.filter(x=>x!==a && x!==b)].filter(Boolean);
+  return {four:order.slice(0,4), more:order.slice(4)};
 }

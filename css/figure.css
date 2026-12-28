@@ -1,8 +1,8 @@
-/* The figure (player/figure.js): a slate body with the working muscles lit. Mint: the main ones. Blue: helping.
-   Sky: being stretched. The glow is a soft edge on the shape itself; a real blur would cost frames on a phone. */
-#fig{--mint:#6ee7c8;--cobalt:#5b7cff;--sky:#5db2fa;overflow:hidden}
-#figNear stop:first-child{stop-color:#93a6cc} #figNear stop:last-child{stop-color:#6377a0}
-#figFar stop:first-child{stop-color:#46557a} #figFar stop:last-child{stop-color:#364361}
+/* The figure (player/figure.js): a slate body with the working muscles lit. Mint: the main ones. Ice: helping.
+   Pale: being stretched. The glow is a soft edge on the shape itself; a real blur would cost frames on a phone. */
+#fig{--mint:#68d8b0;--cobalt:#86b4dc;--sky:#c4def3;overflow:hidden}
+#figNear stop:first-child{stop-color:#8495ad} #figNear stop:last-child{stop-color:#55667f}
+#figFar stop:first-child{stop-color:#3b4a5e} #figFar stop:last-child{stop-color:#2c3949}
 .edge{fill:var(--bg);stroke:var(--bg);stroke-width:2;stroke-linejoin:round}
 .bod{fill:url(#figNear)}
 .bod.far{fill:url(#figFar)}

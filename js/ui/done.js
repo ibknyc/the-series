@@ -23,7 +23,7 @@ function renderDoneSets(id){
   const groups=[]; rows.forEach(r=>{ const k=r.exercise+"|"+r.set_no; let g=groups.find(x=>x.k===k); if (!g){ g={k, rows:[]}; groups.push(g); } g.rows.push(r); });
   const blanks = () => groups.filter(g=>g.rows[0].RIR===""||g.rows[0].RIR===undefined).length;
   const line = () => { const n=blanks(), b=$("doneRir"); b.hidden=!groups.length; b.classList.toggle("warn", n>0);
-    b.innerHTML = n ? `<span><b>${n} set${n>1?"s":""}</b> with no reps in reserve</span><em>Fill in</em>` : `<span>Reps in reserve: all ${groups.length} sets</span><em>Check</em>`; };
+    b.innerHTML = n ? `<span><b>${n} set${n>1?"s":""}</b> with no reps in reserve</span><em>Fill in</em>` : `<span>Reps in reserve: ${groups.length===1?"1 set":`all ${groups.length} sets`}</span><em>Check</em>`; };
   box.hidden=true; $("doneRir").setAttribute("aria-expanded","false"); line();
   $("doneRir").onclick=()=>{ box.hidden=!box.hidden; $("doneRir").setAttribute("aria-expanded", String(!box.hidden)); };
   groups.forEach(g=>{
@@ -50,6 +50,8 @@ const EFFORT_FIELDS = {doneStrain:"strain", doneHrAvg:"hrAvg", doneHrMax:"hrMax"
 const num = (v, d=0) => v===undefined || v==="" || v===null || isNaN(+v) ? "—" : (+v).toFixed(d);
 function renderNums(entry){
   const e=entry||{}; $("dnStrain").textContent=num(e.strain,1); $("dnZ45").textContent=num(e.z45,1); $("dnMax").textContent=num(e.hrMax);
+  /* the hard minutes, big beside the total, once they're known */
+  $("doneHardP").hidden = num(e.z45)==="—"; $("doneHard").textContent=num(e.z45);
 }
 function renderEffort(entry){
   Object.entries(EFFORT_FIELDS).forEach(([id,k])=>{ $(id).value = entry && entry[k]!==undefined ? entry[k] : ""; });
@@ -58,11 +60,11 @@ function renderEffort(entry){
   box.hidden=!prev;
   if (prev) box.textContent = `Last ${TYPE_NAME[prev.t]} ${prev.l==="gym"?"at the gym":"at home"} (${prev.d.slice(5)}): ${effortLine(prev)}.`;
 }
-/* "46 min · 21 sets · 38 min of cardio", and whether it was cut short */
-function stats({entry, partial, mins}){
+/* "21 sets · 38 min of cardio", and whether it was cut short */
+function stats({entry, partial}){
   const id=entry && entry.id, sets=new Set(st.sets.filter(r=>r.session_id===id && r.block==="main").map(r=>r.exercise+"|"+r.set_no+"|"+r.side)).size;
   const cmin=Math.round(st.cardio.filter(r=>r.session_id===id && r.part!=="warmup" && r.part!=="cooldown").reduce((a,r)=>a+(+r.seconds||0),0)/60);
-  return [`${mins} min`, sets ? `${sets} sets` : "", cmin ? `${cmin} min of cardio` : "", partial ? "logged as partial" : ""].filter(Boolean).join(" · ");
+  return [sets ? `${sets} ${sets===1?"set":"sets"}` : "", cmin ? `${cmin} min of cardio` : "", partial ? "logged as partial" : ""].filter(Boolean).join(" · ");
 }
 const cap = t => t ? t[0].toUpperCase()+t.slice(1) : "";
 const kick = (entry, type) => [new Date().toLocaleDateString("en-US",{weekday:"long"}), [cap(TYPE_NAME[type]), entry ? (entry.l==="gym" ? "gym" : "home") : ""].filter(Boolean).join(", ")].join(" · ");
@@ -108,7 +110,7 @@ function renderDone(ses){
   $("done").classList.toggle("brief", quick);   /* a quick one: what you did, and out (css/done.css) */
   doneId = entry && entry.id;
   $("doneKick").textContent=kick(entry, type);
-  $("doneStats").textContent=stats(ses);
+  $("doneMin").textContent=ses.mins; $("doneStats").textContent=stats(ses);
   renderRpe(entry);
   $("doneNotes").value = entry && entry.notes || "";
   const linked=whoopMode();
@@ -119,7 +121,7 @@ function renderDone(ses){
   const hint=$("doneWhoop"); hint.hidden = !entry || linked;
   if (entry) hint.textContent = `In WHOOP: one ${whoop} activity, ${entry.start}–${entry.end}. If WHOOP split it or picked it up on its own, merge or edit it to match.`;
   show("done");
-  document.querySelector("#done h1").textContent = partial ? "Logged." : "Practice done.";
+  document.querySelector("#done h1").textContent = partial ? "Logged" : "Practice done";
   if (!quick) lookUpWhoop(doneId);
 }
 export function initDone(){

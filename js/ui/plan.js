@@ -1,5 +1,5 @@
 /* Today's session: the note above it when something's worth saying, the session by type of work (each a fold,
-   with the lifts, their weights and Swap inside), and the Start button. */
+   with the lifts, their weights and Swap inside), and the length and Start on today's card. */
 import { $, seg } from "../util/dom.js";
 import { st, commit, changed, live } from "../store.js";
 import { BLOCKS, TYPE_NAME } from "../data/catalog.js";
@@ -101,8 +101,9 @@ export function renderPlan(){
   $("pbH").textContent = opt ? opt.name : "Today's session";
   /* a session the phone closed is still open: the big button picks it up. Starting fresh from here lost the
      Dec 9 ride; to start over, log the open one first ("Log it as partial" above). */
-  $("startBtn").textContent = r ? `Resume ${r.name} · ${Math.round((Date.now()-r.startedAt)/60000)} min in`
-    : `Start ${opt ? opt.name : TYPE_NAME[st.type]} · ${Math.round(planned(steps)/60)} min`;
+  const name=opt ? opt.name : TYPE_NAME[st.type], len=Math.round(planned(steps)/60);
+  $("startBtn").textContent = r ? "Resume" : "Start"; $("startBtn").setAttribute("aria-label", r ? `Resume at ${r.name}` : `Start ${name}, ${len} minutes`);
+  $("heroMn").textContent = r ? `${r.name}, ${Math.round((Date.now()-r.startedAt)/60000)} min in` : `${len} min`;
   $("whoopHint").innerHTML = `Start WHOOP as <b>${whoopFor(st.type, st.loc, steps)}</b>`;
 }
 export function initPlan(){
