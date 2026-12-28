@@ -47,7 +47,7 @@ async def main():
         await pg.screenshot(path=str(OUT/"ring-count.png")); ok("no errors", errs, []); await pg.context.close()
 
         pg, errs, ev = await page(b, state("yoga", "home", sound=1)); await pg.evaluate(SPY); await pg.click("#startBtn"); await pg.wait_for_timeout(1200)
-        await ev("X.go(P.steps.findIndex(s=>/^Sun/.test(s.name)||s.seq.some(q=>/^Inhale/.test(q.label)))); P.gap=0; P.t=0"); await pg.evaluate("H.length=0")
+        await ev("H.length=0; X.go(P.steps.findIndex(s=>/^Sun/.test(s.name)||s.seq.some(q=>/^Inhale/.test(q.label)))); P.gap=0; P.t=0")
         fr = await pg.evaluate(WATCH, 19000); flow = [x for x in fr if x[4]]
         ok("the breath line goes forward, in and out", [forward(flow, 2, 4), forward(flow, 3, 4)], [True, True]); ok("through several halves", len({x[4] for x in flow}) >= 3)
         await pg.screenshot(path=str(OUT/"ring-breath.png")); h = await heard(pg)
