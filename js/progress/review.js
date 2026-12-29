@@ -20,8 +20,7 @@ export function reviewSession(id){
   /* FTP test: 95% of the 20-minute average becomes your FTP */
   const ft=(st.cardio||[]).find(r=>r.session_id===id && ftpOf(r));
   if (ft){ const old=st.ftp, nf=ftpOf(ft); st.ftp=nf; st.ftpDate=today(); save(); add(`New FTP: ${nf} W${old?` (was ${old}, ${nf>=old?"+":""}${nf-old})`:""}. Your Power Zone targets update from here.`); }
-  const dh = st.sets.filter(r=>r.session_id===id && r.exercise==="Dead hang");
-  if (dh.length){ const b=Math.max(...dh.map(r=>+r.reps_or_seconds||0)); add(`Dead hang best today: ${fmtSecs(b)}.`); }
+  /* the dead hang's best is in the done screen's recap (progress/recap.js), so it isn't repeated here */
   /* crow: a best hold that meets this phase's test */
   const cr = st.sets.filter(r=>r.session_id===id && r.exercise==="Crow");
   if (cr.length){
