@@ -1,19 +1,21 @@
-/* The screen after a session, shorter since Dec 17: what changes next time, WHOOP's numbers (the fields
-   for typing them in open behind "Edit manually", or straight away when WHOOP isn't connected), how hard it
-   was, and the reps in reserve only as a line unless one is missing. */
+/* The screen after a session: the time and hard minutes, a recap of each exercise's best set, what changes
+   next time, WHOOP's numbers (they come in by themselves once WHOOP scores the session; nothing to type),
+   how hard it was, and the reps in reserve only as a line unless one is missing. */
 import { $ } from "../util/dom.js";
 import { on } from "../util/bus.js";
-import { show } from "../util/screens.js";
+import { show, showing } from "../util/screens.js";
 import { st, save, changed } from "../store.js";
 import { TYPE_NAME } from "../data/catalog.js";
 import { entryById } from "../log/entries.js";
 import { reviewSession, nextWeights } from "../progress/review.js";
-import { setEffort, lastComparable, effortLine } from "../progress/effort.js";
+import { lastComparable, effortLine } from "../progress/effort.js";
+import { recap } from "../progress/recap.js";
 import { exportZip } from "../export/index.js";
 import { openExtra } from "../player/extraSheet.js";
 import { whoopOn, whoopState, syncWhoop } from "../sync/whoop.js";
 
-let doneId = null;
+let doneId = null, waitTimer = 0, tries = 0;
+const WAIT = 60e3, TRIES = 30;   /* look in WHOOP once a minute for half an hour while this screen is up */
 
 /* every lifted set from this session, with its RIR editable after the fact. Folded behind one line that
    says how many have none; open by itself only when it's opened. */
@@ -45,7 +47,6 @@ function renderRpe(entry){
     b.onclick=()=>{ rg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); const e=entryById(doneId); if (e){ e.rpe=n; save(); } };
     rg.appendChild(b); }
 }
-const EFFORT_FIELDS = {doneStrain:"strain", doneHrAvg:"hrAvg", doneHrMax:"hrMax", doneZ45:"z45"};
 /* how the last session of this kind compared, so today's numbers mean something */
 const num = (v, d=0) => v===undefined || v==="" || v===null || isNaN(+v) ? "—" : (+v).toFixed(d);
 function renderNums(entry){
@@ -53,12 +54,23 @@ function renderNums(entry){
   /* the hard minutes, big beside the total, once they're known */
   $("doneHardP").hidden = num(e.z45)==="—"; $("doneHard").textContent=num(e.z45);
 }
+/* WHOOP's numbers once they're in, with how the last session of this kind compared; nothing until then */
 function renderEffort(entry){
-  Object.entries(EFFORT_FIELDS).forEach(([id,k])=>{ $(id).value = entry && entry[k]!==undefined ? entry[k] : ""; });
   renderNums(entry);
-  const prev = entry && lastComparable(entry), box=$("doneCompare");
+  const has = !!entry && (!!entry.wId || ["strain","z45","hrMax"].some(k=>num(entry[k])!=="—"));
+  $("doneNums").hidden=!has;
+  const prev = has && lastComparable(entry), box=$("doneCompare");
   box.hidden=!prev;
   if (prev) box.textContent = `Last ${TYPE_NAME[prev.t]} ${prev.l==="gym"?"at the gym":"at home"} (${prev.d.slice(5)}): ${effortLine(prev)}.`;
+}
+/* each exercise's best set today, and whether it beat last time */
+function renderRecap(id){
+  const ul=$("doneRecap"), rows=id ? recap(id) : []; ul.innerHTML="";
+  rows.forEach(r=>{ const li=document.createElement("li"); li.innerHTML="<span></span><b></b>";
+    li.querySelector("span").textContent=r.name; li.querySelector("b").textContent=r.top;
+    if (r.up){ const i=document.createElement("i"); i.textContent="up"; li.appendChild(i); }
+    ul.appendChild(li); });
+  ul.hidden=!rows.length;
 }
 /* "21 sets · 38 min of cardio", and whether it was cut short */
 function stats({entry, partial}){
@@ -75,62 +87,45 @@ function renderNext(id, tracks){
   items.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; ul.appendChild(li); });
   $("doneNext").hidden=!items.length;
 }
-/* connected: the numbers, typing behind "Edit manually". Not connected: the fields are the way in. */
-function whoopMode(){
-  const linked = whoopOn() && whoopState().connected;
-  $("doneWhH").textContent = linked ? "From WHOOP" : "WHOOP numbers, optional";
-  $("doneEditW").hidden=!linked; $("doneNums").hidden=!linked; $("doneEffort").hidden=linked;
-  $("doneEditW").setAttribute("aria-expanded","false");
-  return linked;
-}
-/* WHOOP's numbers for this session, if WHOOP is connected. Right after a session WHOOP often hasn't
-   scored it yet; then it fills in the next time the app opens, or on Check again. */
-const WHOOP_SAYS = {
-  filled: e => `Filled in from WHOOP${e.wSport ? ` (${e.wSport})` : ""}.`,
-  pending: () => "WHOOP hasn't scored this one yet. It fills in the next time you open the app, or check again in a few minutes.",
-  missing: () => "No WHOOP activity matches this session yet. If one is still running in WHOOP, end it, then check again.",
-  error: () => "Couldn't reach WHOOP just now. It'll try again the next time you open the app.",
-  reconnect: () => "WHOOP needs you to connect again, under WHOOP on the home screen."
-};
+/* WHOOP's numbers for this session, when WHOOP is connected. Right after a session WHOOP often hasn't
+   scored it yet, so this looks again by itself: once a minute while the screen is up, and when you come back
+   to the app. One quiet line until they're in; past this screen, the next time the app opens fills it in. */
+const linked = () => whoopOn() && whoopState().connected;
+const stopWaiting = () => { clearTimeout(waitTimer); waitTimer=0; };
 async function lookUpWhoop(id){
-  const box=$("doneWhoopSync"); box.hidden = !whoopOn() || !whoopState().connected || !id;
-  if (box.hidden) return;
-  $("doneWhoopMsg").textContent="Looking for this session in WHOOP…"; $("doneWhoopAgain").hidden=true;
+  stopWaiting();
+  const msg=$("doneWhoopMsg"), e0=entryById(id);
+  if (!id || !linked() || (e0 && e0.wId)){ msg.hidden=true; return; }
+  msg.textContent="Waiting on WHOOP"; msg.hidden=false;
   const r=await syncWhoop({ids:[id], force:true}), e=entryById(id);
-  if (id!==doneId) return;
-  const k = r.filled ? "filled" : r.reconnect ? "reconnect" : r.error ? "error" : r.pending ? "pending" : e && e.wId ? "filled" : "missing";
-  $("doneWhoopMsg").textContent=WHOOP_SAYS[k](e||{});
-  $("doneWhoopAgain").hidden = k==="filled" || k==="reconnect";
-  /* the note on matching the WHOOP activity only matters while WHOOP has nothing for this session */
-  $("doneWhoop").hidden = k==="filled";
-  if (k==="filled") renderEffort(e);
+  if (id!==doneId || !showing("done")) return;
+  if (r.reconnect){ msg.textContent="WHOOP needs you to connect again, under WHOOP on the home screen."; return; }
+  if (e && e.wId){ msg.hidden=true; renderEffort(e); return; }
+  if (++tries<TRIES) waitTimer=setTimeout(()=>{ if (id===doneId && showing("done")) lookUpWhoop(id); }, WAIT);
 }
 function renderDone(ses){
-  const {entry, partial, whoop, type, tracks} = ses, quick = type==="quick";
+  const {entry, partial, type, tracks} = ses, quick = type==="quick";
   $("done").classList.toggle("brief", quick);   /* a quick one: what you did, and out (css/done.css) */
   doneId = entry && entry.id;
   $("doneKick").textContent=kick(entry, type);
   $("doneMin").textContent=ses.mins; $("doneStats").textContent=stats(ses);
   renderRpe(entry);
   $("doneNotes").value = entry && entry.notes || "";
-  const linked=whoopMode();
+  $("doneWh").hidden=!linked();   /* no WHOOP, no section: there's nothing to type in */
   renderEffort(entry);
+  renderRecap(doneId);
   renderDoneSets(doneId);
   renderNext(doneId, tracks);
-  /* which WHOOP activity this is, to match it there */
-  const hint=$("doneWhoop"); hint.hidden = !entry || linked;
-  if (entry) hint.textContent = `In WHOOP: one ${whoop} activity, ${entry.start}–${entry.end}. If WHOOP split it or picked it up on its own, merge or edit it to match.`;
   show("done");
   document.querySelector("#done h1").textContent = partial ? "Logged" : "Practice done";
-  if (!quick) lookUpWhoop(doneId);
+  tries=0; if (!quick) lookUpWhoop(doneId);
 }
 export function initDone(){
   on("session:finished", renderDone);
   $("doneNotes").oninput=e=>{ const en=entryById(doneId); if (en){ en.notes=e.target.value; save(); } };
-  Object.entries(EFFORT_FIELDS).forEach(([id,key])=>{ $(id).oninput=e=>{ const en=entryById(doneId); if (en){ setEffort(en, key, e.target.value); save(); renderNums(en); } }; });
-  $("doneEditW").onclick=()=>{ const f=$("doneEffort"); f.hidden=!f.hidden; $("doneEditW").setAttribute("aria-expanded", String(!f.hidden)); };
+  /* back in the app with this screen up: look in WHOOP straight away */
+  document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && doneId && showing("done") && linked()){ tries=0; lookUpWhoop(doneId); } });
   $("doneExp").onclick=()=>{ if (doneId) exportZip(doneId); };
-  $("doneWhoopAgain").onclick=()=>lookUpWhoop(doneId);
   $("doneAdd").onclick=()=>openExtra(doneId, false, ()=>renderDoneSets(doneId));
-  $("doneBtn").onclick=()=>{ show("home"); changed(); window.scrollTo(0,0); };
+  $("doneBtn").onclick=()=>{ stopWaiting(); show("home"); changed(); window.scrollTo(0,0); };
 }

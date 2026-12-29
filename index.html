@@ -379,31 +379,25 @@
 </div></div>
 
 <section id="done" hidden>
-  <!-- the screen after a session (ui/done.js): shorter since Dec 17. What changes next time, WHOOP's numbers
-       (typing them in behind "Edit manually"), how hard it was, reps in reserve only if any are missing -->
+  <!-- the screen after a session (ui/done.js): a recap of what you did, what changes next time, WHOOP's numbers
+       as they come in, how hard it was, reps in reserve only if any are missing -->
   <p class="dkick" id="doneKick"></p>
   <h1>Practice done</h1>
   <div class="dbig"><p><b id="doneMin"></b><span>min</span></p><p class="ice" id="doneHardP" hidden><b id="doneHard"></b><span>hard min</span></p></div>
   <p class="dstats" id="doneStats"></p>
+  <ul class="drecap" id="doneRecap" hidden></ul>
   <div class="cue-card" id="doneNext" hidden>
     <h2 class="dlab">Next time</h2>
     <ul class="dnext" id="doneNextList"></ul>
   </div>
   <div class="dsec" id="doneWh">
-    <div class="dhead"><h2 class="dlab" id="doneWhH">From WHOOP</h2><button class="linkbtn" id="doneEditW" type="button" aria-expanded="false">Edit manually</button></div>
-    <div class="dnums" id="doneNums">
+    <h2 class="dlab">From WHOOP</h2>
+    <div class="dnums" id="doneNums" hidden>
       <div><b id="dnStrain">—</b><span>strain</span></div>
       <div><b id="dnZ45">—</b><span>min in zones 4–5</span></div>
       <div><b id="dnMax">—</b><span>peak heart rate</span></div>
     </div>
-    <div class="shfields" id="doneEffort" hidden>
-      <label class="track"><span>Strain</span><input id="doneStrain" placeholder="–" type="number" inputmode="decimal" min="0" max="21" step="0.1" aria-label="WHOOP strain"></label>
-      <label class="track"><span>Avg HR</span><input id="doneHrAvg" placeholder="–" type="number" inputmode="numeric" min="30" max="230" aria-label="Average heart rate"></label>
-      <label class="track"><span>Max HR</span><input id="doneHrMax" placeholder="–" type="number" inputmode="numeric" min="30" max="230" aria-label="Max heart rate"></label>
-      <label class="track"><span>Hard min</span><input id="doneZ45" placeholder="–" type="number" inputmode="decimal" min="0" max="180" step="0.5" aria-label="Minutes in heart rate zones 4 and 5"></label>
-    </div>
-    <p class="dmsg" id="doneWhoopSync" hidden><span id="doneWhoopMsg"></span> <button class="linkbtn" id="doneWhoopAgain" type="button" hidden>Check again</button></p>
-    <p class="dmsg" id="doneWhoop" hidden></p>
+    <p class="dmsg" id="doneWhoopMsg" hidden></p>
     <p class="dmsg" id="doneCompare" hidden></p>
   </div>
   <h2 class="rpeh">How hard was it? <small>1 easy, 10 all out</small></h2>
