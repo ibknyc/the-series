@@ -7,7 +7,7 @@ import { on } from "../util/bus.js";
 import { today } from "../util/time.js";
 import { showing } from "../util/screens.js";
 import { ICONS } from "../data/options.js";
-import { cuesFor } from "../data/guide.js";
+import { cuesFor, ANGLE } from "../data/guide.js";
 import { isLead } from "../engine/steps.js";
 import { P } from "./state.js";
 import { canFilm, openCamera, closeCamera, record, clipFile, saveClip } from "./camera.js";
@@ -19,8 +19,9 @@ const EARLY=1;      /* the recording starts this long before GO */
 const READY=5;       /* the review makes way this long before the rest ends */
 const ANGLES=[{id:"side", name:"Side"}, {id:"front", name:"Front"}];
 
-/* mode: null | "aim" | "count" (walking back) | "rec". clips: the ones you haven't saved or thrown away, oldest first */
-const F={mode:null, angle:"side", stream:null, rec:null, take:null, timer:0, clips:[], open:null, held:false, asked:0};
+/* mode: null | "aim" | "count" (walking back) | "rec". clips: the ones you haven't saved or thrown away, oldest first.
+   picked: the angle you chose for a lift, which it keeps until the app reloads; until then, its best one (ANGLE) */
+const F={mode:null, angle:"side", picked:{}, stream:null, rec:null, take:null, timer:0, clips:[], open:null, held:false, asked:0};
 const step = () => P.steps[P.i];
 const mss = s => Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 
@@ -46,7 +47,8 @@ const hideScreen = () => { $("filmView").hidden=true; };
 async function aim(){
   const s=step();
   F.mode="aim"; hold(true); screen("aim", s.name, (cuesFor(s)||[]).map(c=>c.c));
-  const angles=()=>seg($("fvAngle"), ANGLES, F.angle, id=>{ F.angle=id; angles(); }); angles();
+  F.angle=F.picked[s.name] || ANGLE[s.name] || F.angle;
+  const angles=()=>seg($("fvAngle"), ANGLES, F.angle, id=>{ F.angle=F.picked[s.name]=id; angles(); }); angles();
   $("fvX").hidden=false; $("fvX").onclick=()=>{ off(); hideScreen(); hold(false); paintBtn(); };
   await camera();
 }

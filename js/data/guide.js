@@ -130,11 +130,15 @@ export const GUIDE = {
    tap. On a machine, a new one every minute. c = the cue on screen, d = the detail. Cues belong to the
    exercise, so they show wherever it appears, and a swap shows the new one's. Keyed by the exercise's name
    in the app, or a cardio machine's id (data/cardio.js). Rower, bench, squat and single-leg RDL are from
-   the Dec 10 videos, the rest from earlier reviews. */
+   the Dec 10 videos; single-leg RDL, single-arm press, Bulgarian split squat and lateral lunge from the
+   Dec 28 clips; the rest from earlier reviews. */
 const CHOP = [
   {c:"Arms long", d:"Keep the arms nearly straight. The turn comes from the hips and torso, not the arms."},
   {c:"Pivot the back foot", d:"Back heel lifts and the hip turns with the chop."},
   {c:"Slow on the return", d:"About 2 seconds back to the start."}];
+/* the lateral lunge's, shared by the knee drive one */
+const LAT_HIPS = {c:"Hips back, then knee", d:"Sit back and to one side, like into a chair. The other leg stays straight, foot flat."};
+const LAT_CHEST = {c:"Chest up, bell on the breastbone", d:"Don't let the chest fold or the bell drop to the belly. 2 seconds down, thigh near parallel."};
 export const CUES = {
   rower: [
     {c:"Push 1, glide back 2", d:"Quick leg drive, then take twice as long sliding back. Same effort, rate drops from about 24 to about 20."},
@@ -149,24 +153,22 @@ export const CUES = {
     {c:"3 seconds down", d:"Sit down slowly, then drive up. Now about 1 second down. At 35–40 lb, tempo is what makes it hard."},
     {c:"Brace, then sit", d:"Big breath and brace before each rep, so the low back doesn't round at the very bottom."}],
   "Single-leg RDL": [
-    {c:"Eyes on the floor ahead", d:"Neck in line with the back. Look at a spot 3–4 ft ahead, not at your feet."},
+    {c:"Back foot off the floor", d:"Lift it all the way. On Dec 28 the toes stayed down most reps, which turns it into a kickstand RDL."},
     {c:"Bell close to the leg", d:"Slide the dumbbell down along the standing leg instead of letting it hang out in front."},
-    {c:"Hips square to the floor", d:"Don't let the back hip open up as the leg goes back. Not yet checked on video."}],
+    {c:"Hips square to the floor", d:"Back toes point at the floor, shoulders level. On Dec 28 the hips opened and the back foot kicked out."}],
   "Single-arm press": [
     {c:"2 seconds down", d:"Slow lowering every rep."},
-    {c:"Elbow forward, down to the jaw", d:"Full range each rep, elbow in front of the body."},
-    {c:"Stand tall, no lean", d:"Ribs down. Don't lean away from the weight."}],
+    {c:"Free hand on your ribs", d:"Not out to the side as a counterweight."},
+    {c:"Finish by your ear", d:"Arm straight up beside the ear at the top. Ribs down, no lean."}],
   "Dumbbell overhead press": [
     {c:"Ribs down, glutes tight", d:"Don't lean back to finish the rep. If the back arches, the weight is too heavy."},
     {c:"Elbows a little forward", d:"Bells start at the shoulders with the elbows just in front of the body, not flared straight out."},
     {c:"2 seconds down", d:"Lower to the shoulders under control, then press straight up."}],
   "Lateral lunge": [
-    {c:"Hips back, not down", d:"Sit back like there's a chair behind you. The knee stays over the foot."},
-    {c:"Whole foot on the floor", d:"Heel stays down on the leg you sit into. If it lifts, step a little shorter."},
-    {c:"Other leg long", d:"Keep it straight, foot flat, chest up."}],
+    {c:"Feet wide, stay there", d:"Start about twice shoulder width and keep both feet planted the whole set. No hopping in and out."},
+    LAT_HIPS, LAT_CHEST],
   "Lateral lunge, knee drive": [
-    {c:"Hips back, not down", d:"Sit back like there's a chair behind you. The knee stays over the foot."},
-    {c:"Whole foot on the floor", d:"Heel stays down on the leg you sit into. If it lifts, step a little shorter."},
+    LAT_HIPS, LAT_CHEST,
     {c:"Push, then pause", d:"Drive off the bent leg and hold the knee at hip height for a beat before the next rep."}],
   /* from each move's own instructions, the August form photos (the bridge and the low lunge), and Neon's muscle map (capoeira, holds) */
   "Dead hang": [{c:"Full grip, neck relaxed", d:"Let the bar sit deep in the hand and let the body hang long."}, {c:"Breathe into the ribs", d:"Slow breaths through the nose. Hold until the grip goes, then tap I'm done."}],
@@ -186,7 +188,10 @@ export const CUES = {
   "Renegade row": [{c:"Hips square to the floor", d:"Feet wide. Row without rocking side to side."}, {c:"Slow, one side at a time", d:"Set the bell down before you switch."}],
   "Walking lunges": [{c:"Long steps, chest tall", d:"Bells at your sides."}, {c:"Back knee kisses the floor", d:"Under control, then drive through the front foot."}],
   "Reverse lunge, knee drive": [{c:"Back knee kisses the floor", d:"Step straight back and lower under control."}, {c:"Drive the knee to hip height", d:"Stand all the way up and own the top for a beat."}],
-  "Bulgarian split squat": [{c:"Drop straight down", d:"Front heel planted, a slight forward lean."}, {c:"Knee over the toes", d:"The front knee follows the toes. Push through the middle of the foot."}],
+  "Bulgarian split squat": [
+    {c:"Back foot up", d:"Top of the back foot on a bench, couch or chair, about knee height. On Dec 28 it was on the floor, which makes it a plain split squat."},
+    {c:"Back knee toward the floor", d:"Straight down, torso upright."},
+    {c:"Front knee over the toes", d:"Knee tracks over the middle of the foot, not inward."}],
   "Skater squat": [{c:"Slow all the way down", d:"The back knee lowers toward the floor behind you."}, {c:"Arms forward to balance", d:"Hold the light bell out in front."}],
   "Slow air squat": [{c:"3 seconds down", d:"Then one second up."}, {c:"Heels heavy", d:"Whole foot on the floor, knees over the toes."}],
   "Glute bridge": [{c:"Heels down, ribs down", d:"Press through the heels. Lift with the glutes, not the low back."}, {c:"Hold the top 3 seconds", d:"Straight line from knees to shoulders, no arch."}],
@@ -258,6 +263,9 @@ export const CUES = {
   "Cable woodchop": CHOP,
   "Standing woodchop": CHOP
 };
+/* the angle to film a lift from, where the clips showed one is better: the other is a tap away. From the Dec 28
+   clips: the single-leg RDL's hips show from the front (its back foot from the side). */
+export const ANGLE = {"Single-leg RDL":"front", "Bulgarian split squat":"side", "Single-arm press":"front", "Lateral lunge":"front"};
 CUES["Crow attempts"]=CUES["Crow"]; CUES["Esquiva baixa"]=CUES["Esquiva lateral"];
 /* a step's cues: its exercise's, or on a cardio step its machine's. Without a dumbbell, not the ones about it. */
 const BELL=/\b(dumb)?bells?\b/i;
