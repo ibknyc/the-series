@@ -28,7 +28,7 @@ for (const pg of pages) [...read(pg).matchAll(/(?:href|src)="([^"#:]+)"/g)].map(
   .forEach(f => check(assets.includes(f), `${pg} loads ${f}, which sw.js doesn't cache`));
 
 /* 2. versions */
-const ver = read("js/version.js").match(/APP_VER = "(v\d+)"/)[1], cache = sw.match(/const CACHE = "series-(v\d+)"/)[1];
+const ver = read("js/version.js").match(/APP_VER = "(v[\d.]+)"/)[1], cache = sw.match(/const CACHE = "series-(v[\d.]+)"/)[1];
 check(ver===cache, `APP_VER is ${ver} but the service worker cache is ${cache}`);
 
 /* 3. imports */

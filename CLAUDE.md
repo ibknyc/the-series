@@ -45,7 +45,7 @@ Dumbbells: `useDb` in `engine/context.js` is the one answer to "are there any to
 
 ## Shipping
 
-- Bump `APP_VER` in `js/version.js` and `CACHE` in `sw.js` together on every release.
+- Bump `APP_VER` in `js/version.js` and `CACHE` in `sw.js` together on every release. Versions are numbered 1.0x since Dec 29 2026 (v100 became 1.0, v102 became 1.02): the next is 1.03, not v103.
 - Every file the app loads must be in `ASSETS` in `sw.js`. The service worker caches each version whole, so a missing file means that file never loads.
 - Run `node tools/check.mjs` before pushing. It checks the two rules above, the layer rule, and that the engine still builds the same sessions. If you changed sessions on purpose, run it with `--accept` and commit the new `tools/engine.hash`.
 - Test in a phone-sized browser before pushing: a full session of each affected type, no console errors. The tests are in `tools/test/` (see below).
