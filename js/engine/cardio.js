@@ -20,7 +20,7 @@ export function quickCircuit(mins, {R, G}){
     () => go("Push-ups", "chaturanga", "plank", 2.8, "Body in one line. Knees down once form breaks."),
     () => go("Reverse lunge, knee drive", "splitsquat", "kneeUp", 2.8, "Step back, then drive that knee up as you stand. Switch legs each rep.", true),
     () => go("Mountain climbers", "chaturanga", "plank", 1.4, "Plank, knees in one at a time. Light feet, hips level."),
-    () => go("Lateral lunge", "latB", "mountain", 2.8, "Big step to the side, sit back, push off. Switch sides each rep.", true)
+    () => go("Lateral lunge", "latB", "mountain", 2.8, "Feet wide and planted. Sit back to one side, then the other, each rep.", true)
   ];
   const out=[];
   for (let i=0;i<mins;i++){ out.push(moves[i%moves.length]());
