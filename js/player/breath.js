@@ -3,14 +3,19 @@
    breath sounds both follow this, so they can't disagree. null = the pose doesn't say.
    move: a breath you move on ("Inhale, reach up"), or one you stay in the pose for (a count of breaths). They
    sound different (player/audio.js), so you can tell without looking. */
+import { BR, PAUSE } from "../engine/yoga.js";
+
+/* the still second at the end of a half (engine/yoga.js), when the thin line waits: only in a half long enough to have
+   one, so not in box breathing or the cool-down's moving stretches, which keep their 4 s */
+const stillOf = half => half >= BR+PAUSE-.01 ? PAUSE : 0;
 export function breathAt(q, t){
   const L=(q.label||"").toLowerCase(), many=/(\d+) breaths?\b/.exec(L);
   if (!many && !/breath \d+ of/.test(L)){
     const dir = /inhale/.test(L) ? 1 : /exhale|lower down/.test(L) ? -1 : 0;
-    return dir ? {...part(dir, t/q.t, q.t, 0), move:true} : null;
+    return dir ? {...part(dir, t/(q.t-stillOf(q.t)), q.t, 0), move:true} : null;
   }
   const half=q.t/(many ? +many[1] : 1)/2, k=Math.min(Math.floor(t/half), Math.round(q.t/half)-1);
-  return {...part(k%2 ? -1 : 1, t/half-k, half, k), move:false};
+  return {...part(k%2 ? -1 : 1, (t-k*half)/(half-stillOf(half)), half, k), move:false};
 }
 /* dir: 1 in, -1 out. p: how far through this half, 0 to 1. secs: how long it lasts. n: which half. */
 const part = (dir, p, secs, n) => ({dir, secs, n, p: Math.max(0, Math.min(1, p))});

@@ -14,7 +14,7 @@ import { learnLap } from "../progress/laps.js";
 import { newEntry, closeEntry, entryById, sortLog, touch, discard } from "../log/entries.js";
 import { setRow, cardioRow } from "../log/rows.js";
 import { P } from "./state.js";
-import { CUE, breathCue, priming, say, hush } from "./audio.js";
+import { CUE, breathCue, priming, say, hush, stopCount } from "./audio.js";
 import { setPose, snapPose, drawFigure } from "./figure.js";
 import { showStep, paintPose, clearRings, announce, renderSound } from "./view.js";
 import { breathIn, byBreath } from "./breath.js";
@@ -231,10 +231,11 @@ function frame(now){
   if (racing && P.run){
     const n = countAt(cdRem);
     if (n!==P.lastCue){
-      /* a frame that came late can jump the count from 3 to 1: the skipped beep plays too, just after, so there are
-         always three (only from a count that was running; a session picked up mid-count starts where it is) */
-      const was=P.lastCue, skipped = typeof was==="number" && was<=4 && was-n>1; P.lastCue=n;
-      if (n<=3){ CUE.tick(); if (skipped) setTimeout(()=>{ if (P.run) CUE.tick(); }, 220); } }
+      /* the 3-2-1 is one sound, started on 3, so a late frame or a busy player can't drop a beep (two of three, Dec 30).
+         A count that starts part way (picked up after a sheet or a pause) beeps one number at a time. */
+      const was=P.lastCue; P.lastCue=n;
+      if (n===3 && (was===null || was>3)){ CUE.count(); P.countAt=P.i; }
+      else if (n<=3 && !(was!==null && P.countAt===P.i)) CUE.tick(); }
   }
 
   if (rem!==P.lastSec || racing!==P.lastRacing){
@@ -274,7 +275,7 @@ export const lastStall = () => { try{ return JSON.parse(localStorage.getItem(STA
 function cancelFrame(){ if (P.slowFrame) clearTimeout(P.raf); else cancelAnimationFrame(P.raf); }
 
 /* ---------- start, stop, finish ---------- */
-export function setRun(r){ P.run=r; $("pPlay").textContent=r?"Pause":"Resume"; if (!r) hush(); }
+export function setRun(r){ P.run=r; $("pPlay").textContent=r?"Pause":"Resume"; if (!r){ hush(); stopCount(); P.countAt=-1; P.lastCue=null; } }
 export async function wake(on){ try{ if (on && "wakeLock" in navigator) P.lock=await navigator.wakeLock.request("screen"); else if (!on && P.lock){ await P.lock.release(); P.lock=null; } }catch(e){} }
 function run(){ cancelFrame(); clearRings(); nextFrame(false); }
 
@@ -319,7 +320,7 @@ export function resume(r){
   if (!r.run) setRun(false);
   run();
 }
-function stop(){ live.clear(); cancelFrame(); P.run=false; P.sheet=false; P.lastCue=null; wake(false); hush(); emit("player:stopped"); }
+function stop(){ live.clear(); cancelFrame(); P.run=false; P.sheet=false; P.lastCue=null; P.countAt=-1; stopCount(); wake(false); hush(); emit("player:stopped"); }
 export function finish(partial){
   if (P.workDone) partial=false;   /* only the optional cool-down was left */
   logLeaving(Infinity); stop();

@@ -7,7 +7,8 @@ const s = fs.readFileSync(here("../../js/player/audio.js"), "utf8"), a = s.index
 if (a<0 || b<0) throw new Error("audio.js changed shape: fix the two markers here");
 /* the breath's length comes from the engine (BR in engine/yoga.js) */
 const BR = +/export const BR = ([\d.]+)/.exec(fs.readFileSync(here("../../js/engine/yoga.js"), "utf8"))[1];
-const m = await import("data:text/javascript,"+encodeURIComponent(`const BR=${BR};\n`+s.slice(a,b)+"\nexport {CUE_SPEC,render,SR};"));
+const BEAT = +/export const BEAT = ([\d.]+)/.exec(fs.readFileSync(here("../../js/engine/steps.js"), "utf8"))[1];
+const m = await import("data:text/javascript,"+encodeURIComponent(`const BR=${BR}, BEAT=${BEAT};\n`+s.slice(a,b)+"\nexport {CUE_SPEC,render,SR};"));
 fs.mkdirSync(here("out/"), {recursive:true});
 for (const [k,spec] of Object.entries(m.CUE_SPEC)){
   const x = m.render(spec); let pk=0, e=0; x.forEach(v=>{ pk=Math.max(pk,Math.abs(v)); e+=v*v; });

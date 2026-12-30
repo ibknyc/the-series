@@ -1,29 +1,32 @@
 /* Yoga: arriving, sun salutations, standing poses, core, inversions, closing. */
 import { T, clean, step, hold, sided, repeat } from "./steps.js";
 
-/* One pace all through: 4.6 seconds in, 4.6 out (4 until 1.03, when he asked for a longer breath). Every flow and
+/* One pace all through: 4.6 seconds in, a still second, 4.6 out, a still second (4 in, 4 out until 1.03; the pauses
+   since 1.04). Every flow and
    standing pose starts on an in and ends on an out, so the breath alternates from one to the next (until v92 it
    doubled up, went quiet in planks and warriors, and ran at two speeds). breath.js reads the labels: keep "Inhale",
    "Exhale" or a count of breaths in each. Box breathing keeps its own 4 (BOX). */
 export const BR = 4.6; /* one movement: an inhale or an exhale, in seconds. The breath sounds are as long (player/audio.js) */
+export const PAUSE = 1; /* then a still, silent second at the top of the in and the bottom of the out (1.04) */
+const STEP = BR+PAUSE; /* how long a pose of one half lasts */
 const BOX = 4;
-const FULL = 2*BR; /* a whole breath in a pose you stay in */
+const FULL = 2*STEP; /* a whole breath in a pose you stay in */
 const whole = (pose, name, f) => T(pose, FULL, `${name}, 1 breath`, f);
 const ddBreaths = n => { const o=[]; for(let i=1;i<=n;i++) o.push(T("downdog",FULL,`Down dog, breath ${i} of ${n}`)); return o; };
 /* the plank to down dog every salutation has: in at plank, lower, in, back */
-const vinyasa = () => [T("plank",BR,"Inhale, plank"),T("chaturanga",BR,"Exhale, lower down"),T("updog",BR,"Inhale, upward dog"),T("downdog",BR,"Exhale, down dog")];
+const vinyasa = () => [T("plank",STEP,"Inhale, plank"),T("chaturanga",STEP,"Exhale, lower down"),T("updog",STEP,"Inhale, upward dog"),T("downdog",STEP,"Exhale, down dog")];
 function sunASeq(add, first){
-  const s=[...(first ? [whole("mountain","Mountain")] : []),T("upsalute",BR,"Inhale, reach up"),T("forwardfold",BR,"Exhale, fold"),T("halflift",BR,"Inhale, half lift"),T("plank",BR,"Exhale, step back to plank")];
+  const s=[...(first ? [whole("mountain","Mountain")] : []),T("upsalute",STEP,"Inhale, reach up"),T("forwardfold",STEP,"Exhale, fold"),T("halflift",STEP,"Inhale, half lift"),T("plank",STEP,"Exhale, step back to plank")];
   if (add) for(let i=1;i<=add.pushups;i++) s.push(T("chaturanga",1.5,`Push-up ${i} of ${add.pushups}`),T("plank",1.5,`Push-up ${i} of ${add.pushups}`));
-  s.push(...vinyasa(),...ddBreaths(3),T("halflift",BR,"Inhale, step forward, half lift"),T("forwardfold",BR,"Exhale, fold"),T("upsalute",BR,"Inhale, rise up"),T("mountain",BR,"Exhale, hands to heart"));
+  s.push(...vinyasa(),...ddBreaths(3),T("halflift",STEP,"Inhale, step forward, half lift"),T("forwardfold",STEP,"Exhale, fold"),T("upsalute",STEP,"Inhale, rise up"),T("mountain",STEP,"Exhale, hands to heart"));
   if (add) for(let i=1;i<=add.squats;i++) s.push(T("squat",1.5,`Squat ${i} of ${add.squats}`),T("mountain",1.5,`Squat ${i} of ${add.squats}`));
   return s;
 }
 function sunBSeq(first){
-  return [...(first ? [whole("mountain","Mountain")] : []),T("chair",BR,"Inhale, chair"),T("forwardfold",BR,"Exhale, fold"),T("halflift",BR,"Inhale, half lift"),T("plank",BR,"Exhale, step back to plank"),
+  return [...(first ? [whole("mountain","Mountain")] : []),T("chair",STEP,"Inhale, chair"),T("forwardfold",STEP,"Exhale, fold"),T("halflift",STEP,"Inhale, half lift"),T("plank",STEP,"Exhale, step back to plank"),
     ...vinyasa(),T("warrior1",FULL*2,"Warrior I right, 2 breaths"),...vinyasa(),T("warrior1",FULL*2,"Warrior I left, 2 breaths",true),
     ...vinyasa(),...ddBreaths(3),
-    T("halflift",BR,"Inhale, step forward, half lift"),T("forwardfold",BR,"Exhale, fold"),T("chair",BR,"Inhale, chair"),T("mountain",BR,"Exhale, stand tall")];
+    T("halflift",STEP,"Inhale, step forward, half lift"),T("forwardfold",STEP,"Exhale, fold"),T("chair",STEP,"Inhale, chair"),T("mountain",STEP,"Exhale, stand tall")];
 }
 export function sunA(n, add){
   const out=[];
@@ -64,7 +67,7 @@ export function closing(legsUp, red, short){
 export const arrive = s => step("Box breathing","arrive","In for 4, hold 4, out for 4, hold 4. Arrive before you move.",
   repeat(Math.max(1,Math.round(s/(4*BOX))),()=>[T("seat",BOX,"Inhale"),T("seat",BOX,"Hold"),T("seat",BOX,"Exhale"),T("seat",BOX,"Hold")]));
 export const wrists = () => hold("Wrist prep","table",20,"arrive","Circle both ways, then rock gently over the hands. Your wrists carry this whole practice.");
-export const catcow = () => step("Cat and cow","flow","Move with the breath. Five slow rounds.",repeat(5,()=>[T("cow",BR,"Cow, inhale and lift"),T("cat",BR,"Cat, exhale and round")]),{chips:["5 rounds"]});
+export const catcow = () => step("Cat and cow","flow","Move with the breath. Five slow rounds.",repeat(5,()=>[T("cow",STEP,"Cow, inhale and lift"),T("cat",STEP,"Cat, exhale and round")]),{chips:["5 rounds"]});
 export const downdog = () => step("Down dog","flow","Pedal the heels for the first breath or two, then settle. Bend the knees if the hamstrings round your back.",ddBreaths(4),{chips:["4 breaths"]});
 export const child = () => hold("Child's pose","childs",60,"close","Knees wide, forehead down. A red day practice is still practice.");
 

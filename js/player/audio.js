@@ -1,6 +1,7 @@
 /* Sound: beeps and the spoken cues. st.sound: 0 voice + beeps, 1 beeps only, 2 silent. */
 import { st } from "../store.js";
 import { BR } from "../engine/yoga.js";
+import { BEAT } from "../engine/steps.js";
 
 let AC=null;
 function ctx(){
@@ -25,7 +26,8 @@ const IN=131, OUT=98;
    the two can be told apart without looking (1.03). Each lasts the breath, less a moment before the next. */
 const breathNote = (f, voice="deep", v=.0914) => [[f, BR-.4, v, 0, voice]];
 const CUE_SPEC = {
-  tick:  [[760,.085,.20,0,"blip"]],                                 /* 3 .. 2 .. 1 */
+  tick:  [[760,.085,.20,0,"blip"]],                                 /* one of 3 .. 2 .. 1, when the count starts part way */
+  count: [0,1,2].map(i=>[760,.085,.20,i*BEAT,"blip"]),              /* 3 .. 2 .. 1 as one sound, so no beep can go missing */
   go:    [[1180,.50,.24,0,"blip"],[1770,.50,.08,.004,"bell"]],      /* beeeeep */
   half:  [[440,.30,.10,0,"soft"],[330,.45,.10,.20,"soft"]],         /* halfway: two, higher then lower */
   setEnd:[[330,.35,.112,0,"soft"],[294,.40,.112,.20,"soft"],[262,1.3,.112,.45,"soft"]],   /* three small steps down, home */
@@ -74,9 +76,8 @@ function playBuffer(k){
   const b=a.createBuffer(1, SOUND[k].length, SR); b.getChannelData(0).set(SOUND[k]);
   const s=a.createBufferSource(); s.buffer=b; s.connect(a.destination); s.start();
 }
-/* one player for each cue (three of each was 42 to wake at Start, all at once), but three for the 3-2-1: a tick
-   0.65 s after the last one could land on a player still busy with it, and be lost (two beeps of three, Dec 30) */
-const PLAYERS={}, NEXT={}, POOL={tick:3}; let unlocked=false, primed=null;
+/* one player for each cue: three of each was 42 to wake at Start, all at once. POOL gives a cue more, if one needs it */
+const PLAYERS={}, NEXT={}, POOL={}; let unlocked=false, primed=null;
 try{ for (const k in SOUND){ const url=wavOf(SOUND[k]); PLAYERS[k]=[]; NEXT[k]=0;
   for (let i=0;i<(POOL[k]||1);i++){ const a=new Audio(url); a.preload="auto"; a.setAttribute("playsinline",""); PLAYERS[k].push(a); } } }catch(e){}
 /* must run inside a tap: plays each one once, muted, so iOS lets it play later on its own, then pauses it. Until that's
@@ -88,7 +89,9 @@ export function unlockAudio(){
   try{ if (navigator.audioSession) navigator.audioSession.type="transient"; }catch(e){}
   if (unlocked) return primed||Promise.resolve();
   unlocked=true;
-  const one = async a => { a.muted=true; try{ await a.play(); a.pause(); a.currentTime=0; }catch(e){ unlocked=false; } a.muted=false; };
+  /* a player still waking when the second is up stays marked, so a cue meant for it goes through Web Audio: its
+     wake-up's pause() would otherwise land on that cue and cut it (the 3-2-1 at Start lost its first beep, Dec 30) */
+  const one = async a => { a.waking=true; a.muted=true; try{ await a.play(); a.pause(); a.currentTime=0; }catch(e){ unlocked=false; } a.muted=false; a.waking=false; };
   const all=Promise.race([Promise.all(Object.values(PLAYERS).flat().map(one)), new Promise(r=>setTimeout(r,1000))]).then(()=>{ if (primed===all) primed=null; });
   return primed=all;
 }
@@ -98,10 +101,12 @@ function playCue(k){
   if (primed) primed.then(()=>playNow(k)); else playNow(k);
 }
 function playNow(k){
-  const ps=PLAYERS[k], a=ps && ps.length ? ps[NEXT[k]++ % ps.length] : null; if (!a){ playBuffer(k); return; }
+  const ps=PLAYERS[k], a=ps && ps.length ? ps[NEXT[k]++ % ps.length] : null; if (!a || a.waking){ playBuffer(k); return; }
   try{ a.muted=false; a.currentTime=0; const p=a.play(); if (p&&p.catch) p.catch(e=>{ if (e.name!=="AbortError") playBuffer(k); }); }catch(e){ playBuffer(k); }
 }
 export const CUE = {}; Object.keys(CUE_SPEC).forEach(k=>CUE[k]=()=>playCue(k));
+/* the 3-2-1 stops with the clock (Pause, a sheet); what's left of the count then beeps one at a time */
+export function stopCount(){ (PLAYERS.count||[]).forEach(a=>{ try{ if (!a.paused){ a.pause(); a.currentTime=0; } }catch(e){} }); }
 /* half a breath (breath.js): the sound that lasts as long as it does */
 export const breathCue = b => CUE[b.move===false ? (b.dir>0 ? "stayIn" : "stayOut") : (b.dir>0 ? "inhale" : "exhale")]();
 
