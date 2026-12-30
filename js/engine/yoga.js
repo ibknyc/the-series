@@ -1,10 +1,12 @@
 /* Yoga: arriving, sun salutations, standing poses, core, inversions, closing. */
 import { T, clean, step, hold, sided, repeat } from "./steps.js";
 
-/* One pace all through: 4 seconds in, 4 out. Every flow and standing pose starts on an in and ends on an out, so the
-   breath alternates from one to the next (until v92 it doubled up, went quiet in planks and warriors, and ran at
-   two speeds). breath.js reads the labels: keep "Inhale", "Exhale" or a count of breaths in each. */
-const BR = 4; /* one movement: an inhale or an exhale, in seconds */
+/* One pace all through: 4.6 seconds in, 4.6 out (4 until 1.03, when he asked for a longer breath). Every flow and
+   standing pose starts on an in and ends on an out, so the breath alternates from one to the next (until v92 it
+   doubled up, went quiet in planks and warriors, and ran at two speeds). breath.js reads the labels: keep "Inhale",
+   "Exhale" or a count of breaths in each. Box breathing keeps its own 4 (BOX). */
+export const BR = 4.6; /* one movement: an inhale or an exhale, in seconds. The breath sounds are as long (player/audio.js) */
+const BOX = 4;
 const FULL = 2*BR; /* a whole breath in a pose you stay in */
 const whole = (pose, name, f) => T(pose, FULL, `${name}, 1 breath`, f);
 const ddBreaths = n => { const o=[]; for(let i=1;i<=n;i++) o.push(T("downdog",FULL,`Down dog, breath ${i} of ${n}`)); return o; };
@@ -60,7 +62,7 @@ export function closing(legsUp, red, short){
 }
 /* about s seconds, in whole rounds of 16 */
 export const arrive = s => step("Box breathing","arrive","In for 4, hold 4, out for 4, hold 4. Arrive before you move.",
-  repeat(Math.max(1,Math.round(s/(4*BR))),()=>[T("seat",BR,"Inhale"),T("seat",BR,"Hold"),T("seat",BR,"Exhale"),T("seat",BR,"Hold")]));
+  repeat(Math.max(1,Math.round(s/(4*BOX))),()=>[T("seat",BOX,"Inhale"),T("seat",BOX,"Hold"),T("seat",BOX,"Exhale"),T("seat",BOX,"Hold")]));
 export const wrists = () => hold("Wrist prep","table",20,"arrive","Circle both ways, then rock gently over the hands. Your wrists carry this whole practice.");
 export const catcow = () => step("Cat and cow","flow","Move with the breath. Five slow rounds.",repeat(5,()=>[T("cow",BR,"Cow, inhale and lift"),T("cat",BR,"Cat, exhale and round")]),{chips:["5 rounds"]});
 export const downdog = () => step("Down dog","flow","Pedal the heels for the first breath or two, then settle. Bend the knees if the hamstrings round your back.",ddBreaths(4),{chips:["4 breaths"]});

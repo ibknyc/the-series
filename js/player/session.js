@@ -230,7 +230,11 @@ function frame(now){
   const rem = racing ? countAt(cdRem) : cs.lap ? Math.floor(P.t) : cs.up ? Math.max(0, Math.floor(P.t-leadOf(cs))) : over ? Math.floor(P.t-cs.dur) : Math.max(0,Math.ceil(cs.dur-P.t));
   if (racing && P.run){
     const n = countAt(cdRem);
-    if (n!==P.lastCue && n<=3){ P.lastCue=n; CUE.tick(); }
+    if (n!==P.lastCue){
+      /* a frame that came late can jump the count from 3 to 1: the skipped beep plays too, just after, so there are
+         always three (only from a count that was running; a session picked up mid-count starts where it is) */
+      const was=P.lastCue, skipped = typeof was==="number" && was<=4 && was-n>1; P.lastCue=n;
+      if (n<=3){ CUE.tick(); if (skipped) setTimeout(()=>{ if (P.run) CUE.tick(); }, 220); } }
   }
 
   if (rem!==P.lastSec || racing!==P.lastRacing){

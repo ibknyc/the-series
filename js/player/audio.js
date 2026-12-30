@@ -1,5 +1,6 @@
 /* Sound: beeps and the spoken cues. st.sound: 0 voice + beeps, 1 beeps only, 2 silent. */
 import { st } from "../store.js";
+import { BR } from "../engine/yoga.js";
 
 let AC=null;
 function ctx(){
@@ -20,7 +21,9 @@ document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && AC &
    low bell for the breath: its overtones carry it, as a phone's speaker can hardly play the note itself.
    Every cue is rendered once, here, and both ways of playing it use that. ---- */
 const IN=131, OUT=98;
-const breathNote = (f, secs) => [[f, secs, .0914, 0, "deep"]];
+/* a breath you move on: the long low bell. One you stay in a pose for: the same shape an octave up and lighter, so
+   the two can be told apart without looking (1.03). Each lasts the breath, less a moment before the next. */
+const breathNote = (f, voice="deep", v=.0914) => [[f, BR-.4, v, 0, voice]];
 const CUE_SPEC = {
   tick:  [[760,.085,.20,0,"blip"]],                                 /* 3 .. 2 .. 1 */
   go:    [[1180,.50,.24,0,"blip"],[1770,.50,.08,.004,"bell"]],      /* beeeeep */
@@ -32,12 +35,13 @@ const CUE_SPEC = {
   easy:  [[600,.14,.14,0,"bell"]],
   move:  [[700,.06,.05,0,"bell"]],
   finish:[[659,.18,.16,0,"bell"],[988,.45,.16,.17,"bell"]],
-  /* half a breath: 4 s, everywhere (engine/yoga.js) */
-  inhale:breathNote(IN,3.6), exhale:breathNote(OUT,3.6)
+  /* half a breath: BR seconds, everywhere (engine/yoga.js) */
+  inhale:breathNote(IN), exhale:breathNote(OUT),
+  stayIn:breathNote(2*IN, "lite", .09), stayOut:breathNote(2*OUT, "lite", .09)
 };
 /* each voice: its overtones, how long it takes to sound, how fast it dies away, and the fade at its very end */
 const VOICE={ blip:{over:[.16,.12], att:.004, die:4.6}, bell:{over:[], att:.02, die:4.6}, soft:{over:[.18], att:.02, die:4.6},
-  deep:{over:[.7,.5,.3,.15], att:.06, die:1.7, end:.4} };
+  deep:{over:[.7,.5,.3,.15], att:.06, die:1.7, end:1}, lite:{over:[.3,.1], att:.06, die:1.7, end:1} };
 const SR=22050, TAU=2*Math.PI;
 function note(buf, [f,d,v,when,voice]){
   const {over, att, die, end=.004}=VOICE[voice], s0=Math.floor(when*SR), n=Math.floor(d*SR);
@@ -70,9 +74,11 @@ function playBuffer(k){
   const b=a.createBuffer(1, SOUND[k].length, SR); b.getChannelData(0).set(SOUND[k]);
   const s=a.createBufferSource(); s.buffer=b; s.connect(a.destination); s.start();
 }
-/* one player for each cue: three of each was 42 to wake at Start, all at once */
-const PLAYER={}; let unlocked=false, primed=null;
-try{ for (const k in SOUND){ const a=new Audio(wavOf(SOUND[k])); a.preload="auto"; a.setAttribute("playsinline",""); PLAYER[k]=a; } }catch(e){}
+/* one player for each cue (three of each was 42 to wake at Start, all at once), but three for the 3-2-1: a tick
+   0.65 s after the last one could land on a player still busy with it, and be lost (two beeps of three, Dec 30) */
+const PLAYERS={}, NEXT={}, POOL={tick:3}; let unlocked=false, primed=null;
+try{ for (const k in SOUND){ const url=wavOf(SOUND[k]); PLAYERS[k]=[]; NEXT[k]=0;
+  for (let i=0;i<(POOL[k]||1);i++){ const a=new Audio(url); a.preload="auto"; a.setAttribute("playsinline",""); PLAYERS[k].push(a); } } }catch(e){}
 /* must run inside a tap: plays each one once, muted, so iOS lets it play later on its own, then pauses it. Until that's
    done the session's clock waits (priming), so the first ticks are neither cut off nor bunched up. A second at most. */
 /* "transient" = short sounds over other audio: your music dips for a beep and comes back.
@@ -83,7 +89,7 @@ export function unlockAudio(){
   if (unlocked) return primed||Promise.resolve();
   unlocked=true;
   const one = async a => { a.muted=true; try{ await a.play(); a.pause(); a.currentTime=0; }catch(e){ unlocked=false; } a.muted=false; };
-  const all=Promise.race([Promise.all(Object.values(PLAYER).map(one)), new Promise(r=>setTimeout(r,1000))]).then(()=>{ if (primed===all) primed=null; });
+  const all=Promise.race([Promise.all(Object.values(PLAYERS).flat().map(one)), new Promise(r=>setTimeout(r,1000))]).then(()=>{ if (primed===all) primed=null; });
   return primed=all;
 }
 export const priming = () => !!primed;
@@ -92,12 +98,12 @@ function playCue(k){
   if (primed) primed.then(()=>playNow(k)); else playNow(k);
 }
 function playNow(k){
-  const a=PLAYER[k]; if (!a){ playBuffer(k); return; }
+  const ps=PLAYERS[k], a=ps && ps.length ? ps[NEXT[k]++ % ps.length] : null; if (!a){ playBuffer(k); return; }
   try{ a.muted=false; a.currentTime=0; const p=a.play(); if (p&&p.catch) p.catch(e=>{ if (e.name!=="AbortError") playBuffer(k); }); }catch(e){ playBuffer(k); }
 }
 export const CUE = {}; Object.keys(CUE_SPEC).forEach(k=>CUE[k]=()=>playCue(k));
 /* half a breath (breath.js): the sound that lasts as long as it does */
-export const breathCue = b => CUE[b.dir>0 ? "inhale" : "exhale"]();
+export const breathCue = b => CUE[b.move===false ? (b.dir>0 ? "stayIn" : "stayOut") : (b.dir>0 ? "inhale" : "exhale")]();
 
 export function say(text){
   if (st.sound!==0 || !("speechSynthesis" in window)) return;
