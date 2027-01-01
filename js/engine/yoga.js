@@ -7,7 +7,7 @@ import { T, clean, step, hold, sided, repeat } from "./steps.js";
    doubled up, went quiet in planks and warriors, and ran at two speeds). breath.js reads the labels: keep "Inhale",
    "Exhale" or a count of breaths in each. Box breathing keeps its own 4 (BOX). */
 export const BR = 4.6; /* one movement: an inhale or an exhale, in seconds. The breath sounds are as long (player/audio.js) */
-export const PAUSE = 1; /* then a still, silent second at the top of the in and the bottom of the out (1.04) */
+export const PAUSE = .5; /* then a still, silent moment at the top of the in and the bottom of the out (1 s in 1.04, half that since 1.05) */
 const STEP = BR+PAUSE; /* how long a pose of one half lasts */
 const BOX = 4;
 const FULL = 2*STEP; /* a whole breath in a pose you stay in */

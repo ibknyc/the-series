@@ -43,7 +43,7 @@ const CUE_SPEC = {
 };
 /* each voice: its overtones, how long it takes to sound, how fast it dies away, and the fade at its very end */
 const VOICE={ blip:{over:[.16,.12], att:.004, die:4.6}, bell:{over:[], att:.02, die:4.6}, soft:{over:[.18], att:.02, die:4.6},
-  deep:{over:[.7,.5,.3,.15], att:.06, die:1.7, end:1}, lite:{over:[.3,.1], att:.06, die:1.7, end:1} };
+  deep:{over:[.7,.5,.3,.15], att:.39, die:1.7, end:1.33}, lite:{over:[.3,.1], att:.39, die:1.7, end:1.33} }; /* breath fades a third of a second longer each way (1.05) */
 const SR=22050, TAU=2*Math.PI;
 function note(buf, [f,d,v,when,voice]){
   const {over, att, die, end=.004}=VOICE[voice], s0=Math.floor(when*SR), n=Math.floor(d*SR);

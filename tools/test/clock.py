@@ -72,7 +72,7 @@ async def main():
             for (const s of build({phase,rec,type,loc:'home',eq:{},W:{heavy:30,light:25},dbOn:true,ab:0,homeAb:0,gymN:1,mixN:1,hangT:35,coolN:0})){
               if (!['flow','standing'].includes(s.block)){ was=0; continue; }
               for (const q of s.seq){ if (/^(Push-up|Squat) |^Switch sides/.test(q.label)) continue; const a=breathAt(q,0), z=breathAt(q,q.t-.01);
-                if (!a) bad.add('silent: '+q.label); else { if (a.dir===was) bad.add('twice: '+q.label); if (Math.abs(a.secs-5.6)>.001) bad.add('pace: '+q.label); was=z.dir; } } } }
+                if (!a) bad.add('silent: '+q.label); else { if (a.dir===was) bad.add('twice: '+q.label); if (Math.abs(a.secs-5.1)>.001) bad.add('pace: '+q.label); was=z.dir; } } } }
           return [...bad]; }""")
         ok("every flow and standing pose: in and out by turns, 4.6 s each and a still second", r, [])
         r = await pg.evaluate("""async()=>{ const {build}=await import('/js/engine/build.js'), {halfAt}=await import('/js/engine/steps.js'), o={};
